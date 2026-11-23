@@ -10,6 +10,8 @@
  * rely on consent given for a different set of purposes.
  */
 
+import { MARKET } from '@/config/market';
+
 export const CONSENT_VERSION = 1;
 export const CONSENT_KEY = 'as24_consent';
 /** Mirrors the choice into a cookie so the server could read it later if needed. */
@@ -157,8 +159,32 @@ export function applyConsent(state: ConsentState | null): void {
    * shop records into y6cltt94dd, the project the service site uses through
    * GTM, so a visitor's whole journey sits in one project.
    */
+  if (MARKET.gtmId) {
+    // Every tag lives in the container; it loads only once the visitor allowed something.
+    if (statistics || marketing) loadGtm(MARKET.gtmId);
+    return;
+  }
   if (statistics) loadWebshopClarity();
   if (marketing) loadOpenAIPixel();
+}
+
+/** The hosts that count as visitors: the live domains of this build's market, never a preview or localhost. */
+export function isAnalyticsHost(): boolean {
+  return typeof window !== 'undefined' && MARKET.analyticsHosts.includes(window.location.hostname);
+}
+
+let gtmRequested = false;
+
+/** Google Tag Manager, standard snippet minus the <noscript> iframe (that one would load without consent). */
+export function loadGtm(id: string): void {
+  if (gtmRequested || !isAnalyticsHost()) return;
+  gtmRequested = true;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(s);
 }
 
 /**

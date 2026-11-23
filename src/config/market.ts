@@ -78,6 +78,12 @@ export interface Market {
   analyticsHosts: string[];
   /** GA4 content_group, so one property can still separate the two markets. */
   contentGroup: string;
+  /**
+   * Set: every tag (GA4, Ads, Clarity …) comes through this GTM container, loaded only after
+   * consent (VG Hannover 2025: loading GTM itself needs consent under § 25 TDDDG). Unset: the
+   * hardcoded gtag.js/Clarity setup shared with the Dutch service site.
+   */
+  gtmId?: string;
 
   /** Postcode as that country writes it: NL "1404 HT", DE "40210". */
   postcodePattern: RegExp;
@@ -151,6 +157,7 @@ const DE_SLUGS: Record<string, string> = {
   'veelgestelde-vragen': 'haeufige-fragen',
   'verzending-en-retour': 'versand-und-rueckgabe',
   'zakelijk-bestellen': 'geschaeftskunden',
+  offerte: 'anfrage',
   // German statutory pages. Not translations of the Dutch ones — different law.
   'algemene-voorwaarden': 'agb',
   privacybeleid: 'datenschutz',
@@ -270,6 +277,7 @@ const de: Market = {
   // Separates German sessions inside the shared GA4 property until Germany
   // gets one of its own.
   contentGroup: 'webshop-de',
+  gtmId: 'GTM-PQZZHSSR',
 
   postcodePattern: /^\d{5}$/,
   postcodeExample: '40210',

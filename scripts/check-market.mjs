@@ -145,7 +145,8 @@ const { execFileSync } = await import('node:child_process');
 const probe = `
 import { registerHooks } from 'node:module';
 import { existsSync } from 'node:fs';
-const base = 'file://' + process.cwd() + '/';
+import { pathToFileURL } from 'node:url';
+const base = pathToFileURL(process.cwd() + '/').href;
 const HAS_EXT = /\\.(ts|tsx|mts|js|mjs|jsx|json)$/;
 registerHooks({ resolve(s, c, n) {
   if (s.startsWith('@/')) {
@@ -163,7 +164,8 @@ registerHooks({ resolve(s, c, n) {
 const { servicesFor } = await import('./src/lib/services.ts');
 process.stdout.write(JSON.stringify(servicesFor('afstandsbedieningen')));
 `;
-const repoRoot = new URL('..', import.meta.url).pathname;
+const { fileURLToPath } = await import('node:url');
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const run = (market) =>
   JSON.parse(
     execFileSync(

@@ -1,6 +1,7 @@
 'use client';
 
-import { PROD_HOSTNAMES } from '@/lib/consent';
+import { isAnalyticsHost } from '@/lib/consent';
+import { MARKET } from '@/config/market';
 
 /**
  * One way to report what a visitor does: GA4 (through gtag, so Consent Mode
@@ -29,7 +30,15 @@ export function track(event: string, params: Params = {}): void {
   if (typeof window === 'undefined') return;
   const body = params.items ? { currency: 'EUR', ...params } : params;
   if (debug()) { console.info('[track]', event, body); return; }
-  if (!PROD_HOSTNAMES.includes(window.location.hostname)) return;
+  if (!isAnalyticsHost()) return;
+  if (MARKET.gtmId) {
+    // GTM's standard GA4 e-commerce shape; the null push clears the previous event's items.
+    window.dataLayer = window.dataLayer || [];
+    if (params.items) window.dataLayer.push({ ecommerce: null });
+    const { items, value, currency, ...rest } = body as Params;
+    window.dataLayer.push(params.items ? { event, ...rest, ecommerce: { items, value, currency } } : { event, ...body });
+    return;
+  }
   window.gtag?.('event', event, body);
   window.clarity?.('event', event);
 }
@@ -41,7 +50,8 @@ export function track(event: string, params: Params = {}): void {
 export function trackAdsConversion(sendTo: string, value: number, transactionId: string): void {
   if (typeof window === 'undefined') return;
   if (debug()) { console.info('[track] ads-conversion', sendTo, value, transactionId); return; }
-  if (!PROD_HOSTNAMES.includes(window.location.hostname)) return;
+  // Under GTM the Ads conversion is a tag fired by the `purchase` event, in that market's own Ads account.
+  if (!isAnalyticsHost() || MARKET.gtmId) return;
   window.gtag?.('event', 'conversion', {
     send_to: sendTo,
     value,
@@ -52,6 +62,6 @@ export function trackAdsConversion(sendTo: string, value: number, transactionId:
 
 /** A Clarity tag on this session (e.g. step=checkout), to filter recordings. */
 export function tagSession(key: string, value: string | number): void {
-  if (typeof window === 'undefined' || !PROD_HOSTNAMES.includes(window.location.hostname)) return;
+  if (!isAnalyticsHost()) return;
   window.clarity?.('set', key, String(value));
 }

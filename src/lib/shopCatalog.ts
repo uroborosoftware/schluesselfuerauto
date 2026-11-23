@@ -1,6 +1,7 @@
 import { MARKET } from '@/config/market';
 import 'server-only';
 import { PRODUCT_COPY } from '@/content/productCopy';
+import { PRODUCT_COPY_DE } from '@/content/de/productCopy';
 import { publicImage } from '@/lib/publicImage';
 import { withBase } from '@/lib/base';
 import { cache } from 'react';
@@ -127,6 +128,20 @@ export async function overridesHealthy(): Promise<boolean> {
   return (await loadOverrides()) !== null;
 }
 
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The hand-written German paragraphs name the supplier's numbers; the shop shows its own (as build-catalog does). */
+function scrubSupplier(product: CatalogProduct, html: string): string {
+  let out = html;
+  if (product.supplierCode && product.articleCode && product.supplierCode !== product.articleCode) {
+    out = out.replace(new RegExp(`(?<![A-Za-z0-9])${escRe(product.supplierCode)}(?![A-Za-z0-9])`, 'g'), product.articleCode);
+  }
+  for (const c of product.supplierAltCodes ?? []) {
+    if (c.length >= 4) out = out.replace(new RegExp(`(?<![A-Za-z0-9])${escRe(c)}(?![A-Za-z0-9])`, 'g'), '').replace(/\(\s*\)/g, '');
+  }
+  return out.replace(/ {2,}/g, ' ');
+}
+
 function merge(product: CatalogProduct, override: OverrideRow | undefined): ShopProduct {
   const cost =
     override?.cost_override !== null && override?.cost_override !== undefined
@@ -152,22 +167,31 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
    * again — the supplier's own words are both more accurate and already in the
    * right language.
    */
-  const fallbackTitle = MARKET.id === 'de' ? (product.title ?? product.titleNl) : product.titleNl;
-  const title = override?.title_override ?? customerTitle(product) ?? fallbackTitle;
+  const de = MARKET.id === 'de';
+  /*
+   * The office writes its text overrides in Dutch, for the Dutch shop. On the
+   * German build they would put Dutch on the page, so only the numbers
+   * (price, cost, stock, publish, photos) carry over; the text is German.
+   */
+  const text = de ? undefined : override;
+  const fallbackTitle = de ? (product.titleDe ?? product.title ?? product.titleNl) : product.titleNl;
+  const title = text?.title_override ?? customerTitle(product) ?? fallbackTitle;
+  const copy = (de ? PRODUCT_COPY_DE : PRODUCT_COPY)[product.supplierSlug ?? product.slug];
+  const description = de ? scrubSupplier(product, product.descriptionDe ?? '') : product.descriptionNl;
 
   return {
     ...product,
     costPrice: cost,
     titleNl: title,
     descriptionNl:
-      override?.description_override ??
-      (PRODUCT_COPY[product.supplierSlug ?? product.slug] ? `<p>${PRODUCT_COPY[product.supplierSlug ?? product.slug]}</p>\n${product.descriptionNl}` : product.descriptionNl),
-    excerpt: override?.excerpt_override ?? product.excerpt,
-    directAnswer: override?.direct_answer_override ?? product.directAnswer,
+      text?.description_override ??
+      (copy ? `<p>${de ? scrubSupplier(product, copy) : copy}</p>\n${description}` : description),
+    excerpt: text?.excerpt_override ?? product.excerpt,
+    directAnswer: text?.direct_answer_override ?? (de ? product.directAnswerDe ?? '' : product.directAnswer),
     metaDescriptionNl:
-      override?.meta_description_override ?? product.metaDescriptionNl,
+      text?.meta_description_override ?? (de ? product.metaDescriptionDe ?? '' : product.metaDescriptionNl),
     // The feed has no separate meta title, so the on-page one is the fallback.
-    metaTitle: override?.meta_title_override ?? title,
+    metaTitle: text?.meta_title_override ?? title,
     // Shown paths carry the base (/webshop) once the shop lives under the main site.
     image: ((u) => (u ? withBase(u) : null))(publicImage(override?.image_override) ?? product.image),
     specs: product.specs ?? [],

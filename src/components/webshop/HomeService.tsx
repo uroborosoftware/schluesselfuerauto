@@ -17,29 +17,41 @@ import s from './HomeService.module.css';
 
 const MAIN_SITE = 'https://www.autosleutel24.nl';
 
+// The technician and the Dutch key service are not on sale abroad (MARKET.unavailableServices).
+const HAS_TECH = !MARKET.unavailableServices.includes('mobile_tech');
+
 const WHY: { img: string; alt: string; title: string; text: string; cta: string; href: string; external?: boolean }[] = [
-  {
-    img: '/images/brand/monteur-inleren-bij-auto.webp',
-    alt: 'Monteur leert een nieuwe autosleutel in bij de auto',
-    title: t('home.taughtBySpecialist'),
-    text: 'Kies bij uw bestelling voor inleren door onze monteur: bij u aan huis of uw sleutel opgestuurd. Dan weet u zeker dat hij werkt.',
-    cta: t('home.taughtCta'),
-    href: `${MAIN_SITE}/diensten/autosleutel-bijmaken`,
-    external: true,
-  },
+  HAS_TECH
+    ? {
+        img: '/images/brand/monteur-inleren-bij-auto.webp',
+        alt: 'Monteur leert een nieuwe autosleutel in bij de auto',
+        title: t('home.taughtBySpecialist'),
+        text: 'Kies bij uw bestelling voor inleren door onze monteur: bij u aan huis of uw sleutel opgestuurd. Dan weet u zeker dat hij werkt.',
+        cta: t('home.taughtCta'),
+        href: `${MAIN_SITE}/diensten/autosleutel-bijmaken`,
+        external: true,
+      }
+    : {
+        img: '/images/brand/monteur-inleren-bij-auto.webp',
+        alt: t('why.fit.alt'),
+        title: t('home.plateCheck'),
+        text: t('why.fit.text'),
+        cta: t('home.allBrands'),
+        href: `/${slug('merken')}`,
+      },
   {
     img: '/images/brand/bestelling-inpakken.webp',
-    alt: 'Een bestelling met een autosleutel wordt ingepakt',
+    alt: t('why.ship.alt'),
     title: t('home.inHouse'),
-    text: `Op werkdagen verzonden, met track & trace. Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.`,
+    text: `${t('why.ship.text1')} ${formatPrice(FREE_SHIPPING_FROM)}${t('why.ship.text2')}`,
     cta: t('home.shipCta'),
     href: `/${slug('verzending-en-retour')}`,
   },
   {
     img: '/images/brand/advies-whatsapp.webp',
-    alt: 'Advies over de juiste sleutel via WhatsApp',
+    alt: t('why.photo.alt'),
     title: t('home.doubtPhoto'),
-    text: 'Stuur een foto van uw sleutel. Wij zoeken het juiste artikel voor u op, gratis en vrijblijvend.',
+    text: t('why.photo.text'),
     cta: t('home.photoCta'),
     href: WHATSAPP_URL,
     external: true,
@@ -96,6 +108,7 @@ const BANNERS = [
 ];
 
 export function HomeServiceBanners() {
+  if (!HAS_TECH) return null;
   return (
     <section className={s.section}>
       <div className={`container ${s.banners}`}>

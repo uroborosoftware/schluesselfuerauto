@@ -1,6 +1,6 @@
 'use client';
 
-import { slug } from '@/config/market';
+import { slug, MARKET } from '@/config/market';
 import { t } from '@/i18n';
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
@@ -27,13 +27,28 @@ import type { FacetKey, FacetOption } from '@/lib/catalog';
  * category — see the faceted-navigation note in the webshop blueprint.
  */
 
+const DE = MARKET.id === 'de';
+
+// The values stay the Dutch URL keys (saved links); only the labels follow the market.
 const SORT_OPTIONS: { value: string; label: string }[] = [
-  { value: 'prijs-oplopend', label: 'Prijs: laag naar hoog' },
-  { value: 'prijs-aflopend', label: 'Prijs: hoog naar laag' },
-  { value: 'naam', label: 'Naam A-Z' },
+  { value: 'prijs-oplopend', label: DE ? 'Preis: aufsteigend' : 'Prijs: laag naar hoog' },
+  { value: 'prijs-aflopend', label: DE ? 'Preis: absteigend' : 'Prijs: hoog naar laag' },
+  { value: 'naam', label: 'Name A-Z' },
 ];
 
-const GROUP_TITLES: Record<FacetKey, string> = {
+const GROUP_TITLES: Record<FacetKey, string> = DE ? {
+  category: 'Kategorie',
+  subcategory: 'Typ',
+  make: t('shop.make'),
+  manufacturer: 'Hersteller',
+  condition: 'Ausführung',
+  buttons: 'Anzahl Tasten',
+  frequency: 'Frequenz',
+  chip: 'Transponder',
+  blade: 'Schlüsselbart',
+  keyType: 'Schlüsselart',
+  electronics: 'Elektronik enthalten',
+} : {
   category: 'Categorie',
   subcategory: 'Type',
   make: t('shop.make'),
@@ -166,7 +181,7 @@ export default function CatalogFilters({
         className="shop-filter-toggle"
         checked={drawerOpen}
         onChange={(e) => setDrawerOpen(e.target.checked)}
-        aria-label="Filters openen"
+        aria-label={DE ? 'Filter öffnen' : 'Filters openen'}
       />
 
       <label className="shop-filter-open" htmlFor="shop-filter-toggle">
@@ -217,7 +232,7 @@ export default function CatalogFilters({
     <aside className={`${styles.root} shop-filter-panel`} aria-label="Filters">
       <div className="shop-filter-bar">
         <strong>Filters</strong>
-        <label className="shop-filter-close" htmlFor="shop-filter-toggle" aria-label="Filters sluiten">✕</label>
+        <label className="shop-filter-close" htmlFor="shop-filter-toggle" aria-label={DE ? 'Filter schließen' : 'Filters sluiten'}>✕</label>
       </div>
 
       <div className={styles.head}>
@@ -334,7 +349,7 @@ export default function CatalogFilters({
                     className={styles.more}
                     onClick={() => setExpanded((e) => ({ ...e, [key]: !showAll }))}
                   >
-                    {showAll ? 'Toon minder' : `Toon alle ${options.length}`}
+                    {showAll ? (DE ? 'Weniger anzeigen' : 'Toon minder') : DE ? `Alle ${options.length} anzeigen` : `Toon alle ${options.length}`}
                   </button>
                 )}
               </>

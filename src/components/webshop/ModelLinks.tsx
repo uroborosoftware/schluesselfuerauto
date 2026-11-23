@@ -1,4 +1,4 @@
-import { slug } from '@/config/market';
+import { slug, MARKET } from '@/config/market';
 import Link from 'next/link';
 import { getShopProducts } from '@/lib/shopCatalog';
 import { modelPages } from '@/lib/models';
@@ -15,7 +15,7 @@ export default async function ModelLinks({ make }: { make: string }) {
   if (!models.length) return null;
   return (
     <section className={s.box} aria-label={`Modellen van ${make}`}>
-      <h2>Kies uw {make}-model</h2>
+      <h2>{MARKET.id === 'de' ? `Wählen Sie Ihr ${make}-Modell` : `Kies uw ${make}-model`}</h2>
       <ul>
         {models.map((m) => (
           <li key={m.modelSlug}>

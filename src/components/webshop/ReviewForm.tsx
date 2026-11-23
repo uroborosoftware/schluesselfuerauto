@@ -2,6 +2,7 @@
 
 import React, { useActionState, useState, startTransition } from 'react';
 import { submitReview, type ReviewState } from '@/app/review/actions';
+import { t } from '@/i18n';
 import s from './Reviews.module.css';
 
 /** Phone photos are 3–8 MB: shrink to 1600px JPEG here so the upload stays small and fast. */
@@ -29,7 +30,7 @@ export default function ReviewForm({ orderId, token, slug, title, image, default
     return (
       <div className={s.formCard}>
         <div className={s.formHead}>{image && <img src={image} alt="" width={64} height={64} />}<strong>{title}</strong></div>
-        <p className={s.thanks}>{open && !state.published ? '✓ Bedankt! Wij controleren uw review en plaatsen hem binnen één werkdag.' : '✓ Bedankt voor uw review! Hij staat op de productpagina.'}</p>
+        <p className={s.thanks}>{open && !state.published ? t('rf.thanksPending') : t('rf.thanksLive')}</p>
       </div>
     );
   }
@@ -49,23 +50,23 @@ export default function ReviewForm({ orderId, token, slug, title, image, default
       {!open && <input type="hidden" name="token" value={token} />}
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="rating" value={rating || ''} />
-      <fieldset className={s.stars} aria-label="Uw beoordeling">
+      <fieldset className={s.stars} aria-label={t('rf.rating')}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" className={n <= rating ? s.on : ''} onClick={() => setRating(n)} aria-label={`${n} ster${n > 1 ? 'ren' : ''}`} aria-pressed={n === rating}>★</button>
+          <button key={n} type="button" className={n <= rating ? s.on : ''} onClick={() => setRating(n)} aria-label={`${n} ${n > 1 ? t('rf.stars') : t('rf.star')}`} aria-pressed={n === rating}>★</button>
         ))}
       </fieldset>
-      <label>Titel (optioneel)<input name="title" maxLength={120} placeholder="Bijv. Past perfect op mijn Golf" /></label>
-      <label>Uw ervaring *<textarea name="body" required minLength={10} maxLength={2000} rows={4} placeholder="Wat vond u van het product, de levering en het passen?" /></label>
-      <label>Naam (zo zichtbaar) *<input name="name" required maxLength={40} defaultValue={defaultName} /></label>
-      {open && <label>E-mailadres * <span className={s.small}>(wordt niet getoond)</span><input name="email" type="email" required maxLength={120} autoComplete="email" /></label>}
-      {open && <label>Bestelnummer (optioneel) <span className={s.small}>bijv. AS24-26-ABC123, dan krijgt uw review het label &quot;Geverifieerde aankoop&quot;</span><input name="orderNumber" maxLength={30} autoComplete="off" /></label>}
+      <label>{t('rf.title')}<input name="title" maxLength={120} placeholder={t('rf.titlePh')} /></label>
+      <label>{t('rf.body')}<textarea name="body" required minLength={10} maxLength={2000} rows={4} placeholder={t('rf.bodyPh')} /></label>
+      <label>{t('rf.name')}<input name="name" required maxLength={40} defaultValue={defaultName} /></label>
+      {open && <label>{t('rf.email')} <span className={s.small}>{t('rf.emailHidden')}</span><input name="email" type="email" required maxLength={120} autoComplete="email" /></label>}
+      {open && <label>{t('rf.order')} <span className={s.small}>{t('rf.orderHint')}</span><input name="orderNumber" maxLength={30} autoComplete="off" /></label>}
       {open && <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className={s.hp} />}
-      <label>Foto&apos;s (optioneel, max. 3)
+      <label>{t('rf.photos')}
         <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...(e.target.files ?? [])].slice(0, 3))} />
       </label>
-      {files.length > 0 && <p className={s.small}>{files.length} foto{files.length > 1 ? "'s" : ''} gekozen</p>}
+      {files.length > 0 && <p className={s.small}>{files.length} {files.length > 1 ? t('rf.photosChosen') : t('rf.photoChosen')}</p>}
       {state.error && <p className={s.error} role="alert">{state.error}</p>}
-      <button className={s.send} disabled={pending || !rating}>{pending ? 'Versturen…' : rating ? 'Review plaatsen' : 'Kies eerst sterren'}</button>
+      <button className={s.send} disabled={pending || !rating}>{pending ? t('rf.sending') : rating ? t('rf.submit') : t('rf.pickStars')}</button>
     </form>
   );
 }

@@ -59,7 +59,7 @@ export default async function WebshopPage() {
 
       <section className="section" id="categorieen" style={{ background: 'var(--webshop-bg)' }}>
         <div className="container">
-          <h2 className="section-title">Meest gezochte <span>categorieën</span></h2>
+          <h2 className="section-title">{t('home.topCats1')} <span>{t('home.topCats2')}</span></h2>
           <CategoryGrid />
         </div>
       </section>
@@ -73,9 +73,9 @@ export default async function WebshopPage() {
         three blocks that were empty or editorial made a catalogue of 924
         articles read as though it had eight.
       */}
-      <ProductRow category="afstandsbedieningen" title={categoryLabel('afstandsbedieningen')} cover="/images/brand/cover-afstandsbedieningen.webp" tagline="Complete sleutel: behuizing, elektronica en baard." />
+      <ProductRow category="afstandsbedieningen" title={categoryLabel('afstandsbedieningen')} cover="/images/brand/cover-afstandsbedieningen.webp" tagline={t('row.remotes')} />
 
-      <ProductRow category="behuizingen" title="Sleutelbehuizingen" cover="/images/brand/cover-behuizingen.webp" tagline="Versleten of kapot? Uw elektronica in een nieuwe behuizing." />
+      <ProductRow category="behuizingen" title={t('row.shells.title')} cover="/images/brand/cover-behuizingen.webp" tagline={t('row.shells')} />
 
       <HomeWhyBand />
 
@@ -85,9 +85,9 @@ export default async function WebshopPage() {
         </div>
       </section>
 
-      <ProductRow category="printplaten" title="Printplaten (PCB)" cover="/images/brand/cover-printplaten.webp" tagline="Nieuwe elektronica voor uw afstandsbediening." />
+      <ProductRow category="printplaten" title={t('row.pcb.title')} cover="/images/brand/cover-printplaten.webp" tagline={t('row.pcb')} />
 
-      <ProductRow category="smart-keys" title="Smart keys (keyless)" cover="/images/brand/cover-universele-sleutels.webp" tagline="Instappen en starten zonder de sleutel te pakken." />
+      <ProductRow category="smart-keys" title={t('row.smart.title')} cover="/images/brand/cover-universele-sleutels.webp" tagline={t('row.smart')} />
 
       <HomeReviewsBand />
 

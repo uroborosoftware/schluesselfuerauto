@@ -5,7 +5,7 @@ import { CARRIERS, LOGOS } from '@/components/webshop/PaymentMethods';
 import ConsentPreferencesButton from '@/components/ConsentBanner/ConsentPreferencesButton';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { PAYMENT_METHODS } from '@/lib/payments';
-import { FREE_SHIPPING_FROM } from '@/lib/money';
+import { FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
 import { withBase } from '@/lib/base';
 import styles from './WebshopFooter.module.css';
 
@@ -89,7 +89,7 @@ export default function WebshopFooter() {
                 <span className={styles.dot} aria-hidden="true" />
                 <div>
                   <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-                  <small>Stuur een foto, wij reageren snel</small>
+                  <small>{t('footer.waSmall')}</small>
                 </div>
               </li>
               <li>
@@ -106,17 +106,18 @@ export default function WebshopFooter() {
             <h4 className={styles.head}><Icon d={CAMERA} />{t('footer.whichKey')}</h4>
             <div className={styles.promo}>
               <div className={styles.promoTile}>
-                <strong>Foto</strong>
-                <span>= juiste sleutel</span>
+                <strong>{t('footer.photo')}</strong>
+                <span>{t('footer.photoEq')}</span>
               </div>
               <div>
-                <p>Stuur een foto van uw huidige sleutel via WhatsApp. Wij zoeken het juiste artikel voor u op, gratis en vrijblijvend.</p>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.outline}>Stuur een foto</a>
+                <p>{t('why.photo.text')}</p>
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.outline}>{t('footer.sendPhoto')}</a>
               </div>
             </div>
           </section>
 
-          <section>
+          {/* The Google profile is the Dutch key service's; abroad it would read as this shop's rating. */}
+          {MARKET.id === 'nl' && <section>
             <h4 className={styles.head}><Icon d={STAR} />Beoordeeld met {SITE_CONFIG.rating.replace('.', ',')} op Google</h4>
             <div className={styles.promo}>
               <div className={styles.badge}>
@@ -130,7 +131,7 @@ export default function WebshopFooter() {
                 <a href={SITE_CONFIG.social.google} target="_blank" rel="noopener noreferrer" className={styles.outline}>{t('footer.readReviews')}</a>
               </div>
             </div>
-          </section>
+          </section>}
         </div>
 
         <div className={styles.bottomGrid}>
@@ -141,10 +142,10 @@ export default function WebshopFooter() {
           <section>
             <h4 className={styles.head}><Icon d={TRUCK} />{t('footer.fastDelivery')}</h4>
             <ul className={styles.tiles}>{CARRIERS.map((c) => <Logo key={c.id} {...c} />)}</ul>
-            <p className={styles.note}>3–5 werkdagen · gratis vanaf €{FREE_SHIPPING_FROM} · met track &amp; trace</p>
+            <p className={styles.note}>{t('why.days')} · {t('hero.freeFrom')} {formatPrice(FREE_SHIPPING_FROM)} · {t('footer.tracking')}</p>
           </section>
           <section>
-            <h4 className={styles.head}><Icon d={INFO} />Klantenservice</h4>
+            <h4 className={styles.head}><Icon d={INFO} />{t('footer.service')}</h4>
             <nav className={styles.links}>
               {SERVICE.map(([href, label]) => <Link key={label} href={href}>{label}</Link>)}
             </nav>
@@ -160,8 +161,8 @@ export default function WebshopFooter() {
 
         <div className={styles.legal}>
           <p>
-            Deze webshop wordt geëxploiteerd door {SITE_CONFIG.fullName}, {SITE_CONFIG.address.street}, {SITE_CONFIG.address.postal} {SITE_CONFIG.address.city} (KvK {SITE_CONFIG.kvk}
-            {SITE_CONFIG.btw ? ` · btw ${SITE_CONFIG.btw}` : ''}). De mobiele sleutelservice is van Autosleutel24 (KvK 42123555).
+            {t('footer.operatedBy')} {SITE_CONFIG.fullName}, {SITE_CONFIG.address.street}, {SITE_CONFIG.address.postal} {SITE_CONFIG.address.city}{MARKET.id === 'nl' ? '' : `, ${t('footer.netherlands')}`} (KvK {SITE_CONFIG.kvk}
+            {SITE_CONFIG.btw ? ` · ${t('footer.vatId')} ${SITE_CONFIG.btw}` : ''}).{MARKET.id === 'nl' && ' De mobiele sleutelservice is van Autosleutel24 (KvK 42123555).'}
           </p>
           <p>{t('footer.pricesInclVat')} · <a href={SITE_CONFIG.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a> · <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></p>
         </div>

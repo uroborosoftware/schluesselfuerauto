@@ -1,4 +1,6 @@
 import { MARKET, slug as marketSlug, alternatesFor } from '@/config/market';
+import { t } from '@/i18n';
+import { specLabel, specValue } from '@/lib/specs';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import ProductReviews from '@/components/webshop/ProductReviews';
@@ -47,20 +49,21 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { slug } = await props.params;
   const entry = await getShopProductBySlug(slug);
-  const url = `${SITE_CONFIG.domain}/product/${entry?.urlSlug ?? slug}`;
+  // The market's own spelling: /produkt on the German build. /product 301s there, and a canonical must not.
+  const url = `${SITE_CONFIG.domain}/${marketSlug('product')}/${entry?.urlSlug ?? slug}`;
 
   if (!entry) {
-    return { title: { absolute: 'Product niet gevonden | Autosleutel24' } };
+    return { title: { absolute: `${t('prod.notFound')} | ${MARKET.brandName}` } };
   }
 
   // Answer first: the first sentence is what a search result or an AI answer quotes.
   const description = [
     productAnswer(entry).summary.split(/(?<=\.) /)[0],
-    entry.price != null ? `${formatPrice(entry.price)} incl. btw, levertijd 3–5 werkdagen.` : null,
+    entry.price != null ? `${formatPrice(entry.price)} ${t('prod.metaPrice')}` : null,
   ].filter(Boolean).join(' ').slice(0, 160);
 
   return {
-    title: { absolute: `${entry.titleNl} | Autosleutel24` },
+    title: { absolute: `${entry.titleNl} | ${MARKET.brandName}` },
     description,
     alternates: { canonical: url, languages: alternatesFor(['product'], `/${entry.urlSlug}`) },
     // Workshop stock stays for sale but out of the index (see src/lib/focus.ts).
@@ -136,7 +139,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    '@id': `${SITE_CONFIG.domain}/product/${entry.urlSlug}#product`,
+    '@id': `${SITE_CONFIG.domain}/${marketSlug('product')}/${entry.urlSlug}#product`,
     name: entry.titleNl,
     description: answer.summary,
     sku: entry.id,
@@ -224,7 +227,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
         '@type': 'ListItem',
         position: entry.category ? 3 : 2,
         name: entry.titleNl,
-        item: `${SITE_CONFIG.domain}/product/${entry.urlSlug}`,
+        item: `${SITE_CONFIG.domain}/${marketSlug('product')}/${entry.urlSlug}`,
       },
     ],
   };
@@ -275,9 +278,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
 
             {entry.replacedBy && (
               <p style={{ fontSize: '.85rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 8, padding: '.5rem .75rem', margin: '0 0 .75rem' }}>
-                Let op: onze leverancier vervangt dit artikel door <strong>{entry.replacedBy}</strong>.
-                U ontvangt de opvolger als deze uitverkocht is — bel ons als u specifiek deze
-                uitvoering nodig heeft.
+                {t('prod.replaced1')} <strong>{entry.replacedBy}</strong>. {t('prod.replaced2')}
               </p>
             )}
 
@@ -290,8 +291,8 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
                     key={label}
                     style={{ display: 'flex', gap: '.35rem', alignItems: 'baseline', background: '#eef2f7', borderRadius: 999, padding: '.25rem .7rem', fontSize: '.8rem' }}
                   >
-                    <dt style={{ color: '#64748b' }}>{label}</dt>
-                    <dd style={{ margin: 0, fontWeight: 700, color: '#0f172a' }}>{value}</dd>
+                    <dt style={{ color: '#64748b' }}>{specLabel(label)}</dt>
+                    <dd style={{ margin: 0, fontWeight: 700, color: '#0f172a' }}>{specValue(value)}</dd>
                   </div>
                 ))}
               </dl>

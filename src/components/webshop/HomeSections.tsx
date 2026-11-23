@@ -1,11 +1,10 @@
-import { slug, slug as marketSlug } from '@/config/market';
+import { slug, slug as marketSlug, MARKET } from '@/config/market';
 import { t } from '@/i18n';
 import { PAYMENT_METHODS } from '@/lib/payments';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
-import { existsSync } from 'fs';
-import path from 'path';
+import credits from '@/data/brand-photo-credits.json';
 import ProductCard from '@/components/webshop/ProductCard';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/catalog';
 import { slugify } from '@/lib/utils';
@@ -35,7 +34,7 @@ const Icon = ({ name }: { name: string }) => (
 
 export function HomeTrust() {
   return (
-    <section className={s.trust} aria-label="Waarom bij ons bestellen">
+    <section className={s.trust} aria-label={t('why.trustLabel')}>
       <div className={`container ${s.trustGrid}`}>
         {TRUST.map((t) => (
           <div key={t.title} className={s.trustCard}>
@@ -48,7 +47,8 @@ export function HomeTrust() {
   );
 }
 
-const hasPhoto = (slug: string) => existsSync(path.join(process.cwd(), 'public/images/brands', `${slug}.webp`));
+// A brand photo is shown only with its CC credit, and the credits file lists exactly the photos in public/images/brands.
+const hasPhoto = (slug: string) => slug in credits;
 
 /** Makes people drive, with a real photo of the car and how many parts we can ship for it now. */
 export function HomeBrands({ products }: { products: Products }) {
@@ -67,13 +67,13 @@ export function HomeBrands({ products }: { products: Products }) {
           {top.map(([make, n]) => (
             <Link key={make} href={`/${slug('merk')}/${slugify(make)}`} className={s.brandCard}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={withBase(`/images/brands/${slugify(make)}.webp`)} alt={`${make} auto`} width={320} height={200} loading="lazy" />
+              <img src={withBase(`/images/brands/${slugify(make)}.webp`)} alt={`${make} ${t('brands.car')}`} width={320} height={200} loading="lazy" />
               <strong>{make}</strong>
-              <span>{n} onderdelen</span>
+              <span>{n} {t('brands.parts')}</span>
             </Link>
           ))}
         </div>
-        <p className={s.credit}>Foto&apos;s: Wikimedia Commons (CC BY / CC BY-SA), bewerkt — <Link href={`/${slug('merken')}#fotos`}>bronvermelding</Link></p>
+        <p className={s.credit}>{t('brands.photoCredit')} — <Link href={`/${slug('merken')}#fotos`}>{t('brands.photoSources')}</Link></p>
       </div>
     </section>
   );
@@ -92,13 +92,28 @@ export function HomeFavorites({ products }: { products: Products }) {
         <div className={s.fav}>
           <div className={s.favHero}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={withBase("/images/gallery/autosleutel_specialist_mobiele_werkplaats_utrecht_leidsche_rijn.webp")} alt="Onze mobiele werkplaats met sleutelapparatuur" loading="lazy" />
-            <div className={s.favText}>
-              <span className={s.kicker}>Liever niet zelf doen?</span>
-              <strong>Wij programmeren uw nieuwe sleutel ook</strong>
-              <p>Kies bij de sleutel “Monteur aan huis”: wij komen naar uw auto, frezen de sleutel en leren hem in.</p>
-              <a href={`${WHATSAPP_URL}?text=${encodeURIComponent('Hallo, ik wil een sleutel laten programmeren.')}`} target="_blank" rel="noopener noreferrer" className={s.favBtn}>WhatsApp ons</a>
-            </div>
+            {/* Abroad there is no technician to offer: the block offers the photo advice instead. */}
+            {MARKET.unavailableServices.includes('mobile_tech') ? (
+              <>
+                <img src={withBase('/images/brand/advies-whatsapp.webp')} alt={t('why.photo.alt')} loading="lazy" />
+                <div className={s.favText}>
+                  <span className={s.kicker}>{t('fav.kicker')}</span>
+                  <strong>{t('fav.title')}</strong>
+                  <p>{t('why.photo.text')}</p>
+                  <a href={`${WHATSAPP_URL}?text=${encodeURIComponent(t('fav.waText'))}`} target="_blank" rel="noopener noreferrer" className={s.favBtn}>{t('fav.waCta')}</a>
+                </div>
+              </>
+            ) : (
+              <>
+                <img src={withBase("/images/gallery/autosleutel_specialist_mobiele_werkplaats_utrecht_leidsche_rijn.webp")} alt="Onze mobiele werkplaats met sleutelapparatuur" loading="lazy" />
+                <div className={s.favText}>
+                  <span className={s.kicker}>Liever niet zelf doen?</span>
+                  <strong>Wij programmeren uw nieuwe sleutel ook</strong>
+                  <p>Kies bij de sleutel “Monteur aan huis”: wij komen naar uw auto, frezen de sleutel en leren hem in.</p>
+                  <a href={`${WHATSAPP_URL}?text=${encodeURIComponent('Hallo, ik wil een sleutel laten programmeren.')}`} target="_blank" rel="noopener noreferrer" className={s.favBtn}>WhatsApp ons</a>
+                </div>
+              </>
+            )}
           </div>
           <div className={s.favGrid}>
             {products.slice(0, 6).map((p) => (
@@ -112,16 +127,16 @@ export function HomeFavorites({ products }: { products: Products }) {
 }
 
 const GUIDES = [
-  { href: `/${marketSlug('merken')}`, img: withBase('/images/blog/autosleutel-kenteken-1.webp'), tag: 'Uitleg', title: 'Welke sleutel past op mijn auto?', text: 'Kies merk, model en bouwjaar — of zoek op kenteken.' },
-  { href: '/offerte', img: withBase('/images/gallery/autosleutel_volkswagen_golf_reservesleutel_maarssen.webp'), tag: 'Service', title: 'Niet gevonden? Wij zoeken het voor u', text: 'Binnen één werkdag een prijs, vrijblijvend.' },
-  { href: `/${marketSlug('verzending-en-retour')}`, img: withBase('/images/gallery/autosleutel_toyota_corolla_reservesleutel_zeist.webp'), tag: 'Info', title: 'Verzending, retour en garantie', text: 'Zo werkt bestellen, terugsturen en garantie.' },
+  { href: `/${marketSlug('merken')}`, img: withBase('/images/blog/autosleutel-kenteken-1.webp'), tag: t('guide.1.tag'), title: t('guide.1.title'), text: t('guide.1.text') },
+  { href: `/${marketSlug('offerte')}`, img: withBase('/images/gallery/autosleutel_volkswagen_golf_reservesleutel_maarssen.webp'), tag: 'Service', title: t('guide.2.title'), text: t('guide.2.text') },
+  { href: `/${marketSlug('verzending-en-retour')}`, img: withBase('/images/gallery/autosleutel_toyota_corolla_reservesleutel_zeist.webp'), tag: 'Info', title: t('guide.3.title'), text: t('guide.3.text') },
 ];
 
 export function HomeGuides() {
   return (
     <section className={s.section}>
       <div className="container">
-        <div className={s.head}><h2>Handig om te weten</h2></div>
+        <div className={s.head}><h2>{t('guide.h2')}</h2></div>
         <div className={s.guides}>
           {GUIDES.map((g) => (
             <Link key={g.href} href={g.href} className={s.guide}>

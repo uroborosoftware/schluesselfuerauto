@@ -1,4 +1,4 @@
-import { slug } from '@/config/market';
+import { slug, MARKET } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import { facetLabel, type CatalogProduct } from '@/lib/catalog';
@@ -13,22 +13,23 @@ import s from './BrandCategoryPicker.module.css';
  *
  * Order is what people come for first, not what the catalogue holds most of.
  */
-const ORDER: [string, string][] = [
-  ['afstandsbedieningen', 'Complete sleutel met knoppen en elektronica'],
-  ['smart-keys', 'Keyless: de auto opent en start zonder sleutel'],
-  ['behuizingen', 'Alleen de buitenkant — uw eigen elektronica gaat erin'],
-  ['transpondersleutels', 'Sleutel met chip, zonder knoppen'],
-  ['sleutels-zonder-chip', 'Gewone sleutel voor deur of contact'],
-  ['noodsleutels', 'Losse noodsleutel voor in uw smart key'],
-  ['printplaten', 'Elektronica voor in een behuizing'],
-  ['universal-remotes', 'Universeel, in te leren met een programmeerapparaat'],
-  ['sleutelbaarden', 'Losse baard voor een klapsleutel'],
-  ['batterijen', 'Nieuwe batterij voor uw sleutel'],
-  ['transponders', 'Losse chip voor een nieuwe sleutel'],
-  ['accessoires', 'Kabels, adapters en andere extra’s'],
-  ['gereedschap', 'Gereedschap voor sleutelwerk'],
-  ['motorsleutels', 'Sleutels voor scooter en motor'],
-];
+const DE = MARKET.id === 'de';
+const ORDER: [string, string][] = ([
+  ['afstandsbedieningen', 'Complete sleutel met knoppen en elektronica', 'Kompletter Schlüssel mit Tasten und Elektronik'],
+  ['smart-keys', 'Keyless: de auto opent en start zonder sleutel', 'Keyless: Das Auto öffnet und startet ohne Schlüssel in der Hand'],
+  ['behuizingen', 'Alleen de buitenkant — uw eigen elektronica gaat erin', 'Nur die Hülle – Ihre eigene Elektronik kommt hinein'],
+  ['transpondersleutels', 'Sleutel met chip, zonder knoppen', 'Schlüssel mit Chip, ohne Tasten'],
+  ['sleutels-zonder-chip', 'Gewone sleutel voor deur of contact', 'Einfacher Schlüssel für Tür oder Zündschloss'],
+  ['noodsleutels', 'Losse noodsleutel voor in uw smart key', 'Einzelner Notschlüssel für Ihren Smart Key'],
+  ['printplaten', 'Elektronica voor in een behuizing', 'Elektronik für ein Gehäuse'],
+  ['universal-remotes', 'Universeel, in te leren met een programmeerapparaat', 'Universell, mit Programmiergerät anzulernen'],
+  ['sleutelbaarden', 'Losse baard voor een klapsleutel', 'Einzelner Bart für einen Klappschlüssel'],
+  ['batterijen', 'Nieuwe batterij voor uw sleutel', 'Neue Batterie für Ihren Schlüssel'],
+  ['transponders', 'Losse chip voor een nieuwe sleutel', 'Einzelner Chip für einen neuen Schlüssel'],
+  ['accessoires', 'Kabels, adapters en andere extra’s', 'Kabel, Adapter und weiteres Zubehör'],
+  ['gereedschap', 'Gereedschap voor sleutelwerk', 'Werkzeug für Schlüsselarbeiten'],
+  ['motorsleutels', 'Sleutels voor scooter en motor', 'Schlüssel für Roller und Motorrad'],
+] as const).map(([k, nl, de]) => [k, DE ? de : nl]);
 const rank = (c: string) => { const i = ORDER.findIndex(([k]) => k === c); return i < 0 ? 99 : i; };
 
 export default function BrandCategoryPicker({ make, products, active }: { make: string; products: CatalogProduct[]; active?: string }) {
@@ -43,8 +44,8 @@ export default function BrandCategoryPicker({ make, products, active }: { make: 
   // Once chosen, the tiles shrink to one row of pills: the products are what the visitor came for now.
   if (active) {
     return (
-      <nav className={s.pills} aria-label={`Andere categorieën voor ${make}`}>
-        <Link href={base} className={s.pill}>Alles ({mine.length})</Link>
+      <nav className={s.pills} aria-label={DE ? `Weitere Kategorien für ${make}` : `Andere categorieën voor ${make}`}>
+        <Link href={base} className={s.pill}>{DE ? 'Alle' : 'Alles'} ({mine.length})</Link>
         {tiles.map(([cat, list]) => (
           <Link key={cat} href={active === cat ? base : `${base}?category=${cat}`} className={`${s.pill} ${active === cat ? s.pillOn : ''}`} aria-current={active === cat ? 'true' : undefined}>
             {facetLabel('category', cat)} <span>{list.length}</span>
@@ -55,8 +56,8 @@ export default function BrandCategoryPicker({ make, products, active }: { make: 
   }
 
   return (
-    <section className={s.picker} aria-label={`Kies een categorie voor ${make}`}>
-      <h2 className={s.title}>Wat zoekt u voor uw {make}?</h2>
+    <section className={s.picker} aria-label={DE ? `Kategorie für ${make} wählen` : `Kies een categorie voor ${make}`}>
+      <h2 className={s.title}>{DE ? `Was suchen Sie für Ihren ${make}?` : `Wat zoekt u voor uw ${make}?`}</h2>
       <div className={s.row}>
         {tiles.map(([cat, list]) => {
           // A part for this make, with a clean photo if there is one: the tile shows their kind of key.
@@ -68,7 +69,7 @@ export default function BrandCategoryPicker({ make, products, active }: { make: 
               {photo ? <img src={photo} alt="" loading="lazy" width={120} height={120} /> : <span className={s.noimg} />}
               <strong>{facetLabel('category', cat)}</strong>
               <small>{ORDER.find(([k]) => k === cat)?.[1] ?? ''}</small>
-              <span className={s.count}>{list.length} {list.length === 1 ? 'artikel' : 'artikelen'}</span>
+              <span className={s.count}>{list.length} {DE ? 'Artikel' : list.length === 1 ? 'artikel' : 'artikelen'}</span>
             </Link>
           );
         })}

@@ -65,6 +65,11 @@ export interface CatalogProduct {
   /** Self-contained answer for featured snippets and LLM citation. */
   directAnswer: string;
   metaDescriptionNl: string;
+  /** The German build's own copy (scripts/product-copy-de.mjs). Read through shopCatalog, never directly. */
+  titleDe?: string;
+  descriptionDe?: string;
+  directAnswerDe?: string | null;
+  metaDescriptionDe?: string | null;
 
   /** Label/value pairs derived from the supplier data: chip, frequency, … */
   specs?: [string, string][];

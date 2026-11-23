@@ -76,7 +76,7 @@ export const SHOP_FAQ_DE: { group: string; items: { q: string; a: string }[] }[]
     items: [
       {
         q: 'Kann ich meine Bestellung zurücksenden?',
-        a: 'Ja, innerhalb von 14 Tagen nach Erhalt, ohne Angabe von Gründen, solange der Artikel unbenutzt ist: Auspacken und Ansehen ist ausdrücklich erlaubt. Ein Schlüssel, der angelernt (oder dies versucht) wurde, gefräst, geöffnet oder in den Elektronik übertragen wurde, lässt sich nicht erneut verkaufen. Von uns gefräste oder angelernte Schlüssel sind Anfertigungen nach Kundenspezifikation und vom Widerrufsrecht ausgenommen. Die Einzelheiten stehen in der Widerrufsbelehrung.',
+        a: 'Ja, innerhalb von 14 Tagen nach Erhalt, ohne Angabe von Gründen. Auspacken und Ansehen ist ausdrücklich erlaubt. Ein Schlüssel, der angelernt (oder dies versucht) wurde, gefräst, geöffnet oder mit Elektronik bestückt wurde, lässt sich nicht erneut verkaufen; für diesen Wertverlust schulden Sie Wertersatz. Von uns gefräste oder angelernte Schlüssel sind Anfertigungen nach Kundenspezifikation und vom Widerrufsrecht ausgenommen. Die Einzelheiten stehen in der Widerrufsbelehrung.',
       },
       {
         q: 'Wohin geht die Rücksendung?',

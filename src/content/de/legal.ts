@@ -71,13 +71,15 @@ const NO_GERMAN_BRANCH_DE =
  * - USt-IdNr.: SITE_CONFIG.btw is empty, so isBtwConfigured() is false and the
  *   line is dropped entirely. An invented or copied VAT number on an Impressum
  *   is someone else's number.
- * - Vertretungsberechtigte Person / § 18 Abs. 2 MStV: nobody has told us which
- *   natural person represents CarKey24. Add the line once that is known.
  */
+/** The natural person who represents CarKey24, as confirmed by the owner (Nov 2026). */
+const REPRESENTATIVE_DE = 'Berkan Acarol';
+
 export const IMPRESSUM_DE: LegalSection[] = [
   {
     h: 'Angaben gemäß § 5 DDG',
-    p: [SELLER_DE],
+    // A Dutch eenmanszaak is a sole proprietorship: the owner, not a representative, is named.
+    p: [SELLER_DE, `Inhaber: ${REPRESENTATIVE_DE} (Einzelunternehmen nach niederländischem Recht, eenmanszaak)`],
   },
   {
     h: 'Registereintrag',
@@ -90,6 +92,10 @@ export const IMPRESSUM_DE: LegalSection[] = [
   {
     h: 'Kein Sitz in Deutschland',
     p: [NO_GERMAN_BRANCH_DE],
+  },
+  {
+    h: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV',
+    p: [`${REPRESENTATIVE_DE}, ${ADDRESS_DE}`],
   },
   {
     h: 'Verbraucherstreitbeilegung',
@@ -310,8 +316,10 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
       'Wir geben Daten nur an die Stellen weiter, die zur Ausführung Ihrer Bestellung nötig sind, jeweils auf Grundlage eines Auftragsverarbeitungsvertrags nach Art. 28 DSGVO:',
       'Mollie B.V. (Niederlande) wickelt die Zahlung ab. Ihre Zahlungsdaten geben Sie direkt bei Mollie beziehungsweise bei Ihrem Zahlungsdienst ein; vollständige Karten- oder Kontodaten erreichen uns nicht.',
       'Supabase (Datenbank und Datei-Speicher) speichert Bestellungen, Kundendaten und hochgeladene Fotos.',
-      'Vercel Inc. hostet die Website und verarbeitet dabei Server-Logdaten.',
+      'Cloudflare, Inc. hostet die Website und verarbeitet dabei Server-Logdaten (IP-Adresse, Zeitpunkt, aufgerufene Seite).',
       'Resend versendet unsere Bestell- und Service-E-Mails.',
+      'Upstash, Inc. verarbeitet kurzzeitig Ihre IP-Adresse, um missbräuchlich viele Bestellversuche zu begrenzen.',
+      'Slack Technologies benachrichtigt unser Team intern über neue Bestellungen (Bestellnummer, Name, E-Mail-Adresse, Telefonnummer und Artikel).',
       'Das beauftragte Transportunternehmen erhält Name und Lieferanschrift, um das Paket zuzustellen.',
       'Einzelne dieser Dienstleister können Daten außerhalb der EU verarbeiten. Das geschieht dann auf Grundlage eines Angemessenheitsbeschlusses der Europäischen Kommission oder der EU-Standardvertragsklauseln. Wir verkaufen Ihre Daten nicht.',
     ],
@@ -320,7 +328,8 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
     h: '5. Cookies, Statistik und Werbung',
     p: [
       'Ohne Ihre Einwilligung setzen wir nur technisch notwendige Cookies, einschließlich des Cookies, das Ihre Cookie-Entscheidung speichert.',
-      'Erst nach Ihrer Einwilligung laden wir Google Analytics 4 und Microsoft Clarity (Statistik, Clarity zeichnet dabei Sitzungen auf: Mausbewegungen, Klicks und Scrollverhalten) sowie Google Ads und Google DoubleClick (Messung und Ausspielung von Werbung). Anbieter sind Google Ireland Limited und die Microsoft Corporation.',
+      'Erst nach Ihrer Einwilligung laden wir den Google Tag Manager. Er lädt je nach Ihrer Auswahl Google Analytics 4 (Statistik) sowie Google Ads und Google DoubleClick (Messung und Ausspielung von Werbung). Anbieter ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Dabei können Daten an die Google LLC in den USA übermittelt werden; Google ist nach dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss der Europäischen Kommission vom 10. Juli 2023).',
+      'Schriftarten werden von unserem eigenen Server geladen; dabei werden keine Daten an Google Fonts übermittelt.',
       'Welche Cookies das im Einzelnen sind und wie lange sie gespeichert bleiben, steht in der Cookie-Richtlinie. Dort und über „Cookie-Einstellungen" am Seitenende können Sie Ihre Einwilligung jederzeit ändern oder widerrufen; der Widerruf ist so einfach wie die Erteilung.',
     ],
   },
@@ -368,12 +377,9 @@ export const COOKIE_CATEGORIES_DE = [
     name: 'Statistik',
     consent: 'Nur mit Ihrer Einwilligung',
     intro:
-      'Hilft uns zu verstehen, welche Seiten funktionieren. Microsoft Clarity zeichnet dabei Sitzungen auf (Mausbewegungen, Klicks und Scrollverhalten).',
+      'Hilft uns zu verstehen, welche Seiten funktionieren. Geladen über den Google Tag Manager, der selbst erst nach Ihrer Einwilligung geladen wird.',
     rows: [
       ['_ga, _ga_*', 'Google Analytics 4', 'Unterscheidet Besucher und Sitzungen', '2 Jahre'],
-      ['_clck', 'Microsoft Clarity', 'Ordnet Sitzungen einem Besucher zu', '1 Jahr'],
-      ['_clsk', 'Microsoft Clarity', 'Fasst Seitenaufrufe zu einer Sitzung zusammen', '1 Tag'],
-      ['CLID', 'Microsoft Clarity', 'Identifiziert das Gerät', '1 Jahr'],
     ],
   },
   {

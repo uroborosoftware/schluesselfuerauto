@@ -1,6 +1,7 @@
 'use client';
 
 import { openConsentPreferences } from '@/lib/consent';
+import { t } from '@/i18n';
 
 /**
  * Footer control that reopens the consent panel.
@@ -25,7 +26,7 @@ export default function ConsentPreferencesButton({ className }: { className?: st
         textDecoration: 'underline',
       }}
     >
-      Cookie-instellingen
+      {t('consent.prefsButton')}
     </button>
   );
 }

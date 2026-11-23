@@ -808,10 +808,10 @@ const LEAD = {
  * as part of the text: "Wordt aangeleerd … Additional contact mail (leave
  * blank)* I totally agree to receive nothing*".
  */
-const NOISE =
+export const NOISE =
   /Benachrichtigen|Additional contact mail|leave blank|I totally agree|Datenschutzerkl|Frage abschicken|optionale Angabe|Ihre Frage|Nachname|Newsletter|display\s*:\s*none|^\s*[×x]\s*$/i;
 
-const escape = (text) =>
+export const escape = (text) =>
   String(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

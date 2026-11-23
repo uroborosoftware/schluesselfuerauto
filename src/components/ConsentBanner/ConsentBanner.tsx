@@ -1,6 +1,7 @@
 'use client';
 
 import { slug } from '@/config/market';
+import { t } from '@/i18n';
 import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import styles from './ConsentBanner.module.css';
@@ -89,14 +90,12 @@ export default function ConsentBanner() {
     >
       <div className={styles.panel}>
         <p className={styles.title} id="consent-title">
-          Cookies op autosleutel24.nl
+          {t('consent.title')}
         </p>
         <p className={styles.text}>
-          Wij gebruiken noodzakelijke cookies om de site te laten werken. Met uw
-          toestemming gebruiken wij ook cookies voor statistieken en marketing.
-          U kunt uw keuze altijd wijzigen. Lees meer in ons{' '}
-          <Link href={`/${slug('cookiebeleid')}`}>cookiebeleid</Link> en{' '}
-          <Link href={`/${slug('privacybeleid')}`}>privacybeleid</Link>.
+          {t('consent.text')}{' '}
+          <Link href={`/${slug('cookiebeleid')}`}>{t('consent.cookiePolicy')}</Link> {t('consent.and')}{' '}
+          <Link href={`/${slug('privacybeleid')}`}>{t('consent.privacyPolicy')}</Link>.
         </p>
 
         {showOptions && (
@@ -105,12 +104,11 @@ export default function ConsentBanner() {
               <input type="checkbox" checked disabled readOnly />
               <span className={styles.optionBody}>
                 <span className={styles.optionName}>
-                  Noodzakelijk
-                  <span className={styles.always}>altijd aan</span>
+                  {t('consent.necessary')}
+                  <span className={styles.always}>{t('consent.alwaysOn')}</span>
                 </span>
                 <span className={styles.optionDesc}>
-                  Nodig om de website te laten werken. Slaat geen persoonlijke
-                  gegevens op voor andere doeleinden.
+                  {t('consent.necessary.desc')}
                 </span>
               </span>
             </label>
@@ -122,12 +120,9 @@ export default function ConsentBanner() {
                 onChange={(e) => setStatistics(e.target.checked)}
               />
               <span className={styles.optionBody}>
-                <span className={styles.optionName}>Statistieken</span>
+                <span className={styles.optionName}>{t('consent.statistics')}</span>
                 <span className={styles.optionDesc}>
-                  Google Analytics en Microsoft Clarity. Laat ons zien welke
-                  pagina&apos;s goed werken. Microsoft Clarity maakt daarbij
-                  opnames van websessies (muisbewegingen, klikken en
-                  scrollgedrag).
+                  {t('consent.statistics.desc')}
                 </span>
               </span>
             </label>
@@ -141,8 +136,7 @@ export default function ConsentBanner() {
               <span className={styles.optionBody}>
                 <span className={styles.optionName}>Marketing</span>
                 <span className={styles.optionDesc}>
-                  Google Ads en OpenAI Ads. Meet welke advertenties tot een aanvraag leiden en
-                  maakt relevantere advertenties mogelijk.
+                  {t('consent.marketing.desc')}
                 </span>
               </span>
             </label>
@@ -155,7 +149,7 @@ export default function ConsentBanner() {
             className={`${styles.btn} ${styles.reject}`}
             onClick={() => save({ statistics: false, marketing: false })}
           >
-            Weigeren
+            {t('consent.reject')}
           </button>
           <button
             type="button"
@@ -168,7 +162,7 @@ export default function ConsentBanner() {
               )
             }
           >
-            {showOptions ? 'Keuze opslaan' : 'Accepteren'}
+            {showOptions ? t('consent.save') : t('consent.accept')}
           </button>
           {!showOptions && (
             <button
@@ -176,7 +170,7 @@ export default function ConsentBanner() {
               className={styles.link}
               onClick={() => setShowOptions(true)}
             >
-              Instellingen
+              {t('consent.settings')}
             </button>
           )}
         </div>

@@ -41,6 +41,7 @@ import {
   tidyArticleNumber,
 } from './product-copy.mjs';
 import { translateDescription } from './accessory-copy.mjs';
+import { descriptionHtmlDe, directAnswerDe, metaDescriptionDe, germanTitle } from './product-copy-de.mjs';
 
 const RAW = path.join(process.cwd(), 'src/data/akey-catalog-raw.json');
 const CLASSIFIED = path.join(process.cwd(), 'src/data/akey-classified.json');
@@ -645,6 +646,11 @@ for (const [slug, filed] of Object.entries(classification.filed)) {
     descriptionNl: dropGerman(dutchify(descriptionHtml(product, filed, { fitment: allFitment, xrefs: xrefs.filter((x) => !IS_SUPPLIER(x.brand)), tools }))),
     directAnswer: sentenceSafe(dutchify(directAnswer(product, filed, allFitment)) ?? '') || null,
     metaDescriptionNl: sentenceSafe(dutchify(metaDescription(product, filed, titleFitment, cost)) ?? '') || null,
+    // The German build's own copy (product-copy-de.mjs): no dutchify, the supplier already writes German.
+    titleDe: germanTitle(product),
+    descriptionDe: descriptionHtmlDe(product, filed, { fitment: allFitment, xrefs: xrefs.filter((x) => !IS_SUPPLIER(x.brand)), tools }),
+    directAnswerDe: directAnswerDe(product, filed, allFitment) || null,
+    metaDescriptionDe: metaDescriptionDe(product, filed, titleFitment) || null,
 
     specs: specsFor(product),
     vehiclesRaw: product.vehicles ?? null,
@@ -710,7 +716,7 @@ for (const p of products) {
     const flat = (x) => String(x ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     // Tools are sold by their maker's model name (T-300+, AK90+): that name stays, only the article number changes.
     const isProfile = ['sleutelbaarden', 'noodsleutels', 'transponders', 'programmeerapparatuur', 'gereedschap', 'accessoires', 'batterijen'].includes(p.category) || (Boolean(p.blade) && flat(from) === flat(p.blade));
-    if (!isProfile) for (const k of ['titleNl', 'descriptionNl', 'metaDescriptionNl', 'directAnswer', 'supplierNote']) if (typeof p[k] === 'string') p[k] = p[k].replace(re, to);
+    if (!isProfile) for (const k of ['titleNl', 'descriptionNl', 'metaDescriptionNl', 'directAnswer', 'supplierNote', 'titleDe', 'descriptionDe', 'metaDescriptionDe', 'directAnswerDe']) if (typeof p[k] === 'string') p[k] = p[k].replace(re, to);
     p.specs = p.specs.map(([l, v]) => [l, l === 'Artikelnummer' ? to : isProfile ? v : String(v).replace(re, to)]);
     p.supplierCode = from;
     p.articleCode = to;
@@ -726,7 +732,21 @@ for (const p of products) {
     // No article number: the id was the supplier's slug, so it becomes a neutral one.
     p.id = !from ? `AS${createHash('sha1').update(p.id).digest('hex').slice(0, 8).toUpperCase()}` : p.id === from ? p.articleCode : ownCode(p.id);
   }
-  for (const k of ['titleNl', 'descriptionNl', 'metaDescriptionNl', 'directAnswer', 'supplierNote']) if (typeof p[k] === 'string') p[k] = p[k].replace(SUPPLIER_NAME, ' ').replace(/ {2,}/g, ' ').trim();
+  for (const k of ['titleNl', 'descriptionNl', 'metaDescriptionNl', 'directAnswer', 'supplierNote', 'titleDe', 'descriptionDe', 'metaDescriptionDe', 'directAnswerDe']) if (typeof p[k] === 'string') p[k] = p[k].replace(SUPPLIER_NAME, ' ').replace(/ {2,}/g, ' ').trim();
+}
+
+/*
+ * The German fields start from the supplier's own words, which carry their
+ * other article numbers too (the Dutch fields are composed and never had
+ * them). Those numbers identify the supplier, so they go.
+ */
+for (const p of products) {
+  const codes = (p.supplierAltCodes ?? []).filter((c) => c && c.length >= 4);
+  for (const k of ['titleDe', 'descriptionDe', 'metaDescriptionDe', 'directAnswerDe']) {
+    if (typeof p[k] !== 'string') continue;
+    for (const c of codes) p[k] = p[k].replace(new RegExp(`(?<![A-Za-z0-9])${esc(c)}(?![A-Za-z0-9])`, 'gi'), ' ');
+    p[k] = p[k].replace(/\s+[-–]\s*(?=[-–]|$)/g, '').replace(/^\s*[-–]\s*/, '').replace(/ {2,}/g, ' ').replace(/ ([,.)])/g, '$1').trim();
+  }
 }
 
 /*
@@ -832,6 +852,11 @@ for (const p of products) {
   for (const p of products) seen.set(p.titleNl.toLowerCase(), (seen.get(p.titleNl.toLowerCase()) ?? 0) + 1);
   for (const p of products) {
     if (seen.get(p.titleNl.toLowerCase()) > 1 && p.articleCode && !p.titleNl.includes(p.articleCode)) p.titleNl = `${p.titleNl} – ${p.articleCode}`;
+  }
+  const seenDe = new Map();
+  for (const p of products) seenDe.set(p.titleDe.toLowerCase(), (seenDe.get(p.titleDe.toLowerCase()) ?? 0) + 1);
+  for (const p of products) {
+    if (seenDe.get(p.titleDe.toLowerCase()) > 1 && p.articleCode && !p.titleDe.includes(p.articleCode)) p.titleDe = `${p.titleDe} – ${p.articleCode}`;
   }
 }
 

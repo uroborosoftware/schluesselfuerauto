@@ -1,4 +1,5 @@
 import { slug as marketSlug } from '@/config/market';
+import { specLabel, specValue } from '@/lib/specs';
 import React from 'react';
 import Link from 'next/link';
 import { slugify } from '@/lib/utils';
@@ -118,7 +119,7 @@ export default function ProductCard({
           >
             {specs.slice(0, 4).map(([label, value]) => (
               <li key={label}>
-                <span style={{ color: '#475569' }}>{label}:</span> {value}
+                <span style={{ color: '#475569' }}>{specLabel(label)}:</span> {specValue(value)}
               </li>
             ))}
           </ul>

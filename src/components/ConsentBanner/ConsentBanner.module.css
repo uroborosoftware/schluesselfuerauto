@@ -83,14 +83,14 @@
   background: #c8550c;
 }
 
+/* Filled, same size and weight as accept: refusing must be as prominent as agreeing (DSK guidance, § 25 TDDDG). */
 .reject {
-  background: #ffffff;
-  color: #0d2137;
-  border-color: #b9c4cc;
+  background: #0d2137;
+  color: #ffffff;
 }
 
 .reject:hover {
-  background: #f1f4f6;
+  background: #1b3550;
 }
 
 .link {

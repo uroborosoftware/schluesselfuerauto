@@ -1,4 +1,4 @@
-import { slug } from '@/config/market';
+import { slug, MARKET } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -16,6 +16,9 @@ import s from './ModelPage.module.css';
 
 export const revalidate = 3600;
 
+// The German page is its own text, not a translation: no plate search and no technician in Germany.
+const DE = MARKET.id === 'de';
+
 type Props = { params: Promise<{ merk: string; model: string }> };
 
 /* "kopen" wording on purpose: the main site's /merken pages are about having a
@@ -27,9 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const from = Math.min(...page.products.map((p) => p.price!).filter(Boolean));
   const name = `${page.make} ${page.model}`;
   return {
-    title: `Sleutel voor ${name} kopen`,
-    description: `${page.products.length} autosleutels, behuizingen en afstandsbedieningen voor de ${name}, vanaf ${formatPrice(from)}. Zoek op kenteken, gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)}.`,
-    alternates: { canonical: `${SITE_CONFIG.domain}/merk/${page.makeSlug}/${page.modelSlug}` },
+    title: DE ? `Autoschlüssel für ${name} kaufen` : `Sleutel voor ${name} kopen`,
+    description: DE
+      ? `${page.products.length} Autoschlüssel, Gehäuse und Funkschlüssel für ${name}, ab ${formatPrice(from)}. Versandkostenfrei ab ${formatPrice(FREE_SHIPPING_FROM)}.`
+      : `${page.products.length} autosleutels, behuizingen en afstandsbedieningen voor de ${name}, vanaf ${formatPrice(from)}. Zoek op kenteken, gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)}.`,
+    alternates: { canonical: `${SITE_CONFIG.domain}/${slug('merk')}/${page.makeSlug}/${page.modelSlug}` },
   };
 }
 
@@ -55,14 +60,28 @@ export default async function ModelPage({ params }: Props) {
   // Per type: how many, and the price range — the facts an answer is made of.
   const types = ordered.map(([cat, list]) => {
     const ps = list.map((p) => p.price!).filter(Boolean);
-    return { label: facetLabel('category', cat).toLowerCase(), n: list.length, min: Math.min(...ps), max: Math.max(...ps) };
+    // German nouns keep their capital mid-sentence.
+    return { label: DE ? facetLabel('category', cat) : facetLabel('category', cat).toLowerCase(), n: list.length, min: Math.min(...ps), max: Math.max(...ps) };
   });
   const typeText = types.map((x) => `${x.label} (${x.n}, ${x.min === x.max ? formatPrice(x.min) : `${formatPrice(x.min)}–${formatPrice(x.max)}`})`).join(', ');
   const batteries = uniq(page.products.map((p) => p.battery?.toUpperCase())).slice(0, 3);
   const needsLearning = ordered.some(([cat]) => ['afstandsbedieningen', 'smart-keys', 'transpondersleutels', 'printplaten'].includes(cat));
-  const answer = `Voor de ${name} hebben wij ${page.products.length} artikelen: ${typeText}. Alle prijzen inclusief btw, levering in 3–5 werkdagen.`;
+  const answer = DE
+    ? `Für ${name} haben wir ${page.products.length} Artikel: ${typeText}. Alle Preise inkl. MwSt., zzgl. Versand, Lieferung in 3–5 Werktagen.`
+    : `Voor de ${name} hebben wij ${page.products.length} artikelen: ${typeText}. Alle prijzen inclusief btw, levering in 3–5 werkdagen.`;
 
-  const faq = [
+  const faq = DE ? [
+    { q: `Welche Schlüssel und Teile gibt es für ${name}?`, a: answer },
+    ...(blades.length ? [{ q: `Welchen Schlüsselbart hat ${name}?`, a: `Die Schlüssel für ${name} in unserem Sortiment haben den Bart ${blades.join(', ')}. Welchen Ihr Fahrzeug hat, hängt von Baujahr und Ausführung ab; vergleichen Sie mit Ihrem jetzigen Schlüssel.` }] : []),
+    ...(freqs.length ? [{ q: `Auf welcher Frequenz funkt der Schlüssel für ${name}?`, a: `${freqs.join(' oder ')}, je nach Baujahr und Ausführung. Wählen Sie einen Schlüssel mit derselben Frequenz wie Ihr jetziger.` }] : []),
+    ...(chips.length ? [{ q: `Welcher Transponder steckt im Schlüssel für ${name}?`, a: `${chips.join(', ')}. Der Transponder muss an die Wegfahrsperre des Fahrzeugs angelernt werden, bevor das Fahrzeug startet.` }] : []),
+    ...(batteries.length ? [{ q: `Welche Batterie steckt im Schlüssel für ${name}?`, a: `Meist eine ${batteries.join(' oder ')}. Der Typ steht auf der alten Batterie.` }] : []),
+    ...(needsLearning ? [{ q: `Muss ein neuer Schlüssel für ${name} angelernt werden?`, a: 'Ein neuer Funkschlüssel, Smart Key oder Transponderschlüssel ja: Er wird gefräst und mit einem Diagnosegerät am Fahrzeug angelernt. Tauschen Sie nur das Gehäuse und übernehmen Ihre eigene Elektronik, ist kein Anlernen nötig.' }] : []),
+    { q: `Welcher Schlüssel passt zu meinem ${name}?`, a: 'Achten Sie auf die Anzahl der Tasten, die Form (Klappschlüssel oder feststehender Schlüssel) und den Schlüsselbart. Unsicher? Senden Sie uns ein Foto Ihres Schlüssels per WhatsApp, dann suchen wir den passenden Artikel heraus.' },
+    { q: `Was kostet ein Schlüssel für ${name}?`, a: `Wir haben ${page.products.length} Artikel für ${name}, ab ${formatPrice(from)} inkl. MwSt. – vom einzelnen Gehäuse bis zum kompletten Funkschlüssel.` },
+    { q: 'Können Sie den Schlüssel auch fräsen und die Elektronik übertragen?', a: `Ja. Fräsen nach Ihrem Schlüsselcode kostet ${formatPrice(SERVICE_SURCHARGE.cut_only)}, das Übertragen der Elektronik aus Ihrem alten Schlüssel ${formatPrice(SERVICE_SURCHARGE.send_in)}.` },
+    { q: 'Wie schnell ist er da?', a: `In 3–5 Werktagen bei Ihnen, mit Sendungsverfolgung. Versandkostenfrei ab ${formatPrice(FREE_SHIPPING_FROM)}, 14 Tage Widerrufsrecht.` },
+  ] : [
     { q: `Welke sleutels en onderdelen zijn er voor de ${name}?`, a: answer },
     ...(blades.length ? [{ q: `Welke sleutelbaard heeft de ${name}?`, a: `De sleutels voor de ${name} in ons assortiment hebben baard ${blades.join(', ')}. Welke uw auto heeft, hangt af van bouwjaar en uitvoering; vergelijk met uw huidige sleutel of zoek op kenteken.` }] : []),
     ...(freqs.length ? [{ q: `Op welke frequentie werkt de afstandsbediening van de ${name}?`, a: `${freqs.join(' of ')}, afhankelijk van bouwjaar en uitvoering. Neem een sleutel met dezelfde frequentie als uw huidige.` }] : []),
@@ -81,16 +100,16 @@ export default async function ModelPage({ params }: Props) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Webshop', item: base },
-        { '@type': 'ListItem', position: 2, name: page.make, item: `${base}/merk/${page.makeSlug}` },
-        { '@type': 'ListItem', position: 3, name: page.model, item: `${base}/merk/${page.makeSlug}/${page.modelSlug}` },
+        { '@type': 'ListItem', position: 1, name: DE ? 'Shop' : 'Webshop', item: base },
+        { '@type': 'ListItem', position: 2, name: page.make, item: `${base}/${slug('merk')}/${page.makeSlug}` },
+        { '@type': 'ListItem', position: 3, name: page.model, item: `${base}/${slug('merk')}/${page.makeSlug}/${page.modelSlug}` },
       ],
     },
     {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: `Sleutels voor ${name}`,
-      itemListElement: page.products.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base}/product/${p.urlSlug}`, name: p.titleNl })),
+      name: DE ? `Schlüssel für ${name}` : `Sleutels voor ${name}`,
+      itemListElement: page.products.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base}/${slug('product')}/${p.urlSlug}`, name: p.titleNl })),
     },
     {
       '@context': 'https://schema.org',
@@ -105,20 +124,22 @@ export default async function ModelPage({ params }: Props) {
 
       <section className={s.hero}>
         <div className={s.wrap}>
-          <nav className={s.crumbs} aria-label="Kruimelpad">
-            <Link href="/">Webshop</Link> › <Link href={`/${slug('merk')}/${page.makeSlug}`}>{page.make}</Link> › <span>{page.model}</span>
+          <nav className={s.crumbs} aria-label={DE ? 'Brotkrümelnavigation' : 'Kruimelpad'}>
+            <Link href="/">{DE ? 'Shop' : 'Webshop'}</Link> › <Link href={`/${slug('merk')}/${page.makeSlug}`}>{page.make}</Link> › <span>{page.model}</span>
           </nav>
           <div className={s.heroGrid}>
             <div>
-              <h1>Sleutels &amp; behuizingen voor de {name}</h1>
+              <h1>{DE ? <>Schlüssel &amp; Gehäuse für {name}</> : <>Sleutels &amp; behuizingen voor de {name}</>}</h1>
               <p className={s.lead}>
-                {page.products.length} artikelen die passen op de {name}, vanaf <b>{formatPrice(from)}</b>: {typeText}. Zoek op kenteken om zeker te zijn, of kies hieronder.
+                {DE
+                  ? <>{page.products.length} Artikel für {name}, ab <b>{formatPrice(from)}</b>: {typeText}. Vergleichen Sie mit Ihrem jetzigen Schlüssel oder wählen Sie unten.</>
+                  : <>{page.products.length} artikelen die passen op de {name}, vanaf <b>{formatPrice(from)}</b>: {typeText}. Zoek op kenteken om zeker te zijn, of kies hieronder.</>}
               </p>
               {(freqs.length > 0 || chips.length > 0 || blades.length > 0) && (
                 <ul className={s.facts}>
-                  {freqs.length > 0 && <li><span>Frequentie</span>{freqs.join(' · ')}</li>}
+                  {freqs.length > 0 && <li><span>{DE ? 'Frequenz' : 'Frequentie'}</span>{freqs.join(' · ')}</li>}
                   {chips.length > 0 && <li><span>Transponder</span>{chips.join(' · ')}</li>}
-                  {blades.length > 0 && <li><span>Sleutelbaard</span>{blades.join(' · ')}</li>}
+                  {blades.length > 0 && <li><span>{DE ? 'Schlüsselbart' : 'Sleutelbaard'}</span>{blades.join(' · ')}</li>}
                 </ul>
               )}
             </div>
@@ -128,7 +149,7 @@ export default async function ModelPage({ params }: Props) {
       </section>
 
       <div className={s.wrap}>
-        <nav className={s.jump} aria-label="Soorten">
+        <nav className={s.jump} aria-label={DE ? 'Arten' : 'Soorten'}>
           {ordered.map(([cat, list]) => (
             <a key={cat} href={`#${cat}`}>{facetLabel('category', cat)} <span>{list.length}</span></a>
           ))}
@@ -136,7 +157,7 @@ export default async function ModelPage({ params }: Props) {
 
         {ordered.map(([cat, list]) => (
           <section key={cat} id={cat} className={s.group}>
-            <h2>{facetLabel('category', cat)} voor de {name}</h2>
+            <h2>{facetLabel('category', cat)} {DE ? 'für' : 'voor de'} {name}</h2>
             <div className={s.grid}>
               {list.map((p) => (
                 <ProductCard
@@ -157,7 +178,7 @@ export default async function ModelPage({ params }: Props) {
         ))}
 
         <section className={s.faq}>
-          <h2>Veelgestelde vragen over sleutels voor de {name}</h2>
+          <h2>{DE ? `Häufige Fragen zu Schlüsseln für ${name}` : `Veelgestelde vragen over sleutels voor de ${name}`}</h2>
           {faq.map((f) => (
             <details key={f.q}>
               <summary>{f.q}</summary>
@@ -166,7 +187,7 @@ export default async function ModelPage({ params }: Props) {
           ))}
         </section>
 
-        <p className={s.back}><Link href={`/${slug('merk')}/${page.makeSlug}`}>← Alle sleutels voor {page.make}</Link></p>
+        <p className={s.back}><Link href={`/${slug('merk')}/${page.makeSlug}`}>← {DE ? 'Alle Schlüssel für' : 'Alle sleutels voor'} {page.make}</Link></p>
       </div>
     </div>
   );

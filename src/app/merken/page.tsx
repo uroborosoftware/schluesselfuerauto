@@ -5,8 +5,6 @@ import Link from 'next/link';
 import MerkenHero from '@/components/webshop/MerkenHero';
 import brandData from '@/lib/brands.json';
 import { slugify } from '@/lib/utils';
-import { readdirSync } from 'fs';
-import { join } from 'path';
 import credits from '@/data/brand-photo-credits.json';
 
 /*
@@ -36,7 +34,8 @@ const GROUPS = [
 ].filter((g) => g.makes.length);
 
 /** Photos present in public/images/brands (slug.webp); others show the wordmark. */
-const PHOTOS = new Set(readdirSync(join(process.cwd(), 'public/images/brands')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)));
+// The credits file lists exactly these photos, and no filesystem exists at runtime on Workers.
+const PHOTOS = new Set(Object.keys(credits));
 
 export default function MerkenPage() {
 

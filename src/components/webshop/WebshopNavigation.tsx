@@ -1,4 +1,5 @@
 'use client';
+import { t } from '@/i18n';
 import { slug } from '@/config/market';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { withBase } from '@/lib/base';
@@ -10,7 +11,6 @@ import { useState } from 'react';
 import { SITE_CONFIG } from '@/config/site.config';
 
 import { MENU, TOP_BRANDS } from '@/components/webshop/shopMenu';
-import { t } from '@/i18n';
 import { slugify } from '@/lib/utils';
 
 
@@ -105,7 +105,7 @@ export default function WebshopNavigation() {
                the field takes focus, and it never zooms back out. */
             style={{ width: '100%', minWidth: 0, padding: '0.7rem 0.9rem', border: '2px solid #94a3b8', borderRadius: '4px 0 0 4px', fontSize: '16px', outline: 'none' }}
           />
-          <button type="submit" aria-label="Zoeken" style={{ background: 'var(--shop-accent)', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer' }}>
+          <button type="submit" aria-label={t('nav.searchBtn')} style={{ background: 'var(--shop-accent)', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </button>
         </form>
@@ -229,7 +229,7 @@ export default function WebshopNavigation() {
                         ))}
                       </div>
                       <Link href={`/${slug('merken')}`} className="shop-nav-all">
-                        Alle merken bekijken →
+                        {t('nav.allBrandsArrow')}
                       </Link>
                     </>
                   ) : (
@@ -301,7 +301,7 @@ export default function WebshopNavigation() {
               </summary>
               {group.variant === 'brands' ? (
                 <Link href={`/${slug('merken')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
-                  Alle merken
+                  {t('link.brands')}
                 </Link>
               ) : (
                 group.columns.flatMap((column) => column.links).map((link) => (
@@ -325,7 +325,7 @@ export default function WebshopNavigation() {
 
           <p className="shop-menu-label">Mijn gegevens</p>
           <Link href={`/${slug('winkelmand')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
-            Winkelmand{cartCount > 0 ? ` (${cartCount})` : ''}
+            {t('nav.cart')}{cartCount > 0 ? ` (${cartCount})` : ''}
           </Link>
           <Link href={`/${slug('account')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
             Zakelijk account
@@ -344,7 +344,7 @@ export default function WebshopNavigation() {
             WhatsApp ons
           </a>
           <Link href={`/${slug('verzending-en-retour')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
-            Verzending &amp; retour
+            {t('link.shipping')}
           </Link>
         </div>
       </nav>

@@ -11,6 +11,12 @@ import WebshopNavigation from '@/components/webshop/WebshopNavigation';
 import WebshopFooter from '@/components/webshop/WebshopFooter';
 import { SITE_CONFIG, SHOP_INDEXABLE, isBtwConfigured } from '@/config/site.config';
 import { MARKET } from '@/config/market';
+import { IBM_Plex_Sans, IBM_Plex_Serif } from 'next/font/google';
+
+// Downloaded at build time and served from our own domain: embedding fonts.googleapis.com
+// sends every visitor's IP to Google without consent (LG München I, 3 O 17493/20).
+const plexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex-sans', display: 'swap' });
+const plexSerif = IBM_Plex_Serif({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-plex-serif', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.domain),
@@ -94,12 +100,9 @@ const storeSchema = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={MARKET.htmlLang}>
+    <html lang={MARKET.htmlLang} className={`${plexSans.variable} ${plexSerif.variable}`}>
       <head>
         <meta name="theme-color" content="#0d2137" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet" />
         <script
           id="schema-store"
           type="application/ld+json"
@@ -129,7 +132,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           The Ads conversion ID (AW-18511036958) rides the same gtag.js load — one script, two
           `config` calls, per Google's own multi-product setup.
         */}
-        <Script id="ga4">
+        {/* With a GTM container (MARKET.gtmId) every tag comes from there, after consent — see loadGtm in lib/consent.ts. */}
+        {!MARKET.gtmId && <Script id="ga4">
           {`
             if (${JSON.stringify(MARKET.analyticsHosts)}.indexOf(location.hostname) !== -1) {
               var g = document.createElement('script'); g.async = true;
@@ -140,7 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               gtag('config', 'AW-18511036958');
             }
           `}
-        </Script>
+        </Script>}
         <WebshopNavigation />
         <main className="webshop-main">{children}</main>
         <WebshopFooter />

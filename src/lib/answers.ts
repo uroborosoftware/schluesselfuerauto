@@ -1,6 +1,7 @@
 import type { ShopProduct } from '@/lib/shopCatalog';
 import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
 import { SERVICE_SURCHARGE, servicesFor } from '@/lib/services';
+import { MARKET } from '@/config/market';
 
 /*
  * A complete, plain answer for every product, built from its own data.
@@ -31,13 +32,113 @@ export function fitsList(fitment: ShopProduct['fitment'], max = 6): string {
   const items = [...byModel.entries()].map(([name, y]) =>
     realYear(y.from) ? `${name} (${y.from}–${realYear(y.to) ? y.to : 'heden'})` : name
   );
-  if (items.length <= max) return items.length > 1 ? `${items.slice(0, -1).join(', ')} en ${items.at(-1)}` : items[0] ?? '';
-  return `${items.slice(0, max).join(', ')} en ${items.length - max} andere modellen`;
+  const de = MARKET.id === 'de';
+  const and = de ? 'und' : 'en';
+  const shown = de ? items.map((i) => i.replace('–heden)', '–heute)')) : items;
+  if (shown.length <= max) return shown.length > 1 ? `${shown.slice(0, -1).join(', ')} ${and} ${shown.at(-1)}` : shown[0] ?? '';
+  return `${shown.slice(0, max).join(', ')} ${and} ${shown.length - max} ${de ? 'weitere Modelle' : 'andere modellen'}`;
+}
+
+/*
+ * The German answers. Same facts as the Dutch ones, two things different:
+ * no technician (MARKET.unavailableServices) and no licence-plate check —
+ * the German customer compares with their own key, or sends a photo.
+ */
+function productAnswerDe(p: ShopProduct, batteryTitle?: string | null): ProductAnswer {
+  const buttons = spec(p, 'Aantal knoppen');
+  const blade = p.blade ?? spec(p, 'Sleutelbaard') ?? spec(p, 'Sleutelrohling');
+  const freq = p.frequency;
+  const chip = p.chip;
+  const fits = p.fitment.length ? fitsList(p.fitment) : p.makes.join(', ');
+  const tasten = buttons ? ` mit ${buttons} ${buttons === '1' ? 'Taste' : 'Tasten'}` : '';
+  const forCar = fits ? ` für ${fits}` : '';
+  const services = servicesFor(p.category);
+
+  let what: string;
+  let programming: string | null;
+  switch (p.category) {
+    case 'behuizingen':
+      what = `Leeres Schlüsselgehäuse${tasten}${forCar}${blade ? `, mit ungefrästem Bart (${blade})` : ''}.`;
+      programming = 'Sie setzen Platine, Batterie und Transponder aus Ihrem alten Schlüssel um. Weil Sie Ihre eigene Elektronik behalten, muss das Fahrzeug den Schlüssel nicht neu anlernen.';
+      break;
+    case 'afstandsbedieningen':
+      what = `Kompletter Funkschlüssel${tasten}${forCar}${freq ? `, ${freq}` : ''}${chip ? `, Transponder ${chip}` : ''}.`;
+      programming = 'Ein neuer Funkschlüssel muss gefräst und mit einem Diagnosegerät am Fahrzeug angelernt werden. Ohne Anlernen öffnet und startet er das Fahrzeug nicht.';
+      break;
+    case 'smart-keys':
+      what = `Smart Key (Keyless)${tasten}${forCar}${freq ? `, ${freq}` : ''}${chip ? `, Transponder ${chip}` : ''}.`;
+      programming = 'Ein Smart Key muss mit einem Diagnosegerät am Fahrzeug angelernt werden. Der Notschlüssel darin wird nach Ihrem Schlüsselcode gefräst.';
+      break;
+    case 'transpondersleutels':
+      what = `Schlüssel mit Transponder${chip ? ` (${chip})` : ''}${forCar}${blade ? `, Bart ${blade}` : ''}.`;
+      programming = 'Der Schlüssel wird gefräst und der Transponder an die Wegfahrsperre des Fahrzeugs angelernt. Erst danach startet das Fahrzeug.';
+      break;
+    case 'sleutels-zonder-chip':
+    case 'motorsleutels':
+      what = `Schlüssel ohne Chip${forCar}${blade ? `, Bart ${blade}` : ''}.`;
+      programming = 'Dieser Schlüssel muss nicht programmiert werden: Nach dem Fräsen nach Ihrem Schlüsselcode funktioniert er sofort. Nur für Fahrzeuge ohne Wegfahrsperre.';
+      break;
+    case 'noodsleutels':
+      what = `Notschlüssel (Einsteckschlüssel)${forCar}${blade ? `, Bart ${blade}` : ''}.`;
+      programming = 'Ein Notschlüssel öffnet die Tür, wenn die Batterie Ihres Smart Keys leer ist. Er startet das Fahrzeug nicht und muss nicht angelernt, aber gefräst werden.';
+      break;
+    case 'printplaten':
+      what = `Einzelne Platine (Elektronik)${tasten}${forCar}${freq ? `, ${freq}` : ''}.`;
+      programming = 'Eine neue Platine muss am Fahrzeug angelernt werden. Sie passt in das zugehörige Gehäuse.';
+      break;
+    case 'sleutelbaarden':
+      what = `Ungefräster Schlüsselbart${blade ? ` ${blade}` : ''}${forCar}, für einen Klappschlüssel.`;
+      programming = 'Der Bart wird nach Ihrem Schlüsselcode gefräst und in Ihren Klappschlüssel eingesetzt. Programmieren ist nicht nötig.';
+      break;
+    case 'batterijen':
+      what = `${p.titleNl}.`;
+      programming = 'Nehmen Sie immer denselben Typ wie die alte Batterie; er ist darauf aufgedruckt. Nach dem Wechsel muss der Schlüssel bei den meisten Fahrzeugen nicht neu angelernt werden.';
+      break;
+    default:
+      what = `${p.titleNl}.`;
+      programming = null;
+  }
+
+  const summary = [what, programming].filter(Boolean).join(' ');
+  const price = p.price != null ? formatPrice(p.price) : null;
+  const shipping = p.price != null && p.price >= FREE_SHIPPING_FROM ? 'versandkostenfrei' : `zzgl. ${formatPrice(SHIPPING_COST)} Versand (versandkostenfrei ab ${formatPrice(FREE_SHIPPING_FROM)})`;
+
+  const faq: ProductAnswer['faq'] = [];
+  const firstCar = p.fitment[0] ? `${p.fitment[0].make} ${p.fitment[0].model}`.trim() : p.makes[0];
+  if (fits) {
+    faq.push({
+      q: `Passt das zu meinem ${firstCar ?? 'Auto'}?`,
+      a: `Laut Herstellerangaben passt dieser Artikel zu: ${fitsList(p.fitment, 30) || fits}.${buttons ? ` Prüfen Sie auch die Anzahl der Tasten (${buttons})` : ''}${blade ? `${buttons ? ' und' : ' Prüfen Sie auch'} den Schlüsselbart (${blade})` : ''}${buttons || blade ? '.' : ''} Unsicher? Senden Sie uns ein Foto Ihres Schlüssels per WhatsApp.`,
+    });
+  }
+  if (programming) faq.push({ q: 'Muss der Schlüssel programmiert oder angelernt werden?', a: programming });
+  if (services.includes('cut_only')) {
+    faq.push({
+      q: 'Können Sie den Schlüssel fräsen?',
+      a: `Ja. Wählen Sie bei der Bestellung „Fräsen nach Schlüsselcode" (${formatPrice(SERVICE_SURCHARGE.cut_only)}). Sie nennen uns Ihren Schlüsselcode, wir fräsen den Bart und senden ihn Ihnen zu.`,
+    });
+  }
+  if (services.includes('send_in')) {
+    faq.push({
+      q: 'Können Sie die Elektronik aus meinem alten Schlüssel übertragen?',
+      a: `Ja. Wählen Sie „Elektronik übertragen" (${formatPrice(SERVICE_SURCHARGE.send_in)}). Sie senden uns Ihren alten Schlüssel, wir setzen Platine und Transponder um und schicken ihn zurück.`,
+    });
+  }
+  if (batteryTitle) faq.push({ q: 'Welche Batterie ist eingebaut?', a: `${batteryTitle}. Sie können sie zu diesem Schlüssel mitbestellen.` });
+  if (freq) faq.push({ q: 'Auf welcher Frequenz funkt dieser Schlüssel?', a: `${freq}. Die Frequenz muss zu Ihrem Fahrzeug passen; die Ihres jetzigen Schlüssels steht oft auf der Platine.` });
+  if (price) {
+    faq.push({
+      q: 'Was kostet es und wann ist es da?',
+      a: `${price} inkl. MwSt., ${shipping}. ${p.inStock ? 'Auf Lager, Lieferzeit 3–5 Werktage' : 'Derzeit nicht auf Lager'}. Sie haben 14 Tage Widerrufsrecht; ausgenommen sind Schlüssel, die nach Ihren Vorgaben gefräst oder angelernt wurden (§ 312g Abs. 2 Nr. 1 BGB).`,
+    });
+  }
+  return { summary, faq };
 }
 
 const spec = (p: ShopProduct, label: string) => p.specs.find(([l]) => l === label)?.[1];
 
 export function productAnswer(p: ShopProduct, batteryTitle?: string | null): ProductAnswer {
+  if (MARKET.id === 'de') return productAnswerDe(p, batteryTitle);
   const buttons = spec(p, 'Aantal knoppen');
   const blade = p.blade ?? spec(p, 'Sleutelbaard') ?? spec(p, 'Sleutelrohling');
   const freq = p.frequency;

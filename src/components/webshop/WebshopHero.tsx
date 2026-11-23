@@ -39,10 +39,11 @@ export default function WebshopHero({ count }: { count: number }) {
           </div>
 
           <ul className="webshop-hero-facts">
-            <li><strong>★ {SITE_CONFIG.rating.replace('.', ',')}</strong> op Google</li>
-            <li>3–5 werkdagen in huis</li>
-            <li>Gratis vanaf {formatPrice(FREE_SHIPPING_FROM)}</li>
-            <li>14 dagen bedenktijd</li>
+            {/* The Google profile is the Dutch key service's; it says nothing about this shop abroad. */}
+            {MARKET.id === 'nl' && <li><strong>★ {SITE_CONFIG.rating.replace('.', ',')}</strong> op Google</li>}
+            <li>{t('home.inHouse')}</li>
+            <li>{t('hero.freeFrom')} {formatPrice(FREE_SHIPPING_FROM)}</li>
+            <li>{t('home.cooling')}</li>
           </ul>
         </div>
 
@@ -53,7 +54,7 @@ export default function WebshopHero({ count }: { count: number }) {
           </a>
           <Image
             src={withBase('/images/brand/hero-monteur-wijst.webp')}
-            alt="Autosleutelspecialist met een klapsleutel wijst naar de kentekenzoeker"
+            alt={t('hero.imgAlt')}
             width={1000}
             height={1250}
             priority

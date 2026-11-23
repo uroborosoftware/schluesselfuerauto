@@ -1,5 +1,7 @@
 'use client';
 import { withBase } from '@/lib/base';
+import { t } from '@/i18n';
+import { MARKET } from '@/config/market';
 
 import { track } from '@/lib/track';
 import React, { useState } from 'react';
@@ -95,25 +97,26 @@ export default function VehicleFitmentWidget({
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a2 2 0 0 0-1.6-.8H9.3a2 2 0 0 0-1.6.8L5 11l-5.16.86a1 1 0 0 0-.84.99V16h3m10 0a2.5 2.5 0 1 1-5 0m5 0a2.5 2.5 0 1 0-5 0m-7 0a2.5 2.5 0 1 1-5 0m5 0a2.5 2.5 0 1 0-5 0" /></svg>
         </div>
         <div>
-          <h2 className={styles.title}>Controleer of het onderdeel past</h2>
-          <p className={styles.sub}>Vul uw auto in. Twijfelt u? Wij controleren het gratis via WhatsApp.</p>
+          <h2 className={styles.title}>{t('fit.title')}</h2>
+          <p className={styles.sub}>{t('fit.sub')}</p>
         </div>
       </div>
 
-      <div className={styles.tabs} role="tablist">
-        {(['kenteken', 'handmatig'] as const).map((t) => (
+      {/* The plate lookup queries the Dutch RDW register; a foreign plate returns nothing. */}
+      {MARKET.id === 'nl' && <div className={styles.tabs} role="tablist">
+        {(['kenteken', 'handmatig'] as const).map((tb) => (
           <button
-            key={t}
+            key={tb}
             type="button"
             role="tab"
-            aria-selected={tab === t}
-            className={`${styles.tab} ${tab === t ? styles.tabActive : ''}`}
-            onClick={() => setTab(t)}
+            aria-selected={tab === tb}
+            className={`${styles.tab} ${tab === tb ? styles.tabActive : ''}`}
+            onClick={() => setTab(tb)}
           >
-            {t === 'kenteken' ? 'Via kenteken' : 'Handmatig'}
+            {tb === 'kenteken' ? 'Via kenteken' : 'Handmatig'}
           </button>
         ))}
-      </div>
+      </div>}
 
       {tab === 'kenteken' ? (
         <>
@@ -135,9 +138,9 @@ export default function VehicleFitmentWidget({
         </>
       ) : (
         <div className={styles.row}>
-          <select aria-label="Merk" value={brand} className={styles.field}
+          <select aria-label={t('fit.make')} value={brand} className={styles.field}
             onChange={(e) => { setBrand(e.target.value); setModel(''); setYear(''); setResult(null); }}>
-            <option value="">Merk</option>
+            <option value="">{t('fit.make')}</option>
             {brands.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
           <select aria-label="Model" value={model} className={styles.field} disabled={!brand}
@@ -145,34 +148,34 @@ export default function VehicleFitmentWidget({
             <option value="">Model</option>
             {models.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
-          <select aria-label="Bouwjaar" value={year} className={styles.field} disabled={!model}
+          <select aria-label={t('fit.year')} value={year} className={styles.field} disabled={!model}
             onChange={(e) => { setYear(e.target.value); setResult(null); }}>
-            <option value="">Bouwjaar</option>
+            <option value="">{t('fit.year')}</option>
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
           <button type="button" className={styles.check} disabled={!brand || !model || !year}
             onClick={() => judge(brand, model, parseInt(year))}>
-            Controleer
+            {t('fit.check')}
           </button>
         </div>
       )}
 
       {result === 'fits' && (
         <div className={`${styles.result} ${styles.fits}`}>
-          ✓ Volgens de leverancier past dit onderdeel op uw {car}.
+          ✓ {t('fit.fits')} {car}.
         </div>
       )}
       {result === 'no' && (
         <div className={`${styles.result} ${styles.no}`}>
-          Dit onderdeel past waarschijnlijk niet op uw {car}.{' '}
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Vraag ons het juiste artikel</a>
+          {t('fit.no')} {car}.{' '}
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">{t('fit.noCta')}</a>
         </div>
       )}
       {result === 'unknown' && (
         <div className={`${styles.result} ${styles.unknown}`}>
-          Voor uw {car} kunnen wij dit niet automatisch bevestigen.{' '}
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Stuur een foto van uw sleutel via WhatsApp</a>
-          {' '}— wij controleren het gratis.
+          {t('fit.unk1')} {car} {t('fit.unk2')}{' '}
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">{t('fit.unkCta')}</a>
+          {' '}{t('fit.unk3')}
         </div>
       )}
     </div>

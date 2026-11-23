@@ -2,6 +2,9 @@ import { facetLabel, type CatalogProduct } from '@/lib/catalog';
 import type { PageCopy } from '@/content/shopCopy';
 import { CAR_MODELS } from '@/data/carModels';
 import styles from './CatalogCopy.module.css';
+import { MARKET } from '@/config/market';
+
+const DE = MARKET.id === 'de';
 
 /**
  * The written part of a category or brand page, below the products. For a
@@ -39,11 +42,11 @@ export default function CatalogCopy({ copy, make, products }: {
     <section className={styles.copy}>
       {make && byCategory.length > 0 && (
         <>
-          <h2>{make} in ons assortiment</h2>
+          <h2>{make} {DE ? 'in unserem Sortiment' : 'in ons assortiment'}</h2>
           <p>
-            Wij hebben {products.length} artikelen voor {make}:{' '}
-            {byCategory.map(([cat, n]) => `${n} ${facetLabel('category', cat).toLowerCase()}`).join(', ')}.
-            {models.length > 0 && <> Met opgegeven pasvorm voor onder meer de {models.join(', ')}.</>}
+            {DE ? `Wir haben ${products.length} Artikel für ${make}:` : `Wij hebben ${products.length} artikelen voor ${make}:`}{' '}
+            {byCategory.map(([cat, n]) => `${n} ${DE ? facetLabel('category', cat) : facetLabel('category', cat).toLowerCase()}`).join(', ')}.
+            {models.length > 0 && (DE ? <> Laut Herstellerangaben passend unter anderem für {models.join(', ')}.</> : <> Met opgegeven pasvorm voor onder meer de {models.join(', ')}.</>)}
           </p>
         </>
       )}
@@ -55,7 +58,7 @@ export default function CatalogCopy({ copy, make, products }: {
       ))}
       {copy.faq.length > 0 && (
         <>
-          <h2>Veelgestelde vragen</h2>
+          <h2>{DE ? 'Häufige Fragen' : 'Veelgestelde vragen'}</h2>
           {copy.faq.map((f) => (
             <details key={f.q} className={styles.faq}>
               <summary>{f.q}</summary>

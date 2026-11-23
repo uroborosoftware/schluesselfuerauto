@@ -1,4 +1,5 @@
 import React from 'react';
+import { specLabel, specValue } from '@/lib/specs';
 import { t } from '@/i18n';
 import type { ShopProduct } from '@/lib/shopCatalog';
 
@@ -88,9 +89,9 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
                       scope="row"
                       style={{ padding: '0.85rem 0', fontWeight: 600, width: '34%', color: '#334155', textAlign: 'left' }}
                     >
-                      {label}
+                      {specLabel(label)}
                     </th>
-                    <td style={{ padding: '0.85rem 0', color: '#0f172a' }}>{value}</td>
+                    <td style={{ padding: '0.85rem 0', color: '#0f172a' }}>{specValue(value)}</td>
                   </tr>
                 ))}
               </tbody>

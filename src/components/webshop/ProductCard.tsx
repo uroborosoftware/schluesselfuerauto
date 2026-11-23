@@ -1,4 +1,5 @@
 import { slug as marketSlug } from '@/config/market';
+import { t } from '@/i18n';
 import React from 'react';
 import Link from 'next/link';
 import AddToCartButton from '@/components/webshop/AddToCartButton';
@@ -35,7 +36,7 @@ export default function ProductCard({ slug, urlSlug, title, category, categorySl
       </Link>
       <div className={s.category}>{category}</div>
       <Link href={href} className={s.title}>{title}</Link>
-      <div className={inStock ? s.stock : s.soldOut}>{inStock ? 'Op voorraad · 3–5 werkdagen' : 'Tijdelijk uitverkocht'}</div>
+      <div className={inStock ? s.stock : s.soldOut}>{inStock ? t('card.inStock') : t('card.soldOut')}</div>
       <CardBuyBlock slug={slug} title={title} price={amount} category={categorySlug} />
       <div className={s.cta}>
         <AddToCartButton slug={slug} disabled={!inStock} />

@@ -20,7 +20,7 @@ html {
 /* ---- DESIGN TOKENS ---- */
 :root {
   /* Typography */
-  --font-main: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-main: var(--font-plex-sans), 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Navy palette — classic automotive */
   --navy-900:  #071525;
@@ -2319,7 +2319,7 @@ summary:focus-visible,
  * Restricted to headings on purpose: serif body copy at 15px would hurt
  * scanning on a parts catalogue.
  */
-:root { --font-display: 'IBM Plex Serif', Georgia, 'Times New Roman', serif; }
+:root { --font-display: var(--font-plex-serif), 'IBM Plex Serif', Georgia, 'Times New Roman', serif; }
 
 h1, h2,
 .shop-section-title,

@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "NEXT_PUBLIC_MARKET=de next dev -p 3141",
-    "build": "NEXT_PUBLIC_MARKET=de next build",
-    "start": "NEXT_PUBLIC_MARKET=de next start",
+    "dev": "cross-env NEXT_PUBLIC_MARKET=de next dev -p 3141",
+    "build": "cross-env NEXT_PUBLIC_MARKET=de next build",
+    "start": "cross-env NEXT_PUBLIC_MARKET=de next start",
+    "preview": "cross-env NEXT_PUBLIC_MARKET=de opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "cross-env NEXT_PUBLIC_MARKET=de opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint",
     "prebuild": "node scripts/build-catalog.mjs",
     "catalog": "node scripts/build-catalog.mjs"
@@ -17,7 +19,7 @@
     "cheerio": "^1.2.0",
     "heic-convert": "^2.1.0",
     "lucide-react": "^1.42.0",
-    "next": "16.2.4",
+    "next": "16.4.6",
     "pdf-parse": "^2.4.5",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -25,13 +27,16 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.18",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.4",
+    "eslint-config-next": "16.4.6",
     "exiftool-vendored": "^36.1.0",
     "sharp": "^0.35.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.167.0"
   }
 }
