@@ -1,0 +1,78 @@
+.section { padding: clamp(2rem, 5vw, 3.5rem) 0; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.head h2 { margin: 0; font-size: clamp(1.3rem, 3.5vw, 1.85rem); color: var(--webshop-dark, #0f172a); }
+.head a { color: var(--shop-accent); font-weight: 700; text-decoration: none; white-space: nowrap; font-size: .92rem; }
+
+/* trust cards */
+.trust { background: #fff; border-bottom: 1px solid #eef0f3; padding: 1.25rem 0; }
+.trustGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.trustCard { display: flex; gap: .85rem; align-items: center; padding: .9rem 1rem; border-radius: var(--shop-radius); background: #f8fafc; border: 1px solid #eef0f3; }
+.trustCard strong { display: block; font-size: .98rem; color: #0f172a; }
+.trustCard span { font-size: .84rem; color: #64748b; }
+.trustIcon { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #fdece7; color: var(--shop-accent); }
+.trustIcon svg { display: block; }
+
+/* brand photo row */
+.brandRow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .75rem; scrollbar-width: thin; }
+.brandCard { scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: 1rem 1rem 1.1rem; background: #fff; border: 1px solid #e5e7eb; border-radius: var(--shop-radius); text-decoration: none; color: #0f172a; transition: box-shadow .2s, transform .2s; }
+.brandCard:hover { box-shadow: 0 10px 28px rgba(15, 23, 42, .1); transform: translateY(-2px); }
+.brandCard img { width: 100%; height: 120px; object-fit: contain; margin-bottom: .5rem; }
+.brandCard strong { font-size: 1.02rem; }
+.brandCard span { font-size: .82rem; color: #64748b; }
+
+/* favourites: photo + grid */
+.fav { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem; align-items: stretch; }
+.favHero { position: relative; border-radius: 18px; overflow: hidden; min-height: 420px; background: #0f172a; }
+.favHero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.favText { position: absolute; inset: auto 0 0 0; padding: 1.75rem; color: #fff; background: linear-gradient(to top, rgba(15, 23, 42, .92) 10%, rgba(15, 23, 42, 0)); display: flex; flex-direction: column; gap: .4rem; }
+.favText strong { font-size: clamp(1.3rem, 2.6vw, 1.75rem); line-height: 1.2; }
+.favText p { margin: 0; color: #e2e8f0; font-size: .95rem; }
+.kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; font-weight: 700; color: #fdba74; }
+.favBtn { align-self: flex-start; margin-top: .5rem; background: var(--shop-accent); color: #fff; font-weight: 700; padding: .75rem 1.2rem; border-radius: var(--shop-radius); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; box-shadow: var(--shop-lip); }
+.favGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.favGrid > * { border: 1px solid #eef0f3; }
+
+/* guides */
+.guides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.guide { display: flex; flex-direction: column; background: #fff; border: 1px solid #e5e7eb; border-radius: var(--shop-radius); overflow: hidden; text-decoration: none; color: #0f172a; transition: box-shadow .2s; }
+.guide:hover { box-shadow: 0 10px 28px rgba(15, 23, 42, .1); }
+.guide img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.guide > div { padding: 1rem 1.15rem 1.25rem; display: flex; flex-direction: column; gap: .35rem; }
+.guide strong { font-size: 1.08rem; }
+.guide p { margin: 0; color: #64748b; font-size: .9rem; }
+.tag { align-self: flex-start; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--shop-accent); background: #fdece7; padding: .2rem .55rem; border-radius: 999px; }
+
+
+@media (max-width: 1023px) {
+  .trustGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fav { grid-template-columns: 1fr; }
+  .favHero { min-height: 320px; }
+  .favGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .trustGrid { grid-template-columns: 1fr; gap: .6rem; }
+  .trustCard { padding: .7rem .85rem; }
+  .brandRow { grid-auto-columns: 62%; }
+  .brandCard img { height: 96px; }
+  .favGrid { gap: .6rem; }
+  .guides { grid-template-columns: 1fr; }
+  .favText { padding: 1.25rem; }
+}
+@media (max-width: 640px) {
+  .trustGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trustCard { flex-direction: column; align-items: flex-start; gap: .45rem; }
+  .trustIcon { width: 40px; height: 40px; }
+  .trustCard strong { font-size: .9rem; }
+  .favGrid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 68%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; }
+  .favGrid > * { scroll-snap-align: start; }
+}
+@media (max-width: 640px) {
+  .guides { gap: .75rem; }
+  .guide { flex-direction: row; }
+  .guide img { width: 112px; aspect-ratio: auto; height: auto; flex: none; }
+  .guide > div { padding: .75rem .9rem; }
+  .guide strong { font-size: .98rem; }
+}
+
+.credit { margin: .5rem 0 0; font-size: .72rem; color: #94a3b8; }
+.credit a { color: inherit; }

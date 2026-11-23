@@ -1,0 +1,173 @@
+import { slug } from '@/config/market';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import ProductCard from '@/components/webshop/ProductCard';
+import HeroSearch from '@/components/webshop/HeroSearch';
+import { facetLabel } from '@/lib/catalog';
+import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
+import { SERVICE_SURCHARGE } from '@/lib/services';
+import { getShopProducts } from '@/lib/shopCatalog';
+import { modelPage } from '@/lib/models';
+import { isConsumerProduct } from '@/lib/focus';
+import { withBase } from '@/lib/base';
+import { SITE_CONFIG } from '@/config/site.config';
+import s from './ModelPage.module.css';
+
+export const revalidate = 3600;
+
+type Props = { params: Promise<{ merk: string; model: string }> };
+
+/* "kopen" wording on purpose: the main site's /merken pages are about having a
+   key made by a technician; these are about buying the part. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { merk, model } = await params;
+  const page = modelPage((await getShopProducts()).filter(isConsumerProduct), merk, model);
+  if (!page) return {};
+  const from = Math.min(...page.products.map((p) => p.price!).filter(Boolean));
+  const name = `${page.make} ${page.model}`;
+  return {
+    title: `Sleutel voor ${name} kopen`,
+    description: `${page.products.length} autosleutels, behuizingen en afstandsbedieningen voor de ${name}, vanaf ${formatPrice(from)}. Zoek op kenteken, gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)}.`,
+    alternates: { canonical: `${SITE_CONFIG.domain}/merk/${page.makeSlug}/${page.modelSlug}` },
+  };
+}
+
+export default async function ModelPage({ params }: Props) {
+  const { merk, model } = await params;
+  const page = modelPage((await getShopProducts()).filter(isConsumerProduct), merk, model);
+  if (!page) notFound();
+
+  const name = `${page.make} ${page.model}`;
+  const prices = page.products.map((p) => p.price!).filter(Boolean);
+  const from = Math.min(...prices);
+  const groups = new Map<string, typeof page.products>();
+  for (const p of page.products) {
+    const k = p.category ?? 'overig';
+    groups.set(k, [...(groups.get(k) ?? []), p]);
+  }
+  const ordered = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+  const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter(Boolean) as string[])];
+  const freqs = uniq(page.products.map((p) => p.frequency)).slice(0, 4);
+  const chips = uniq(page.products.map((p) => p.chip)).slice(0, 5);
+  const blades = uniq(page.products.map((p) => p.blade)).slice(0, 5);
+
+  // Per type: how many, and the price range — the facts an answer is made of.
+  const types = ordered.map(([cat, list]) => {
+    const ps = list.map((p) => p.price!).filter(Boolean);
+    return { label: facetLabel('category', cat).toLowerCase(), n: list.length, min: Math.min(...ps), max: Math.max(...ps) };
+  });
+  const typeText = types.map((x) => `${x.label} (${x.n}, ${x.min === x.max ? formatPrice(x.min) : `${formatPrice(x.min)}–${formatPrice(x.max)}`})`).join(', ');
+  const batteries = uniq(page.products.map((p) => p.battery?.toUpperCase())).slice(0, 3);
+  const needsLearning = ordered.some(([cat]) => ['afstandsbedieningen', 'smart-keys', 'transpondersleutels', 'printplaten'].includes(cat));
+  const answer = `Voor de ${name} hebben wij ${page.products.length} artikelen: ${typeText}. Alle prijzen inclusief btw, levering in 3–5 werkdagen.`;
+
+  const faq = [
+    { q: `Welke sleutels en onderdelen zijn er voor de ${name}?`, a: answer },
+    ...(blades.length ? [{ q: `Welke sleutelbaard heeft de ${name}?`, a: `De sleutels voor de ${name} in ons assortiment hebben baard ${blades.join(', ')}. Welke uw auto heeft, hangt af van bouwjaar en uitvoering; vergelijk met uw huidige sleutel of zoek op kenteken.` }] : []),
+    ...(freqs.length ? [{ q: `Op welke frequentie werkt de afstandsbediening van de ${name}?`, a: `${freqs.join(' of ')}, afhankelijk van bouwjaar en uitvoering. Neem een sleutel met dezelfde frequentie als uw huidige.` }] : []),
+    ...(chips.length ? [{ q: `Welke transponder zit in de sleutel van de ${name}?`, a: `${chips.join(', ')}. De transponder moet aan de startonderbreker van de auto worden geleerd voordat de auto start.` }] : []),
+    ...(batteries.length ? [{ q: `Welke batterij zit in de sleutel van de ${name}?`, a: `Meestal een ${batteries.join(' of ')}. Het type staat op de oude batterij.` }] : []),
+    ...(needsLearning ? [{ q: `Moet een nieuwe sleutel voor de ${name} worden ingeleerd?`, a: `Een nieuwe afstandsbediening, smart key of transpondersleutel wel: die wordt gefreesd en met diagnoseapparatuur aan de auto geleerd. Vervangt u alleen de behuizing en zet u uw eigen elektronica over, dan is inleren niet nodig.` }] : []),
+    { q: `Welke sleutel past op mijn ${name}?`, a: `Let op het aantal knoppen, de vorm (klapsleutel of vaste sleutel) en de sleutelbaard. Vul hierboven uw kenteken in, dan tonen wij alleen wat past. Twijfelt u? Stuur een foto van uw sleutel via WhatsApp, dan zoeken wij het voor u op.` },
+    { q: `Wat kost een sleutel voor de ${name}?`, a: `Wij hebben ${page.products.length} artikelen voor de ${name}, vanaf ${formatPrice(from)} inclusief btw — van een losse behuizing tot een complete afstandsbediening.` },
+    { q: 'Kunnen jullie de sleutel ook frezen en de elektronica overzetten?', a: `Ja. Frezen op uw sleutelcode kost ${formatPrice(SERVICE_SURCHARGE.cut_only)}, de elektronica uit uw oude sleutel overzetten ${formatPrice(SERVICE_SURCHARGE.send_in)}. Liever alles in één keer bij u aan huis? Onze monteur komt voor ${formatPrice(SERVICE_SURCHARGE.mobile_tech)}.` },
+    { q: 'Hoe snel heb ik hem?', a: `Binnen 3–5 werkdagen in huis, met track & trace. Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.` },
+  ];
+
+  const base = SITE_CONFIG.domain;
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Webshop', item: base },
+        { '@type': 'ListItem', position: 2, name: page.make, item: `${base}/merk/${page.makeSlug}` },
+        { '@type': 'ListItem', position: 3, name: page.model, item: `${base}/merk/${page.makeSlug}/${page.modelSlug}` },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: `Sleutels voor ${name}`,
+      itemListElement: page.products.slice(0, 30).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base}/product/${p.urlSlug}`, name: p.titleNl })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ];
+
+  return (
+    <div className={s.page}>
+      {jsonLd.map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />)}
+
+      <section className={s.hero}>
+        <div className={s.wrap}>
+          <nav className={s.crumbs} aria-label="Kruimelpad">
+            <Link href="/">Webshop</Link> › <Link href={`/${slug('merk')}/${page.makeSlug}`}>{page.make}</Link> › <span>{page.model}</span>
+          </nav>
+          <div className={s.heroGrid}>
+            <div>
+              <h1>Sleutels &amp; behuizingen voor de {name}</h1>
+              <p className={s.lead}>
+                {page.products.length} artikelen die passen op de {name}, vanaf <b>{formatPrice(from)}</b>: {typeText}. Zoek op kenteken om zeker te zijn, of kies hieronder.
+              </p>
+              {(freqs.length > 0 || chips.length > 0 || blades.length > 0) && (
+                <ul className={s.facts}>
+                  {freqs.length > 0 && <li><span>Frequentie</span>{freqs.join(' · ')}</li>}
+                  {chips.length > 0 && <li><span>Transponder</span>{chips.join(' · ')}</li>}
+                  {blades.length > 0 && <li><span>Sleutelbaard</span>{blades.join(' · ')}</li>}
+                </ul>
+              )}
+            </div>
+            <HeroSearch />
+          </div>
+        </div>
+      </section>
+
+      <div className={s.wrap}>
+        <nav className={s.jump} aria-label="Soorten">
+          {ordered.map(([cat, list]) => (
+            <a key={cat} href={`#${cat}`}>{facetLabel('category', cat)} <span>{list.length}</span></a>
+          ))}
+        </nav>
+
+        {ordered.map(([cat, list]) => (
+          <section key={cat} id={cat} className={s.group}>
+            <h2>{facetLabel('category', cat)} voor de {name}</h2>
+            <div className={s.grid}>
+              {list.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  slug={p.slug}
+                  urlSlug={p.urlSlug}
+                  title={p.titleNl}
+                  category={facetLabel('category', cat)}
+                  categorySlug={p.category}
+                  price={formatPrice(p.price)}
+                  amount={p.price}
+                  img={p.image ?? withBase('/images/product-placeholder.svg')}
+                  inStock={p.inStock}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <section className={s.faq}>
+          <h2>Veelgestelde vragen over sleutels voor de {name}</h2>
+          {faq.map((f) => (
+            <details key={f.q}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </section>
+
+        <p className={s.back}><Link href={`/${slug('merk')}/${page.makeSlug}`}>← Alle sleutels voor {page.make}</Link></p>
+      </div>
+    </div>
+  );
+}

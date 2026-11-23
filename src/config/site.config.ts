@@ -1,0 +1,105 @@
+// ============================================================
+// SITE CONFIG — Autosleutel Expert
+// Update with real business data before launch
+// ============================================================
+
+import { MARKET } from './market';
+
+export const SITE_CONFIG = {
+  name: 'Autosleutel24',
+  fullName: 'CarKey24', // legal entity for Mollie verification; switch back to Autosleutel24 after
+  tagline: 'Mobiele Sleutelprogrammering — Alle Merken',
+  // The shop runs on its own domain; set NEXT_PUBLIC_SITE_URL once it is chosen.
+  /** Scheme + host only, for absolute links to files that already carry the base path (photos). */
+  get origin(): string { try { return new URL(this.domain).origin; } catch { return this.domain; } },
+  // Trimmed, https:// added, no trailing slash: a stray space or '/' made Mollie reject redirect and webhook URLs.
+  domain: ((u) => (u && !/^https?:\/\//.test(u) ? `https://${u}` : u) || 'http://localhost:3000')((process.env.NEXT_PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '')),
+
+  // Per market — the German shop answers on its own address (src/config/market.ts).
+  phone: MARKET.phone,
+  phoneTel: MARKET.phoneTel,
+  whatsapp: MARKET.whatsapp,
+  email: MARKET.email,
+
+  // CarKey24's registered address: seller identity (art. 3:15d BW / §5 DDG) and
+  // the returns address. Not a shop. Matches the base city on the real Google
+  // Business Profile — "Midden-Nederland" isn't a real place Google can match
+  // NAP data against, and a mismatch works against local ranking, not for it.
+  // The German market keeps this same address: there is no German establishment,
+  // which is exactly why the Widerrufsbelehrung must say returns travel to NL.
+  address: MARKET.address,
+  // Service area: 75km radius centred on Bussum/Gooi HQ
+  geo: { lat: '52.2740', lng: '5.1611' },
+  serviceArea: {
+    lat: '52.2740',
+    lng: '5.1611',
+    radiusMeters: '75000', // 75km serving area around Bussum HQ
+  },
+  serviceAreaString: 'Utrecht, Amsterdam, Den Haag, Rotterdam, Alkmaar en Midden-Nederland',
+
+  prices: {
+    unlock: '149',
+    transponder: '149',
+    remote: '220',
+    smartKey: '249',
+    allKeysLost: '299',
+    casing: '35',
+    ignition: '299',
+    exVatDisclaimer: 'excl. btw',
+  },
+
+  hours: 'Maandag t/m Zondag 00:00–24:00',
+  hoursShort: '24/7 Beschikbaar',
+  responseTime: '30-60 minuten',
+
+  kvk: '42155437',
+  /*
+   * VERIFY BEFORE INVOICING. This reads as the KvK number with "NL" and "B01"
+   * around it, and that is not how a Dutch btw-identificatienummer is issued —
+   * eenmanszaken get a randomly assigned number, a BV's is built on its RSIN.
+   * A number that belongs to someone else on an invoice is their problem and
+   * ours. Replace it with the number on your own btw-aangifte.
+   */
+  btw: '', // hidden everywhere until CarKey24's real number is known
+  /*
+   * VERIFY BEFORE INVOICING — same placeholder problem as kvk/btw above. A
+   * factuur with someone else's bank account on it is a mistake, not just a
+   * blank field. Replace with the real account before this is used to bill
+   * anyone; the invoice form lets each factuur override it anyway.
+   */
+  iban: 'NL00BANK0123456789',
+  rating: '5.0',
+  reviewCount: '10', // actual Google review count — update as it grows
+
+  social: {
+    facebook: 'https://www.facebook.com/autosleutel24utrecht',
+    instagram: 'https://www.instagram.com/autosleutel24',
+    google: 'https://share.google/mpottPPXn3SbSYThD', // Linked to official GBP
+    marktplaats: 'https://www.marktplaats.nl/u/autosleutel24/60076348/',
+  },
+
+  // Vercel Blob storage domain for uploaded lead photos (see /f/:filename* rewrite in next.config.ts)
+  blobStorageDomain: 'https://omqnxprotjfbyqqq.public.blob.vercel-storage.com',
+} as const;
+
+export const WHATSAPP_URL = `https://wa.me/${SITE_CONFIG.whatsapp}`;
+
+/**
+ * Whether the btw number is at least in the shape the Belastingdienst issues.
+ *
+ * Pages that print it check this first, so a placeholder can never end up on
+ * an invoice or in the terms.
+ */
+export function isBtwConfigured(): boolean {
+  return /^NL\d{9}B\d{2}$/.test(SITE_CONFIG.btw ?? '');
+}
+
+/** Whether search engines may index the shop. Open since 22-10-2026; SHOP_INDEXABLE=0 in Vercel closes it again. */
+export const SHOP_INDEXABLE = process.env.SHOP_INDEXABLE !== '0';
+
+/**
+ * Reviews from anyone, not only buyers, while the shop has none yet. They are
+ * labelled "Niet geverifieerd" and go online only after the office approves
+ * them. Set SHOP_OPEN_REVIEWS=0 in Vercel to go back to buyers only.
+ */
+export const OPEN_REVIEWS = process.env.SHOP_OPEN_REVIEWS !== '0';

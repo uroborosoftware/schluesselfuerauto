@@ -1,0 +1,111 @@
+.box { display: flex; flex-direction: column; font-family: Inter, sans-serif; color: #1a1a1a; }
+
+.head { margin-bottom: 1.2rem; }
+.brand { display: inline-block; margin-bottom: 0.8rem; color: #1a1a1a; text-decoration: underline; font-size: 0.9rem; }
+.title { font-size: 2rem; font-weight: 900; line-height: 1.1; margin: 0 0 0.5rem; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.subtitle { font-size: 1.25rem; margin: 0 0 1rem; line-height: 1.3; }
+
+.stock { display: flex; align-items: center; gap: 0.75rem; font-size: 1.1rem; font-weight: 600; color: var(--shop-ok); }
+.soldOut { color: var(--shop-accent); }
+
+.rule { border: none; border-top: 1px solid var(--shop-line); margin: 0.75rem 0; }
+
+.shipping { display: flex; gap: 0.5rem; }
+.shipping > svg { margin-top: 0.1rem; flex-shrink: 0; }
+.shippingCost { font-size: 1.1rem; font-weight: 800; }
+.shippingTime { font-size: 0.95rem; margin-top: 0.25rem; color: var(--shop-ink-2); }
+
+.priceRow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.6rem; margin: 0.5rem 0 1.25rem; }
+.price { font-size: 2.5rem; font-weight: 900; line-height: 1; }
+.oldPrice { font-size: 1rem; color: var(--shop-faint); text-decoration: line-through; }
+.vat { font-size: 0.85rem; color: var(--shop-faint); }
+
+.h3 { font-size: 1.1rem; font-weight: 800; margin: 0 0 0.5rem; }
+.services { margin-bottom: 1.5rem; }
+.serviceList { display: flex; flex-direction: column; gap: 0.6rem; }
+.service {
+  display: grid; grid-template-columns: 20px 1fr auto; gap: 0.75rem; align-items: start;
+  padding: 0.85rem 1rem; border: 1px solid var(--shop-line); border-radius: var(--shop-radius);
+  background: #fff; cursor: pointer;
+}
+.service input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--shop-accent); }
+.serviceChosen { border: 2px solid var(--shop-accent); background: var(--shop-accent-bg); }
+.serviceLabel { display: block; font-weight: 700; }
+.serviceDesc { display: block; font-size: 0.82rem; color: var(--shop-muted); line-height: 1.45; }
+.serviceFee { font-weight: 700; white-space: nowrap; }
+.notice {
+  margin: 0.75rem 0 0; font-size: 0.85rem; line-height: 1.5; padding: 0.6rem 0.8rem; border-radius: var(--shop-radius);
+  color: var(--shop-warn-ink); background: var(--shop-warn-bg); border: 1px solid var(--shop-warn-line);
+}
+
+.cta {
+  width: 100%; background: var(--shop-buy, #2a7d2e); color: #fff; border: none; padding: 1.1rem 2rem;
+  font-size: 1.3rem; font-weight: 700; border-radius: var(--shop-radius); cursor: pointer;
+  box-shadow: inset 0 -2px 0 0 var(--shop-buy-dark);
+}
+.cta:hover:not(:disabled) { background: var(--shop-buy-dark, #1f6323); }
+.cta:disabled { background: var(--shop-line); box-shadow: none; cursor: not-allowed; }
+.toCart { display: block; margin-top: 0.75rem; font-weight: 700; color: var(--shop-accent); text-decoration: underline; }
+
+.panels { margin-top: 1.25rem; border-top: 1px solid #1a1a1a; }
+.panel { border-bottom: 1px solid #1a1a1a; padding: 0 0 1rem; }
+.panelToggle {
+  display: flex; width: 100%; justify-content: space-between; align-items: center;
+  padding: 1rem 0 0; background: none; border: none; text-align: left; cursor: pointer; color: inherit;
+}
+.panelToggle svg { transition: transform 0.2s; }
+.chevronOpen { transform: rotate(180deg); }
+.panelTitle { font-size: 1.25rem; font-weight: 800; margin: 0; }
+.panelBody { padding-top: 0.75rem; color: var(--shop-ink-2); font-size: 0.9rem; line-height: 1.6; }
+.noteTitle { font-weight: 700; margin: 1.5rem 0 0.25rem; }
+.noteText { margin: 0; }
+.includesTitle { font-size: 1.05rem; font-weight: 800; margin: 1rem 0 0.75rem; }
+.includes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.9rem; color: var(--shop-ink-2); }
+.includes li { display: flex; align-items: center; gap: 0.75rem; }
+.includes svg { flex-shrink: 0; color: var(--shop-ok); }
+.policyLink { display: inline-block; margin-top: 0.75rem; font-size: 0.85rem; color: var(--shop-muted); text-decoration: underline; }
+
+.expert { display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem; padding: 1rem 0; }
+.expertFace { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+.expertFace img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.expertFace span { font-family: cursive; font-size: 1.2rem; font-weight: 600; }
+.expertSub { font-size: 0.8rem; color: var(--shop-muted); margin-bottom: 0.5rem; }
+.expertLinks { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.9rem; font-weight: 600; }
+.expertLinks a { display: flex; align-items: center; gap: 0.5rem; color: inherit; text-decoration: none; }
+.expertLinks a:hover { text-decoration: underline; }
+
+@media (max-width: 640px) {
+  .title { font-size: 1.5rem; }
+  .subtitle { font-size: 1.05rem; }
+  .price { font-size: 2rem; }
+  .cta { font-size: 1.15rem; padding: 1rem; }
+  .service { grid-template-columns: 18px 1fr; }
+  .serviceFee { grid-column: 2; }
+}
+
+.rating { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .45rem; text-decoration: none; }
+.ratingStars { position: relative; color: #e5e7eb; font-size: 1.15rem; letter-spacing: 2px; line-height: 1; }
+.ratingStars::before { content: '★★★★★'; position: absolute; inset: 0; width: var(--fill); overflow: hidden; color: #f5b400; }
+.ratingCount { color: #111827; text-decoration: underline; font-size: .95rem; }
+.rows { border-top: 1px solid #e5e7eb; margin: 0 0 1.25rem; }
+.row { display: flex; align-items: center; gap: .75rem; padding: .85rem .1rem; border-bottom: 1px solid #e5e7eb; font-size: 1rem; color: #111827; }
+.tag { flex: none; color: #c2410c; }
+.offer { color: #c2410c; }
+.payLogos { flex: none; display: flex; gap: .3rem; }
+.payLogos img { height: 22px; width: auto; border: 1px solid #e5e7eb; border-radius: 4px; padding: 2px 4px; background: #fff; }
+.shipNote { color: #64748b; font-size: .9rem; }
+.row { flex-wrap: wrap; }
+.payLogos { flex-wrap: wrap; }
+.serviceHint { margin: .5rem 0 0; font-size: .85rem; color: #64748b; min-height: 1em; }
+.h3Sub { font-weight: 500; font-size: .85rem; color: #64748b; }
+
+/*
+ * A benefit, stated in green and separate from the price.
+ *
+ * The Klarna pattern: cashback sits under the price in green, as its own fact.
+ * It reads as a gain without implying a former price — which matters here,
+ * because under the Omnibus Directive a strikethrough must be this shop's own
+ * lowest price from the previous 30 days, and `marketPrice` in this codebase
+ * is a COMPETITOR's price. Green benefit: safe. Fake "was": unlawful.
+ */
+.benefit { color: var(--shop-ok); font-weight: 700; }
