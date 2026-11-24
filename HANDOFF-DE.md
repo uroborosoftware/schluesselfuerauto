@@ -3,12 +3,12 @@
 Repository: `schluesselfuerauto` — the German shop only. `npm run dev` / `npm run build` already set `NEXT_PUBLIC_MARKET=de`.
 The Dutch shop lives in a separate repository (czterypokoje-lgtm/shop).
 Everything market-specific lives in `src/config/market.ts`; UI strings go through
-`t()` from `src/i18n` (`nl.ts` / `de.ts`); German long-form content is in
-`src/content/de/`.
+`t()` from `src/i18n` (`nl.ts` / `de.ts`); German long-form content is in `src/content/de/`.
 
-Run locally:
+Run locally (`npm run catalog` generates the gitignored `src/lib/catalog.json` and `product-slug-redirects.json`):
 
     npm install
+    npm run catalog
     npm run dev             # German build on http://localhost:3141
 
 Checks that must stay green:
@@ -16,67 +16,49 @@ Checks that must stay green:
     npx tsc --noEmit
     node --experimental-strip-types scripts/check-market.mjs
     npm run build
+    # with `next start -p 3160` running:
+    node scripts/check-dutch-leaks.mjs http://localhost:3160 60   # only known false positive: "binnen" on /widerrufsbelehrung
+    SEO_CHECK_PORT=3160 node scripts/check-de-seo.mjs
+    npm run preview         # OpenNext on local workerd (port 8788)
 
-## Done on this branch
+## Status (24 Nov 2026) — all four launch branches merged into `launch/de-cloudflare`
 
-- Market layer: VAT, shipping, price format (`12,34 €`), phone, address, payment
-  methods, analytics hosts, postcode pattern, unavailable services.
-- German public URLs over the Dutch route tree: rewrites + 301s in `next.config.ts`
-  from `DE_SLUGS` (`/katalog`, `/marke`, `/kategorie`, `/warenkorb`, `/kasse`, ...).
-- i18n layer (~550 keys) and German content: advice, FAQ, product copy, shop copy.
-- Legal pages: `/impressum`, `/widerrufsbelehrung` (German-only routes), AGB,
-  Datenschutz and Cookie-Richtlinie as German branches of the Dutch pages.
-  Footer links Impressum + Widerruf on every page (§5 DDG).
-- Checkout: German postcodes accepted, iDEAL/Bancontact hidden, button reads
-  "zahlungspflichtig bestellen" (§312j BGB), VAT line per market.
-- Orders: migration `supabase/0081_orders_market.sql` adds `market` and `vat_rate`.
-- SEO plumbing: market-aware `sitemap.ts`, `robots.ts`, `llms.txt`, OnlineStore
-  schema, Product schema with German shippingDetails and MerchantReturnPolicy,
-  hreflang on home / product / catalog via `alternatesFor()`.
-- `allowedOrigins` includes both German domains (server actions 500 otherwise).
+- Market layer, German URLs over the Dutch route tree, i18n (`de.ts`), German content, legal pages, checkout (§312j), orders with `market`/`vat_rate`.
+- Remaining pages/components translated (keys under `// --- de-ceviri ---`); the Dutch-leak scan finds 1 of 383 pages (the "binnen" false positive).
+- Legal/prices (keys under `// --- de-hukuk ---`): PAngV price notes, Lieferzeit, Grundpreis, `/batteriegesetz`, German order e-mail with Widerrufsbelehrung, privacy additions.
+- Cloudflare: `wrangler.jsonc`, `open-next.config.ts` (R2 cache), `images.unoptimized`; `vercel.json`, `@vercel/blob` and `src/proxy.ts` are gone. Guide: [docs/DEPLOY-CLOUDFLARE.md](docs/DEPLOY-CLOUDFLARE.md).
+- SEO: German category and product slugs (`urlSlugDe`), legacy Dutch URLs 301 to German, hreflang via `src/config/alternates.ts` + `src/data/nl-indexable-paths.json`, indexing on for the production host only.
+- Merge decision: the legacy redirects that SEO had put into `src/proxy.ts` now live in `next.config.ts`
+  (`redirects()` for `/produkt/<old-slug>`, a `beforeFiles` rewrite for `/product/<slug>` into the route handler
+  `src/app/api/legacy-product/[...path]/route.ts`). The IN country block is a Cloudflare WAF rule (guide section 7).
+- Known and intended: prices show 21 % MwSt. (`vatRate` stays Dutch until the OSS threshold, see `market.ts`).
 
-## Still to do (in priority order)
+## Open items for developers
 
-1. **Dutch text leaks into the German build.** ~45 files still have hardcoded
-   Dutch JSX. Visible on the German homepage today: `WebshopHero` trust list,
-   `HomeTrustBands`, `HomeService` cards, `ProductTrustBar`, and
-   `ConsentBanner` ("Cookies op autosleutel24.nl"). Move each into `t()` keys
-   with the Dutch value kept verbatim in `nl.ts`. Find them with:
+1. Header/footer still use the Dutch logo file (`autosleutel24-logo-slotenmaker-utrecht.webp`) and the Dutch OG image; brand name "Schlüssel für Auto" is a placeholder.
+2. Native-speaker read of `src/content/de/legal.ts` and product copy before indexing.
+3. Missing BTW/USt-IdNr in the Impressum (owner has to supply it, see below).
+4. Hreflang follow-up in the **Dutch repo** (last section).
 
-       grep -rlE "\b(bedenktijd|werkdagen|Kies bij uw|verzending|bestelling|uw sleutel|Bekijk|Bestel|Wij )\b" src/components src/app
+## Owner steps (Türkçe) — sırayla
 
-2. **PAngV.** Every price needs "inkl. MwSt., zzgl. Versandkosten" with a link to
-   the shipping page, and products need a Lieferzeit. Check `ProductBuyBox`,
-   `ProductCard`, `CartView`, `StickyBuyBar`. Packs ("100 Stück") need a Grundpreis.
-3. **§18 BattG.** The shop sells key batteries: add a Batteriehinweis section
-   (take-back + symbols) and link it from the footer and battery product pages.
-4. **Impressum / legal content review** (`src/content/de/legal.ts`): include the
-   §36 VSBG statement; do NOT link the EU ODR platform (shut down July 2025);
-   Widerrufsbelehrung must stay the statutory template verbatim; Datenschutz must
-   list Vercel, Supabase, Mollie, Resend and GA4 with legal basis. Native-speaker
-   read before indexing.
-5. **German category slugs.** `/kategorie/afstandsbedieningen` mixes languages.
-   Add a per-market category slug map next to `DE_SLUGS`; sitemap, links and
-   rewrites follow. Product slugs (3,480, Dutch) can stay for now.
-6. **hreflang** on brand, model, category, advice and info pages, plus `x-default`,
-   reciprocal in both builds.
-7. **Brand assets.** German build still ships the Dutch logo
-   (`autosleutel24-logo-slotenmaker-utrecht.webp`, also triggers the next/image
-   aspect warning) and the Dutch OG image. Brand name "Schlüssel für Auto" is a
-   placeholder in `market.ts` — decide before indexing.
-8. Extend `scripts/check-market.mjs` with a Dutch-leak scan of the German build.
+1. **Cloudflare hesabı** aç, sonra terminalde `npx wrangler login` çalıştır (R2 kovası ve Worker bu hesapta oluşacak; ayrıntı: `docs/DEPLOY-CLOUDFLARE.md` bölüm 1–2).
+2. **Gizli anahtarlar:** Mollie, Supabase, Resend, Slack vb. değerleri `wrangler secret` ile gir (bölüm 3). Hiçbirini git'e koyma.
+3. **Workers Builds / GitHub:** repoyu Cloudflare'e bağla; build değişkenleri `NEXT_PUBLIC_MARKET=de`, `NEXT_PUBLIC_SITE_URL=https://schluesselfuerauto.de`, `SHOP_INDEXABLE=0` (bölüm 5).
+4. **Özel alan adı + DNS:** `schluesselfuerauto.de` ve `www` için custom domain ekle, DNS'i Cloudflare'e geçir (bölüm 6 ve 9). `schluesselfurauto.de` ("fur") 301 ile ana alan adına gitsin.
+5. **WAF kuralı:** Hindistan (IN) engeli için bölüm 7'deki kuralı oluştur (`/api/` ve botlar hariç).
+6. **Mollie:** PayPal, Klarna, SEPA, kart, Apple Pay yöntemlerini aç; alan adını doğrula; **live key**'i gir; bir test ödemesi yap (bölüm 8).
+7. **Supabase webhook URL'si:** yeni alan adına göre güncelle (bölüm 8).
+8. **Google Search Console:** Almanya alan adı için ayrı property aç ve `https://schluesselfuerauto.de/sitemap.xml` dosyasını gönder — ancak `SHOP_INDEXABLE` kaldırıldıktan sonra.
+9. **GTM konteyneri:** GA4 ve Google Ads etiketlerini ekle; Consent Mode ayarlarını (analytics_storage, ad_storage, ad_user_data, ad_personalization: onay gelene kadar denied) tanımla. Kod GTM'i yalnızca onaydan sonra yükler.
+10. **Impressum:** eksik **BTW / USt-IdNr** numarasını `src/config/site.config.ts` içindeki `btw` alanına gir (şu an boş, Impressum'da gizli kalıyor).
+11. **Yayına alma:** native Almanca okuma bittikten sonra `SHOP_INDEXABLE` değişkenini build ve runtime ayarlarından kaldır ve yeniden yükle (bölüm 9, adım 6).
 
-## Cloudflare Workers deployment
+Other registrations before the first parcel: LUCID (VerpackG); BattG and ElektroG/WEEE via Stiftung EAR with a German Bevollmächtigter; OSS VAT once EU cross-border B2C passes €10,000/yr (then set `vatRate` to 0.19).
 
-- Follow the [Turkish deployment guide](docs/DEPLOY-CLOUDFLARE.md) for Workers Builds, R2, secrets and DNS.
-- Build with `NEXT_PUBLIC_MARKET=de`, `NEXT_PUBLIC_SITE_URL=https://schluesselfuerauto.de` and an empty `NEXT_PUBLIC_BASE_PATH`.
-  Keep `SHOP_INDEXABLE=0` until items 1–7 and the native review are done.
+## Dutch repo follow-up: reciprocal hreflang
 
-## Other launch blockers
-
-- Mollie: enable PayPal, Klarna, SEPA, card, Apple Pay on the profile and verify the
-  German domain, otherwise methods silently do not appear.
-- Registrations before the first parcel: LUCID (VerpackG); then BattG and
-  ElektroG/WEEE via Stiftung EAR with a German Bevollmächtigter; OSS VAT once
-  EU cross-border B2C passes €10,000/yr (then set `vatRate` to 0.19).
-- Separate Google Search Console property for the German domain.
+In the Dutch repository add hreflang for: shop home and catalogue, mapped categories, matching brand and model pages, and matching products.
+On each pair emit three alternates: `nl-NL` with the Dutch canonical, `de-DE` with the German canonical, and `x-default` with the same German URL.
+Use `urlSlugDe` for the German product URL. Publish a pair only when both canonicals are indexable and each returns a direct 200
+(no redirect, no noindex). The German side already emits the reciprocal set from `src/data/nl-indexable-paths.json`; regenerate that list when the Dutch indexable set changes.
