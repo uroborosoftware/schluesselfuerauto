@@ -1,5 +1,5 @@
 import React from 'react';
-import { specLabel, specValue } from '@/lib/specs';
+import { specLabel, specValue, supplierNote } from '@/lib/specs';
 import { t } from '@/i18n';
 import type { ShopProduct } from '@/lib/shopCatalog';
 
@@ -202,7 +202,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
               </p>
               <ul lang="de" style={{ margin: 0, paddingLeft: '1.1rem', color: '#475569', fontSize: '0.88rem', lineHeight: 1.6 }}>
                 {product.supplierNote!.map((line) => (
-                  <li key={line}>{line}</li>
+                  <li key={line}>{supplierNote(line)}</li>
                 ))}
               </ul>
               <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '.75rem 0 0' }}>

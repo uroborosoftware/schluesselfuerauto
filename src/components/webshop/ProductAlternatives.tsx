@@ -1,4 +1,4 @@
-import { slug } from '@/config/market';
+import { MARKET, slug } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -19,6 +19,8 @@ import AddToCartButton from '@/components/webshop/AddToCartButton';
  */
 
 const MAX = 3;
+
+const de = MARKET.id === 'de';
 
 function score(current: ShopProduct, other: ShopProduct): number {
   let points = 0;
@@ -45,12 +47,12 @@ function score(current: ShopProduct, other: ShopProduct): number {
 }
 
 const ROWS: { label: string; value: (p: ShopProduct) => string | null }[] = [
-  { label: 'Prijs', value: (p) => formatPrice(p.price) },
-  { label: 'Frequentie', value: (p) => p.frequency },
+  { label: de ? 'Preis' : 'Prijs', value: (p) => formatPrice(p.price) },
+  { label: de ? 'Frequenz' : 'Frequentie', value: (p) => p.frequency },
   { label: 'Transponder', value: (p) => p.chip },
-  { label: 'Sleutelbaard', value: (p) => p.blade },
-  { label: 'Knoppen', value: (p) => (p.buttons ? String(p.buttons) : null) },
-  { label: 'Artikelcode', value: (p) => p.articleCode ?? null },
+  { label: de ? 'Schlüsselbart' : 'Sleutelbaard', value: (p) => p.blade },
+  { label: de ? 'Tasten' : 'Knoppen', value: (p) => (p.buttons ? String(p.buttons) : null) },
+  { label: de ? 'Artikelnummer' : 'Artikelcode', value: (p) => p.articleCode ?? null },
 ];
 
 export default async function ProductAlternatives({ product }: { product: ShopProduct }) {
@@ -71,7 +73,7 @@ export default async function ProductAlternatives({ product }: { product: ShopPr
   return (
     <section style={{ maxWidth: 1000, margin: '2.5rem auto 0', padding: '0 clamp(1rem, 4vw, 2rem)' }}>
       <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f172a', textAlign: 'center', marginBottom: '1.5rem' }}>
-        Vaak vergeleken
+        {de ? 'Häufig verglichen' : 'Vaak vergeleken'}
       </h2>
 
       {/* Wide on purpose, and scrolls inside its own box rather than the page. */}
@@ -86,7 +88,7 @@ export default async function ProductAlternatives({ product }: { product: ShopPr
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.image ?? withBase('/images/product-placeholder.svg')} alt="" />
                     <span className="shop-compare-label">
-                      {i === 0 ? 'Dit artikel' : 'Alternatief'}
+                      {i === 0 ? (de ? 'Dieser Artikel' : 'Dit artikel') : (de ? 'Alternative' : 'Alternatief')}
                     </span>
                     <span className="shop-compare-title">{p.titleNl}</span>
                   </Link>
@@ -110,7 +112,7 @@ export default async function ProductAlternatives({ product }: { product: ShopPr
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row">Bestellen</th>
+              <th scope="row">{de ? 'Bestellen' : 'Bestellen'}</th>
               {columns.map((p) => (
                 <td key={p.slug}>
                   {p.price == null ? (

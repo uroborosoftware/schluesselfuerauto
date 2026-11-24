@@ -1,9 +1,14 @@
 import type { Metadata } from 'next';
+import { MARKET } from '@/config/market';
 import QuoteRequest from '@/components/webshop/QuoteRequest';
 
+const de = MARKET.id === 'de';
+
 export const metadata: Metadata = {
-  title: 'Prijsaanvraag autosleutel | Autosleutel24',
-  description: 'Uw sleutel niet in de webshop? Vul uw auto in en ontvang binnen één werkdag een vrijblijvende prijs.',
+  title: de ? `Preisanfrage Autoschlüssel | ${MARKET.brandName}` : 'Prijsaanvraag autosleutel | Autosleutel24',
+  description: de
+    ? 'Ihr Schlüssel ist nicht im Shop? Geben Sie Ihr Auto an und erhalten Sie innerhalb eines Werktags einen unverbindlichen Preis.'
+    : 'Uw sleutel niet in de webshop? Vul uw auto in en ontvang binnen één werkdag een vrijblijvende prijs.',
   alternates: { canonical: '/offerte' },
 };
 
@@ -12,7 +17,7 @@ export default async function OffertePage({ searchParams }: { searchParams: Prom
   const one = (v: unknown) => (typeof v === 'string' ? v : '');
   return (
     <main className="shop-container" style={{ maxWidth: 720, margin: '0 auto', padding: '2rem 1rem' }}>
-      <QuoteRequest make={one(sp.make)} model={one(sp.model)} title="Prijsaanvraag" />
+      <QuoteRequest make={one(sp.make)} model={one(sp.model)} title={de ? 'Preisanfrage' : 'Prijsaanvraag'} />
     </main>
   );
 }

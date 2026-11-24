@@ -1,6 +1,7 @@
 'use client';
 import { withBase } from '@/lib/base';
 import React, { useRef, useState } from 'react';
+import { MARKET } from '@/config/market';
 import styles from './ProductGallery.module.css';
 
 /*
@@ -54,7 +55,7 @@ export default function ProductGallery({ images, title = '' }: { images?: string
             <button
               key={src}
               type="button"
-              aria-label={`Toon foto ${i + 1}`}
+              aria-label={MARKET.id === 'de' ? `Foto ${i + 1} anzeigen` : `Toon foto ${i + 1}`}
               aria-current={i === active}
               className={`${styles.thumb} ${i === active ? styles.thumbActive : ''}`}
               onClick={() => setActive(i)}

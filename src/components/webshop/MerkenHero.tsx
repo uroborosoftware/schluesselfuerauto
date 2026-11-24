@@ -4,6 +4,9 @@ import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
 import CarFinder from './CarFinder';
+import { MARKET } from '@/config/market';
+
+const de = MARKET.id === 'de';
 
 export default function MerkenHero() {
   return (
@@ -39,7 +42,7 @@ export default function MerkenHero() {
             marginBottom: '1rem',
             letterSpacing: '-1px'
           }}>
-            Alle Automerken
+            {de ? 'Alle Automarken' : 'Alle Automerken'}
           </h1>
           <div style={{ 
             display: 'flex', 
@@ -64,10 +67,10 @@ export default function MerkenHero() {
                 marginBottom: '0.5rem',
                 fontStyle: 'italic'
               }}>
-                Vind de perfecte sleutel of accessoire speciaal voor jouw auto. Selecteer je merk om te beginnen en ontdek ons ruime aanbod.
+                {de ? 'Finden Sie den passenden Schlüssel oder das passende Zubehör für Ihr Auto. Wählen Sie Ihre Marke und entdecken Sie unser großes Sortiment.' : 'Vind de perfecte sleutel of accessoire speciaal voor jouw auto. Selecteer je merk om te beginnen en ontdek ons ruime aanbod.'}
               </p>
               <p style={{ color: '#cbd5e1', fontSize: '0.9rem' }}>
-                <span style={{ color: '#eab308', fontFamily: 'Caveat, cursive', fontSize: '1.5rem', marginRight: '0.5rem' }}>Autosleutel24</span> team
+                <span style={{ color: '#eab308', fontFamily: 'Caveat, cursive', fontSize: '1.5rem', marginRight: '0.5rem' }}>{MARKET.brandName}</span> {de ? 'Team' : 'team'}
               </p>
             </div>
           </div>
@@ -107,7 +110,7 @@ export default function MerkenHero() {
               
               {/* The shop's own finder: make → model, only makes we stock. Replaces a year-first wizard over every car on the road. */}
               <div style={{ width: '100%', maxWidth: 450 }}>
-                <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1rem', textAlign: 'center' }}>Vind wat past op uw auto</h2>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1rem', textAlign: 'center' }}>{de ? 'Finden Sie, was zu Ihrem Auto passt' : 'Vind wat past op uw auto'}</h2>
                 <CarFinder />
               </div>
             </div>
@@ -132,10 +135,10 @@ export default function MerkenHero() {
               zIndex: 2
             }}>
               {[
-                { href: `/${slug('catalogus')}`, label: 'Alle producten', accent: true },
-                { href: `/${slug('categorie')}/afstandsbedieningen`, label: 'Autosleutels' },
-                { href: `/${slug('aanbiedingen')}`, label: 'Aanbiedingen' },
-                { href: '/offerte', label: 'Prijsaanvraag' },
+                { href: `/${slug('catalogus')}`, label: de ? 'Alle Produkte' : 'Alle producten', accent: true },
+                { href: `/${slug('categorie')}/afstandsbedieningen`, label: de ? 'Autoschlüssel' : 'Autosleutels' },
+                { href: `/${slug('aanbiedingen')}`, label: de ? 'Angebote' : 'Aanbiedingen' },
+                { href: '/offerte', label: de ? 'Preisanfrage' : 'Prijsaanvraag' },
               ].map(({ href, label, accent }) => (
                 <Link
                   key={href}

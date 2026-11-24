@@ -6,7 +6,7 @@ import React from 'react';
 import Link from 'next/link';
 import credits from '@/data/brand-photo-credits.json';
 import ProductCard from '@/components/webshop/ProductCard';
-import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/catalog';
+import { formatPrice, FREE_SHIPPING_FROM, categoryLabel } from '@/lib/catalog';
 import { slugify } from '@/lib/utils';
 import { WHATSAPP_URL } from '@/config/site.config';
 import type { getShopProducts } from '@/lib/shopCatalog';
@@ -117,7 +117,7 @@ export function HomeFavorites({ products }: { products: Products }) {
           </div>
           <div className={s.favGrid}>
             {products.slice(0, 6).map((p) => (
-              <ProductCard key={p.slug} slug={p.slug} urlSlug={p.urlSlug} title={p.titleNl} category={p.category ?? ''} price={formatPrice(p.price)} amount={p.price} categorySlug={p.category} img={p.image ?? withBase('/images/product-placeholder.svg')} inStock={p.inStock} />
+              <ProductCard key={p.slug} slug={p.slug} urlSlug={p.urlSlug} title={p.titleNl} category={MARKET.id === 'de' && p.category ? categoryLabel(p.category) : p.category ?? ''} price={formatPrice(p.price)} amount={p.price} categorySlug={p.category} img={p.image ?? withBase('/images/product-placeholder.svg')} inStock={p.inStock} />
             ))}
           </div>
         </div>

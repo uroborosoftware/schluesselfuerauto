@@ -1,4 +1,4 @@
-import { slug, slug as marketSlug } from '@/config/market';
+import { MARKET, slug, slug as marketSlug } from '@/config/market';
 import { t } from '@/i18n';
 import { withBase } from '@/lib/base';
 import React, { Suspense } from 'react';
@@ -62,6 +62,8 @@ const PAGE_SIZE = 24;
 
 const SORT_KEYS: SortKey[] = ['prijs-oplopend', 'prijs-aflopend', 'naam'];
 
+const de = MARKET.id === 'de';
+
 export default async function CatalogPage({
   searchParams,
 }: {
@@ -93,9 +95,9 @@ export default async function CatalogPage({
   const heading = onlyCategory
     ? facetLabel('category', onlyCategory)
     : onlyMake
-      ? `Autosleutels en onderdelen voor ${onlyMake}`
+      ? (de ? `Autoschlüssel und Ersatzteile für ${onlyMake}` : `Autosleutels en onderdelen voor ${onlyMake}`)
       : filters.make && filters.category
-        ? `${facetLabel('category', filters.category)} voor ${filters.make}`
+        ? `${facetLabel('category', filters.category)} ${de ? 'für' : 'voor'} ${filters.make}`
         : t('shop.catalogue');
 
   const narrowed = onlyInStock ? matched.filter((p) => p.inStock) : matched;
@@ -133,13 +135,15 @@ export default async function CatalogPage({
         {heading}
         {b2b && (
           <span style={{ fontSize: '0.8rem', background: '#16a34a', color: '#fff', padding: '0.2rem 0.6rem', borderRadius: 99, fontWeight: 700, verticalAlign: 'middle' }}>
-            B2B Modus Actief
+            {de ? 'B2B-Modus aktiv' : 'B2B Modus Actief'}
           </span>
         )}
       </h1>
       <p style={{ color: '#475569', marginBottom: '1.75rem', maxWidth: '62ch' }}>
         {copy?.intro ?? (filters.make && filters.category
-          ? `${results.length} ${facetLabel('category', filters.category).toLowerCase()} voor ${filters.make}, op voorraad en binnen 3–5 werkdagen bij u. Twijfelt u welke past? Kies hieronder een ander type of app ons een foto.`
+          ? de
+            ? `${results.length} ${facetLabel('category', filters.category)} für ${filters.make}, auf Lager und in 3–5 Werktagen bei Ihnen. Unsicher, welcher passt? Wählen Sie unten einen anderen Typ oder schicken Sie uns ein Foto.`
+            : `${results.length} ${facetLabel('category', filters.category).toLowerCase()} voor ${filters.make}, op voorraad en binnen 3–5 werkdagen bij u. Twijfelt u welke past? Kies hieronder een ander type of app ons een foto.`
           : undefined) ??
           t('catalogue.intro')}
       </p>
@@ -188,7 +192,7 @@ export default async function CatalogPage({
             <QuoteRequest
               make={typeof sp.make === 'string' ? sp.make : ''}
               model={typeof sp.q === 'string' ? sp.q : ''}
-              title="Dit hebben wij niet online — wel via een prijsaanvraag"
+              title={de ? 'Das haben wir nicht online – aber per Preisanfrage' : 'Dit hebben wij niet online — wel via een prijsaanvraag'}
             />
           ) : (
             <div className="shop-catalog-list">
@@ -201,7 +205,7 @@ export default async function CatalogPage({
                     title={p.titleNl || p.title}
                     subtitle={p.directAnswer}
                     specs={p.specs}
-                    category={p.category ? facetLabel('category', p.category) : 'Onderdeel'}
+                    category={p.category ? facetLabel('category', p.category) : (de ? 'Ersatzteil' : 'Onderdeel')}
                     categorySlug={p.category}
                     price={p.price}
                     img={p.image || withBase('/images/product-placeholder.svg')}
@@ -224,7 +228,7 @@ export default async function CatalogPage({
                     textDecoration: 'none',
                   }}
                 >
-                  ← Vorige
+                  {de ? '← Zurück' : '← Vorige'}
                 </Link>
               ) : (
                 <span style={{
@@ -234,7 +238,7 @@ export default async function CatalogPage({
                   fontWeight: 600, fontSize: '.9rem', color: '#94a3b8',
                   cursor: 'not-allowed',
                 }}>
-                  ← Vorige
+                  {de ? '← Zurück' : '← Vorige'}
                 </span>
               )}
 
@@ -253,7 +257,7 @@ export default async function CatalogPage({
                     textDecoration: 'none',
                   }}
                 >
-                  Volgende →
+                  {de ? 'Weiter →' : 'Volgende →'}
                 </Link>
               ) : (
                 <span style={{
@@ -263,7 +267,7 @@ export default async function CatalogPage({
                   fontWeight: 600, fontSize: '.9rem', color: '#94a3b8',
                   cursor: 'not-allowed',
                 }}>
-                  Volgende →
+                  {de ? 'Weiter →' : 'Volgende →'}
                 </span>
               )}
             </div>

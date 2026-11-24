@@ -1,9 +1,11 @@
 'use client';
-import { slug } from '@/config/market';
+import { MARKET, slug } from '@/config/market';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { loginB2B, logoutB2B } from './actions';
+
+const de = MARKET.id === 'de';
 
 export default function AccountClient({ isB2B }: { isB2B: boolean }) {
   const router = useRouter();
@@ -20,7 +22,7 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
     if (res.success) {
       router.refresh(); // Reload to see server-side changes
     } else {
-      setError(res.error || 'Er is een fout opgetreden.');
+      setError(res.error || (de ? 'Es ist ein Fehler aufgetreten.' : 'Er is een fout opgetreden.'));
       setLoading(false);
     }
   }
@@ -35,10 +37,12 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
     return (
       <div style={{ maxWidth: 480, margin: '4rem auto', padding: '0 1.25rem', textAlign: 'center' }}>
         <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>
-          Welkom, Vakhandel Partner
+          {de ? 'Willkommen, Fachhandelspartner' : 'Welkom, Vakhandel Partner'}
         </h1>
         <p style={{ color: '#475569', marginBottom: '2rem' }}>
-          U bent succesvol ingelogd. U heeft nu toegang tot onze exclusieve B2B-producten (zoals programmeerapparatuur en Lishi tools) in de webshop.
+          {de
+            ? 'Sie sind erfolgreich angemeldet. Sie haben jetzt Zugriff auf unsere exklusiven B2B-Produkte (z. B. Programmiergeräte und Lishi-Werkzeuge) im Shop.'
+            : 'U bent succesvol ingelogd. U heeft nu toegang tot onze exclusieve B2B-producten (zoals programmeerapparatuur en Lishi tools) in de webshop.'}
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -46,14 +50,14 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
             background: '#16a34a', color: '#fff', fontWeight: 700, fontSize: '1.1rem',
             padding: '1rem', borderRadius: 8, textDecoration: 'none'
           }}>
-            Bekijk B2B Catalogus
+            {de ? 'B2B-Katalog ansehen' : 'Bekijk B2B Catalogus'}
           </Link>
 
           <button onClick={handleLogout} disabled={loading} style={{
             background: '#f1f5f9', color: '#0f172a', fontWeight: 600, fontSize: '1rem',
             padding: '0.8rem', borderRadius: 8, border: '1px solid #cbd5e1', cursor: 'pointer'
           }}>
-            Uitloggen
+            {de ? 'Abmelden' : 'Uitloggen'}
           </button>
         </div>
       </div>
@@ -63,10 +67,10 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
   return (
     <div style={{ maxWidth: 480, margin: '4rem auto', padding: '0 1.25rem', textAlign: 'center' }}>
       <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>
-        Vakhandel Login
+        {de ? 'Fachhandel-Login' : 'Vakhandel Login'}
       </h1>
       <p style={{ color: '#475569', marginBottom: '2rem' }}>
-        Log in om toegang te krijgen tot B2B-producten (zoals programmeerapparatuur en Lishi tools).
+        {de ? 'Melden Sie sich an, um Zugriff auf B2B-Produkte zu erhalten (z. B. Programmiergeräte und Lishi-Werkzeuge).' : 'Log in om toegang te krijgen tot B2B-producten (zoals programmeerapparatuur en Lishi tools).'}
       </p>
 
       <form
@@ -91,7 +95,7 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
 
         <div>
           <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', marginBottom: '0.4rem' }}>
-            Toegangscode
+            {de ? 'Zugangscode' : 'Toegangscode'}
           </label>
           <input
             type="password"
@@ -111,11 +115,11 @@ export default function AccountClient({ isB2B }: { isB2B: boolean }) {
             opacity: loading ? 0.7 : 1
           }}
         >
-          {loading ? 'Laden...' : 'Inloggen'}
+          {loading ? (de ? 'Laden…' : 'Laden...') : (de ? 'Anmelden' : 'Inloggen')}
         </button>
 
         <p style={{ fontSize: '0.85rem', color: '#64748b', textAlign: 'center', marginTop: '1rem' }}>
-          Consument? U heeft geen account nodig om te bestellen. <Link href={`/${slug('catalogus')}`} style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>Ga naar de catalogus</Link>.
+          {de ? 'Privatkunde? Sie brauchen kein Konto, um zu bestellen. ' : 'Consument? U heeft geen account nodig om te bestellen. '}<Link href={`/${slug('catalogus')}`} style={{ color: 'var(--shop-accent)', fontWeight: 600 }}>{de ? 'Zum Katalog' : 'Ga naar de catalogus'}</Link>.
         </p>
       </form>
     </div>

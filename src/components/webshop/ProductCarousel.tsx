@@ -1,6 +1,7 @@
 import { withBase } from '@/lib/base';
 import React from 'react';
 import ProductCard from './ProductCard';
+import { MARKET } from '@/config/market';
 import { formatPrice, facetLabel } from '@/lib/catalog';
 import type { ShopProduct } from '@/lib/shopCatalog';
 
@@ -17,7 +18,7 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
             slug={p.slug}
                 urlSlug={p.urlSlug}
             title={p.titleNl}
-            category={p.category ? facetLabel('category', p.category) : 'Auto-onderdeel'}
+            category={p.category ? facetLabel('category', p.category) : (MARKET.id === 'de' ? 'Autoteil' : 'Auto-onderdeel')}
             /*
              * The merged price, so a price the office corrected is the price on
              * the card. The struck-through "oldPrice" that used to sit next to

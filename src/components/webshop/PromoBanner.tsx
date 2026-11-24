@@ -1,4 +1,4 @@
-import { slug } from '@/config/market';
+import { MARKET, slug } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -19,6 +19,8 @@ import { getShopProducts } from '@/lib/shopCatalog';
  * with no offers in it is the thing that produced the fake tiles in the first
  * place.
  */
+const de = MARKET.id === 'de';
+
 export default async function PromoBanner() {
   const products = await getShopProducts('public');
 
@@ -43,7 +45,7 @@ export default async function PromoBanner() {
           page used to keep "Bekijk onze beste aanbiedingen" above an empty
           block. */}
       <h2 style={{ marginBottom: '2rem', fontSize: '1.75rem', color: 'var(--webshop-dark)' }}>
-        Bekijk onze beste aanbiedingen
+        {de ? 'Unsere besten Angebote' : 'Bekijk onze beste aanbiedingen'}
       </h2>
       <div
         style={{
@@ -95,7 +97,7 @@ export default async function PromoBanner() {
 
       <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
         <Link href={`/${slug('aanbiedingen')}`} style={{ color: 'var(--shop-accent)', fontWeight: 700, textDecoration: 'none' }}>
-          Alle aanbiedingen bekijken →
+          {de ? 'Alle Angebote ansehen →' : 'Alle aanbiedingen bekijken →'}
         </Link>
       </div>
     </div>

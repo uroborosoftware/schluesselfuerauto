@@ -3,6 +3,7 @@ import { slug as marketSlug } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import ProductCard from '@/components/webshop/ProductCard';
+import { MARKET } from '@/config/market';
 import { facetLabel } from '@/lib/catalog';
 import { formatPrice } from '@/lib/money';
 import { withBase } from '@/lib/base';
@@ -79,7 +80,7 @@ export default async function ProductRow({
                   slug={p.slug}
                   urlSlug={p.urlSlug}
                   title={p.titleNl}
-                  category={p.category ? facetLabel('category', p.category) : 'Auto-onderdeel'}
+                  category={p.category ? facetLabel('category', p.category) : (MARKET.id === 'de' ? 'Autoteil' : 'Auto-onderdeel')}
                   categorySlug={p.category}
                   price={formatPrice(p.price)}
                   amount={p.price}

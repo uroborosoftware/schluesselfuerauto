@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { MARKET } from '@/config/market';
 
 /**
  * "Naar boven" on a long page.
@@ -38,7 +39,7 @@ export default function BackToTop() {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
         <polyline points="18 15 12 9 6 15" />
       </svg>
-      <span>Naar boven</span>
+      <span>{MARKET.id === 'de' ? 'Nach oben' : 'Naar boven'}</span>
     </button>
   );
 }

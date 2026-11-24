@@ -28,11 +28,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+const de = MARKET.id === 'de';
+
 function Blocks({ blocks }: { blocks: Block[] }) {
   return blocks.map((b, i) => {
     if (b.type === 'p') return <p key={i}>{b.text}</p>;
     if (b.type === 'list') return <ul key={i}>{b.items.map((t) => <li key={t}>{t}</li>)}</ul>;
-    if (b.type === 'tip') return <p key={i} className={s.tip}><strong>Tip: </strong>{b.text}</p>;
+    if (b.type === 'tip') return <p key={i} className={s.tip}><strong>{de ? 'Tipp: ' : 'Tip: '}</strong>{b.text}</p>;
     return (
       <ol key={i} className={s.steps}>
         {b.items.map((st) => <li key={st.title}><b>{st.title}</b>{st.text}</li>)}
@@ -83,7 +85,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
       {jsonLd.map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />)}
       <section className={s.hero}>
         <div className={`${s.wrap} ${s.narrow}`}>
-          <nav className={s.crumbs} aria-label="Kruimelpad">
+          <nav className={s.crumbs} aria-label={de ? 'Brotkrumennavigation' : 'Kruimelpad'}>
             <Link href="/">{t('crumb.shop')}</Link> › <Link href={`/${slug('advies')}`}>{t('crumb.advice')}</Link> › <span>{a.title.split(':')[0]}</span>
           </nav>
           <h1>{a.title}</h1>
@@ -103,18 +105,18 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
         </article>
 
         <div className={s.help}>
-          <p><b>Twijfelt u welke u nodig heeft?</b>Stuur een foto van uw sleutel, wij zoeken het juiste onderdeel voor u op.</p>
-          <a className={s.wa} href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Foto sturen via WhatsApp</a>
+          <p><b>{de ? 'Unsicher, welches Teil Sie brauchen?' : 'Twijfelt u welke u nodig heeft?'}</b>{de ? 'Schicken Sie ein Foto Ihres Schlüssels, wir suchen das passende Teil für Sie heraus.' : 'Stuur een foto van uw sleutel, wij zoeken het juiste onderdeel voor u op.'}</p>
+          <a className={s.wa} href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">{de ? 'Foto per WhatsApp senden' : 'Foto sturen via WhatsApp'}</a>
         </div>
 
-        <nav className={s.links} aria-label="Naar de winkel">
+        <nav className={s.links} aria-label={de ? 'Zum Shop' : 'Naar de winkel'}>
           {a.links.map((l) => <Link key={l.href} href={l.href}>{l.label} →</Link>)}
         </nav>
       </div>
 
       {products.length > 0 && cat && (
         <div className={`${s.wrap} ${s.products}`}>
-          <h2>Populair in {facetLabel('category', cat)}</h2>
+          <h2>{de ? 'Beliebt in' : 'Populair in'} {facetLabel('category', cat)}</h2>
           <div className={s.grid}>
             {products.map((p) => (
               <ProductCard

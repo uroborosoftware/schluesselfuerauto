@@ -1,6 +1,7 @@
 import { MARKET_ID } from '@/config/market';
 import { t } from '@/i18n';
 import catalogJson from './catalog.json';
+import { bladeValue, specValue } from './specs';
 import { keyTypeFacet, electronicsFacet, keyForm } from './keyType';
 // Price and shipping helpers live apart so client components can use them without bundling the catalogue.
 export { SHIPPING_COST, FREE_SHIPPING_FROM, shippingFor, formatPrice } from './money';
@@ -117,7 +118,10 @@ const catalog = {
     const p = raw.category === 'smart-keys' && form && form !== 'smart'
       ? { ...raw, category: 'afstandsbedieningen', subcategory: 'afstandsbediening' }
       : raw;
-    return { ...p, keyType: keyTypeFacet(p), electronics: electronicsFacet(p) };
+    // German build: the feed's Dutch spec values are translated once here, so the copy, the filters and the spec table all read German.
+    const specs = MARKET_ID === 'de' ? p.specs?.map(([l, v]): [string, string] => [l, specValue(v)]) : p.specs;
+    const chip = MARKET_ID === 'de' && p.chip ? specValue(p.chip) : p.chip;
+    return { ...p, specs, chip, blade: bladeValue(p.blade), keyType: keyTypeFacet(p), electronics: electronicsFacet(p) };
   }),
 };
 
@@ -302,6 +306,20 @@ export interface FacetOption {
  * Ersatzschlüssel 8,440, Funkschlüssel 2,020 (Funkfernbedienung: 50).
  */
 const LABELS_DE: Record<string, string> = {
+  // Subcategory values (singular), shown as filter labels.
+  cilindersleutel: 'Zylinderschlüssel', toebehoren: 'Zubehör', sleutelhanger: 'Schlüsselanhänger', 'smart key': 'Smart Key',
+  printplaat: 'Platine', 'Xhorse accessoires': 'Xhorse Zubehör', afstandsbediening: 'Funkschlüssel',
+  programmeerapparaat: 'Programmiergerät', sleutelbehuizing: 'Schlüsselgehäuse', batterij: 'Batterie', taster: 'Taster',
+  frees: 'Fräser', sleutelblank: 'Schlüsselrohling', 'stalen baardsleutel': 'Stahl-Bartschlüssel',
+  'adapter & kabel': 'Adapter & Kabel', sleutelbaard: 'Schlüsselbart', 'OBDSTAR accessoires': 'OBDSTAR Zubehör',
+  'Zed-FULL accessoires': 'Zed-FULL Zubehör', machineaccessoires: 'Maschinenzubehör', sleutelgereedschap: 'Schlüsselwerkzeug',
+  noodsleutel: 'Notschlüssel', transponder: 'Transponder', 'Autel accessoires': 'Autel Zubehör',
+  keilbaardsleutel: 'Keilbartschlüssel', baardsleutel: 'Bartschlüssel', opengereedschap: 'Öffnungswerkzeug',
+  sleutelmachine: 'Schlüsselmaschine', 'Xhorse machine': 'Xhorse Maschine', 'Ansan machine': 'Ansan Maschine',
+  insteekslot: 'Einsteckschloss', systeemsleutel: 'Systemschlüssel', cilinder: 'Zylinder', meubelsleutel: 'Möbelschlüssel',
+  kluissleutel: 'Tresorschlüssel', hangslot: 'Vorhängeschloss', handgereedschap: 'Handwerkzeug', motorsleutel: 'Motorradschlüssel',
+  'overige sleutel': 'Weiterer Schlüssel', bouwsleutel: 'Baustellenschlüssel', 'lijm & hulpmiddelen': 'Kleber & Hilfsmittel',
+  kruisbaardsleutel: 'Kreuzbartschlüssel', boormoedersleutel: 'Bohrmuldenschlüssel',
   'sleutel zonder startonderbreker': 'Schlüssel ohne Wegfahrsperre',
   'transpondersleutel': 'Transponderschlüssel',
   'microtaster & antenne': 'Mikrotaster & Antenne',
