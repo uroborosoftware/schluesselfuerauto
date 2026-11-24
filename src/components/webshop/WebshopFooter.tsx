@@ -65,7 +65,7 @@ const COMPANY: [string, string][] = [
    * rather than translated into the Dutch list.
    */
   ...(MARKET.id === 'de'
-    ? ([['/impressum', t('link.imprint')], ['/widerrufsbelehrung', t('link.withdrawal')]] as [string, string][])
+    ? ([['/impressum', t('link.imprint')], ['/widerrufsbelehrung', t('link.withdrawal')], ['/batteriegesetz', t('dh.batt.link')]] as [string, string][])
     : []),
 ];
 
@@ -164,7 +164,7 @@ export default function WebshopFooter() {
             {t('footer.operatedBy')} {SITE_CONFIG.fullName}, {SITE_CONFIG.address.street}, {SITE_CONFIG.address.postal} {SITE_CONFIG.address.city}{MARKET.id === 'nl' ? '' : `, ${t('footer.netherlands')}`} (KvK {SITE_CONFIG.kvk}
             {SITE_CONFIG.btw ? ` · ${t('footer.vatId')} ${SITE_CONFIG.btw}` : ''}).{MARKET.id === 'nl' && ' De mobiele sleutelservice is van Autosleutel24 (KvK 42123555).'}
           </p>
-          <p>{t('footer.pricesInclVat')} · <a href={SITE_CONFIG.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a> · <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></p>
+          <p>{t('footer.pricesInclVat')}{MARKET.id === 'de' && <> {t('dh.plus')} <Link href={`/${slug('verzending-en-retour')}`}>{t('dh.shipping')}</Link></>} · <a href={SITE_CONFIG.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a> · <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></p>
         </div>
       </div>
     </footer>

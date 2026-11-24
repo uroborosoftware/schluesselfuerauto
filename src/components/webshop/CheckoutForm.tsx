@@ -1,6 +1,7 @@
 'use client';
 import { slug, MARKET } from '@/config/market';
 import { t } from '@/i18n';
+import PriceNote from './PriceNote';
 import { withBase } from '@/lib/base';
 
 import React, { useState, useSyncExternalStore, useCallback, useEffect } from 'react';
@@ -210,7 +211,7 @@ export default function CheckoutForm({
           {t('co.terms.pre')}{' '}
           <Link href={`/${slug('algemene-voorwaarden')}`}>{t('co.terms.tc')}</Link> {t('co.terms.and')}{' '}
           <Link href={`/${slug('privacybeleid')}`}>{t('co.terms.pp')}</Link>. {t('co.terms.withdrawal')}{' '}
-          (<Link href={`/${slug('verzending-en-retour')}#retour`}>{t('co.terms.returns')}</Link>)
+          (<Link href={MARKET.id === 'de' ? '/widerrufsbelehrung' : `/${slug('verzending-en-retour')}#retour`}>{t('co.terms.returns')}</Link>)
           {t('co.terms.unused')}
           {totals.lines.some((l) => l.service !== 'product_only') && ` ${t('co.terms.madeToOrder')}`}
         </p>
@@ -237,6 +238,7 @@ export default function CheckoutForm({
           <div className={styles.grand}><dt>{t('cart.total')}</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
           <div className={styles.vat}><dt>{t('cart.vatOf')} ({Math.round(MARKET.vatRate * 100)}%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
+        <PriceNote />
 
         {error && <p role="alert" className={styles.error}>{error}</p>}
 

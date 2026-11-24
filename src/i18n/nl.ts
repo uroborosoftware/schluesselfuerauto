@@ -636,4 +636,15 @@ export const nl = {
   'prod.metaPrice': 'incl. btw, levertijd 3–5 werkdagen.',
   'prod.replaced1': 'Let op: onze leverancier vervangt dit artikel door',
   'prod.replaced2': 'U ontvangt de opvolger als deze uitverkocht is — bel ons als u specifiek deze uitvoering nodig heeft.',
+
+  // --- de-hukuk ---
+  // Price notes (PAngV) and battery notice (BattG) are German-only; the Dutch values are placeholders.
+  'dh.inclVat': 'incl. btw',
+  'dh.plus': 'excl.',
+  'dh.shipping': 'verzendkosten',
+  'dh.basePrice': 'Prijs per stuk',
+  'dh.piece': 'stuk',
+  'dh.batt.note': 'Bevat een batterij.',
+  'dh.batt.link': 'Informatie over batterijen',
+  'dh.save': 'BESPAAR',
 } as const;

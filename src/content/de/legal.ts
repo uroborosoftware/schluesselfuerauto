@@ -334,7 +334,22 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
     ],
   },
   {
-    h: '6. Speicherdauer',
+    h: '6. Produktbewertungen',
+    p: [
+      'Wenn Sie eine Bewertung abgeben, verarbeiten wir den Bewertungstext, die Sternezahl, gegebenenfalls Ihren Titel und Ihre Fotos sowie den Namen, den Sie im Formular eingeben. Dieser Name wird zusammen mit Ihrer Bewertung auf der Produktseite veröffentlicht; Sie können ein Pseudonym oder Ihren Vornamen verwenden. Ihre E-Mail-Adresse und gegebenenfalls Ihre Bestellnummer veröffentlichen wir nicht.',
+      'Zweck der Veröffentlichung ist, anderen Kunden Erfahrungen mit dem Produkt zu zeigen; Rechtsgrundlage ist Ihre Einwilligung, die Sie durch das Absenden des Formulars erteilen (Art. 6 Abs. 1 lit. a DSGVO). E-Mail-Adresse und Bestellnummer verwenden wir nur, um die Bewertung einem tatsächlichen Kauf zuzuordnen („Verifizierter Kauf") und Missbrauch zu verhindern (Art. 6 Abs. 1 lit. f DSGVO).',
+      `Sie können Ihre Bewertung jederzeit mit einer E-Mail an ${SITE_CONFIG.email} wieder löschen lassen.`,
+    ],
+  },
+  {
+    h: '7. Kontakt über WhatsApp',
+    p: [
+      'Auf unserer Website gibt es Links zu WhatsApp. Erst wenn Sie darauf klicken, öffnet sich WhatsApp; vorher werden keine Daten an WhatsApp übertragen. WhatsApp wird von der Meta Platforms Ireland Limited, Merrion Road, Dublin 4, Irland, betrieben und kann Daten, auch Ihre Telefonnummer und Ihre Nachricht, nach eigenen Datenschutzbestimmungen verarbeiten, unter Umständen auch in den USA. Wir haben darauf keinen Einfluss.',
+      'Wir nutzen Ihre Nachricht, Ihre Telefonnummer und die Fotos, die Sie uns schicken, nur, um Ihre Anfrage zu beantworten und Ihnen den passenden Schlüssel zu nennen (Art. 6 Abs. 1 lit. b DSGVO bzw. lit. f DSGVO, wenn noch kein Vertrag besteht). Wenn Sie WhatsApp nicht nutzen möchten, erreichen Sie uns per Telefon oder E-Mail.',
+    ],
+  },
+  {
+    h: '8. Speicherdauer',
     p: [
       'Rechnungs- und Buchhaltungsdaten bewahren wir sieben Jahre auf, solange die gesetzliche Aufbewahrungspflicht läuft.',
       'Übrige Kundendaten löschen wir spätestens zwei Jahre nach dem letzten Kontakt.',
@@ -342,7 +357,7 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
     ],
   },
   {
-    h: '7. Ihre Rechte',
+    h: '9. Ihre Rechte',
     p: [
       'Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen, die auf unserem berechtigten Interesse beruhen (Art. 21).',
       `Eine formlose E-Mail an ${SITE_CONFIG.email} genügt.`,
@@ -350,9 +365,55 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
     ],
   },
   {
-    h: '8. Sicherheit',
+    h: '10. Sicherheit',
     p: [
       'Die Website wird ausschließlich über eine verschlüsselte Verbindung (TLS) ausgeliefert. Der Zugriff auf Bestell- und Kundendaten ist auf die Personen beschränkt, die ihn für ihre Arbeit brauchen.',
+    ],
+  },
+  // Only when the chat button is switched on at build time (ChatButton.tsx renders nothing without the id).
+  ...(process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID
+    ? [
+        {
+          h: '11. Chat-Assistent',
+          p: [
+            'Auf unserer Website können Sie über die Schaltfläche „Chat" einen textbasierten Chat-Assistenten nutzen. Erst wenn Sie darauf klicken, laden wir das Chat-Widget von unpkg.com und stellen die Verbindung zu ElevenLabs, Inc., USA, her; vorher werden keine Daten übertragen. Dabei werden Ihre IP-Adresse, technische Verbindungsdaten und alles, was Sie in den Chat schreiben, an diese Anbieter übermittelt und dort verarbeitet, auch in den USA.',
+            'Der Assistent ist ein KI-System; Antworten können Fehler enthalten. Bitte geben Sie im Chat keine sensiblen Daten ein. Rechtsgrundlage ist Ihre Einwilligung durch das Öffnen des Chats (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Sie können den Chat jederzeit schließen; alternativ erreichen Sie uns per Telefon, WhatsApp oder E-Mail.',
+          ],
+        },
+      ]
+    : []),
+];
+
+// ---------------------------------------------------------------------------
+// Hinweise zur Batterieentsorgung (§ 18 BattG)
+// ---------------------------------------------------------------------------
+
+/**
+ * Required of every seller who ships batteries or devices containing them
+ * (§ 18 Abs. 1 BattG). Shown on /batteriegesetz and linked from the footer and
+ * from every battery product page.
+ */
+export const BATTERIE_DE: LegalSection[] = [
+  {
+    h: 'Rückgabe von Altbatterien',
+    p: [
+      'Als Endverbraucher sind Sie gesetzlich verpflichtet, gebrauchte Batterien und Akkus zurückzugeben (§ 11 BattG). Sie dürfen sie nicht über den Hausmüll entsorgen.',
+      'Sie können Altbatterien unentgeltlich bei einer Sammelstelle in Ihrer Nähe abgeben, zum Beispiel bei kommunalen Wertstoffhöfen oder überall dort, wo Batterien verkauft werden. Als Vertreiber sind wir ebenfalls zur unentgeltlichen Rücknahme von Altbatterien verpflichtet, wie wir sie im Sortiment führen.',
+      `Sie können uns Altbatterien nach Absprache auch zurücksenden oder bei uns abgeben: ${SITE_CONFIG.fullName}, ${ADDRESS_DE}. Schreiben Sie uns vorab kurz an ${SITE_CONFIG.email}.`,
+    ],
+  },
+  {
+    h: 'Bedeutung der Symbole auf Batterien',
+    p: [
+      'Die durchgestrichene Mülltonne bedeutet: Die Batterie darf nicht in den Hausmüll.',
+      'Unter der durchgestrichenen Mülltonne steht das chemische Symbol des Schadstoffs, wenn die Batterie mehr als die gesetzlich festgelegte Menge davon enthält: Pb steht für Blei, Cd für Cadmium und Hg für Quecksilber.',
+    ],
+  },
+  {
+    h: 'Hinweise zur sicheren Rückgabe',
+    p: [
+      'Geben Sie Batterien nur im entladenen Zustand zurück. Kleben Sie bei Lithium-Knopfzellen die Pole mit Klebeband ab, damit es nicht zu einem Kurzschluss kommt. Beschädigte oder aufgeblähte Batterien geben Sie bitte nicht mit der Post zurück, sondern bei einer Sammelstelle ab.',
+      'Altbatterien enthalten wertvolle Rohstoffe, die wiederverwendet werden können. Durch die getrennte Rückgabe schützen Sie die Umwelt und Ihre Gesundheit.',
     ],
   },
 ];

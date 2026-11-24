@@ -1,5 +1,6 @@
 'use client';
 import { t } from '@/i18n';
+import PriceNote from './PriceNote';
 import React, { useEffect, useRef, useState } from 'react';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { addToCart } from '@/lib/cart';
@@ -76,6 +77,7 @@ export default function StickyBuyBar({
           <span>✓ {t('sticky.advice')}</span>
         </span>
         <span className="shop-sticky-buy-price">{formatPrice(price)}</span>
+        <PriceNote title={title} price={price} />
       </div>
 
       <button

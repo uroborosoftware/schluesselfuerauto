@@ -2,6 +2,7 @@
 
 import { slug, MARKET } from '@/config/market';
 import { t } from '@/i18n';
+import PriceNote from './PriceNote';
 import React, { useSyncExternalStore, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CartView.module.css';
@@ -145,6 +146,7 @@ export default function CartView({ products }: { products: Slim[] }) {
               is still charged the Dutch rate below the EU threshold. */}
           <div className={styles.vat}><dt>{t('cart.vatOf')} ({Math.round(MARKET.vatRate * 100)}%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
+        <PriceNote />
 
         <Link href={`/${slug('afrekenen')}`} className={styles.primary}>{t('cart.checkout')}</Link>
         <Link href={`/${slug('catalogus')}`} className={styles.secondary}>{t('cart.continue')}</Link>
