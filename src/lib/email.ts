@@ -1,4 +1,7 @@
 import { SITE_CONFIG } from '@/config/site.config';
+import { MARKET, slug } from '@/config/market';
+import { formatPrice } from '@/lib/money';
+import { SELLER_DE, WIDERRUF_DE, WIDERRUF_FORMULAR_DE, WIDERRUF_NOTES_DE, type LegalSection } from '@/content/de/legal';
 
 /**
  * Transactional e-mail.
@@ -94,6 +97,65 @@ interface OrderLine {
 
 const euro = (value: number) => `€${value.toFixed(2).replace('.', ',')}`;
 
+const sectionsText = (secs: LegalSection[]) => secs.map((s) => `${s.h}\n\n${s.p.join('\n\n')}`).join('\n\n');
+
+/**
+ * German confirmation. Besides the order it carries, on a durable medium
+ * (§ 312f Abs. 2 BGB, Art. 246a § 4 EGBGB), the full Widerrufsbelehrung and the
+ * Muster-Widerrufsformular, taken from legal.ts so e-mail and website cannot
+ * drift apart, and the AGB link. No VAT rate is printed: see legal.ts.
+ */
+function orderConfirmationDe(order: Parameters<typeof orderConfirmation>[0]): Mail {
+  const lines = order.items.map((i) => `  ${i.quantity}× ${i.title} — ${formatPrice(i.lineTotal)}`).join('\n');
+  const vat = order.total_inc - order.total_inc / (1 + MARKET.vatRate);
+  const form = WIDERRUF_FORMULAR_DE;
+
+  const text = `Guten Tag ${order.name},
+
+vielen Dank für Ihre Bestellung bei ${SITE_CONFIG.name}. Wir haben Ihre Zahlung erhalten.
+
+Bestellnummer: ${order.order_number}
+
+${lines}
+
+Versandkosten: ${order.shipping_cost === 0 ? 'kostenlos' : formatPrice(order.shipping_cost)}
+Gesamtbetrag: ${formatPrice(order.total_inc)} (inkl. MwSt.)
+Darin enthaltene MwSt.: ${formatPrice(vat)}
+
+Lieferanschrift:
+${order.name}
+${order.street}
+${order.postcode} ${order.city}
+
+Lieferzeit: 3 bis 5 Werktage. Sie erhalten eine Nachricht, sobald das Paket unterwegs ist.
+
+Unsere Allgemeinen Geschäftsbedingungen finden Sie unter ${SITE_CONFIG.domain}/${slug('algemene-voorwaarden')}.
+
+Fragen? Rufen Sie uns an unter ${SITE_CONFIG.phone} oder antworten Sie auf diese E-Mail.
+
+${SELLER_DE}
+KvK-Nummer: ${SITE_CONFIG.kvk}${SITE_CONFIG.btw ? `\nUSt-IdNr.: ${SITE_CONFIG.btw}` : ''}
+${SITE_CONFIG.domain}
+
+==============================
+WIDERRUFSBELEHRUNG
+==============================
+
+${sectionsText(WIDERRUF_DE)}
+
+${sectionsText(WIDERRUF_NOTES_DE)}
+
+------------------------------
+${form.h}
+${form.intro}
+
+${form.lines.join('\n')}
+
+${form.footnote}`;
+
+  return { to: order.email, subject: `Bestellung ${order.order_number} — Bestätigung`, text };
+}
+
 /**
  * The confirmation the customer gets once Mollie reports the payment as paid.
  *
@@ -113,6 +175,7 @@ export function orderConfirmation(order: {
   shipping_cost: number;
   needs_technician: boolean;
 }): Mail {
+  if (MARKET.id === 'de') return orderConfirmationDe(order);
   const lines = order.items
     .map((i) => `  ${i.quantity}× ${i.title} — ${euro(i.lineTotal)}`)
     .join('\n');
@@ -223,6 +286,21 @@ export function orderShipped(order: {
   reviewUrl?: string | null;
 }): Mail {
   const url = trackingUrl(order.carrier, order.tracking_code, order.postcode);
+  if (MARKET.id === 'de') {
+    const text = `Guten Tag ${order.name},
+
+Ihre Bestellung ${order.order_number} ist unterwegs.
+
+Versanddienstleister: ${order.carrier ?? '—'}
+Sendungsnummer: ${order.tracking_code}${url ? `\nSendung verfolgen: ${url}` : ''}
+
+Das Paket wird in der Regel innerhalb von 1 bis 2 Werktagen zugestellt.
+${order.reviewUrl ? `\nZufrieden? Nach Erhalt können Sie hier eine Bewertung schreiben, auf Wunsch mit Fotos:\n${order.reviewUrl}\n` : ''}
+Fragen? Rufen Sie uns an unter ${SITE_CONFIG.phone} oder antworten Sie auf diese E-Mail.
+
+${SITE_CONFIG.fullName} · ${SITE_CONFIG.domain}`;
+    return { to: order.email, subject: `Ihre Bestellung ${order.order_number} wurde versandt`, text };
+  }
   const text = `Beste ${order.name},
 
 Uw bestelling ${order.order_number} is onderweg.

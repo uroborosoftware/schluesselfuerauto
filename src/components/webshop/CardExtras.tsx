@@ -1,4 +1,5 @@
 import { t } from '@/i18n';
+import PriceNote from './PriceNote';
 import { ratingSummaries } from '@/lib/reviews';
 import { FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
 import { PAYMENT_METHODS } from '@/lib/payments';
@@ -48,7 +49,7 @@ export async function CardBuyBlock({
   return (
     <div className={s.block}>
       {rating && (
-        <div className={s.rating} aria-label={`${rating.avg.toFixed(1).replace('.', ',')} van 5 sterren, ${rating.count} reviews`}>
+        <div className={s.rating} aria-label={`${rating.avg.toFixed(1).replace('.', ',')} ${t('rev.outOf5')}, ${rating.count} ${t('rev.reviews')}`}>
           <span className={s.stars} style={{ ['--fill' as string]: `${(rating.avg / 5) * 100}%` }} aria-hidden="true">★★★★★</span>
           <span className={s.count}>({rating.count})</span>
         </div>
@@ -57,8 +58,9 @@ export async function CardBuyBlock({
       <div className={s.priceRow}>
         <span className={onSale ? s.priceSale : s.price}>{formatPrice(price)}</span>
         {onSale && <s className={s.was}>{formatPrice(oldPrice)}</s>}
-        {onSale && <span className={s.save}>BESPAAR {formatPrice(oldPrice! - price!)}</span>}
+        {onSale && <span className={s.save}>{t('dh.save')} {formatPrice(oldPrice! - price!)}</span>}
       </div>
+      <PriceNote title={title} price={price} />
 
       {addon && (
         <div className={s.addon}>

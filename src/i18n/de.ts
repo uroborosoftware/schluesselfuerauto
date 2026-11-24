@@ -682,4 +682,14 @@ export const de: Record<keyof typeof nl, string> = {
   'prod.metaPrice': 'inkl. MwSt., zzgl. Versand, Lieferzeit 3–5 Werktage.',
   'prod.replaced1': 'Hinweis: Dieser Artikel wird durch den Nachfolger ersetzt:',
   'prod.replaced2': 'Ist dieser Artikel ausverkauft, erhalten Sie den Nachfolger – rufen Sie uns an, wenn Sie genau diese Ausführung benötigen.',
+
+  // --- de-hukuk ---
+  'dh.inclVat': 'inkl. MwSt.',
+  'dh.plus': 'zzgl.',
+  'dh.shipping': 'Versandkosten',
+  'dh.basePrice': 'Grundpreis',
+  'dh.piece': 'Stück',
+  'dh.batt.note': 'Enthält eine Batterie.',
+  'dh.batt.link': 'Hinweise zur Batterieentsorgung',
+  'dh.save': 'Sie sparen',
 };

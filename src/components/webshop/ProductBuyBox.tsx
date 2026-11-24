@@ -1,6 +1,7 @@
 'use client';
-import { slug as marketSlug } from '@/config/market';
+import { MARKET, slug as marketSlug } from '@/config/market';
 import { t } from '@/i18n';
+import PriceNote from './PriceNote';
 import { CORE_PROVINCES } from '@/lib/serviceArea';
 import WhatWeNeed from './WhatWeNeed';
 import DeliveryPromise from './DeliveryPromise';
@@ -41,6 +42,9 @@ const CATEGORY_NOTE: Record<string, string> = {
   'smart-keys': t('buy.note.smart'),
   'universal-remotes': t('buy.note.universal'),
 };
+
+/** Categories that ship with a battery in the box (see boxContents in ProductAccordions): BattG § 18 notice. */
+const BATTERY_CATEGORIES = new Set(['batterijen', 'afstandsbedieningen', 'smart-keys', 'universal-remotes']);
 
 export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, slug, category, inStock = true, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, slug?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number }) {
   const services = servicesFor(category);
@@ -96,8 +100,15 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       <div className={styles.priceRow}>
         <span className={styles.price}>{formatPrice(servicePriceTotal)}</span>
         {hasReference && <span className={styles.oldPrice}>{formatPrice(oldPrice)}</span>}
-        <span className={styles.vat}>{t('buy.inclVat')}</span>
+        {MARKET.id !== 'de' && <span className={styles.vat}>{t('buy.inclVat')}</span>}
       </div>
+      {/* PAngV: VAT, shipping link, Lieferzeit and (for packs) the Grundpreis next to the price. */}
+      <PriceNote title={title} price={purchaseType === 'product_only' ? price : null} delivery />
+      {MARKET.id === 'de' && category && BATTERY_CATEGORIES.has(category) && (
+        <p className={styles.shipNote}>
+          {t('dh.batt.note')} <Link href="/batteriegesetz">{t('dh.batt.link')}</Link>
+        </p>
+      )}
 
       {/* Offer and payment rows, the way the big shops list them under the price. Only real offers. */}
       <div className={styles.rows}>
