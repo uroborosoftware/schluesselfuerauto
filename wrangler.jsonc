@@ -28,6 +28,12 @@
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
 	"keep_vars": true,
 	// Open to search engines since 24-11-2026; "0" closes it again (rebuild too, see DEPLOY-CLOUDFLARE §9).
-	"vars": { "SHOP_INDEXABLE": "1", "SHOP_OPEN_REVIEWS": "0" },
+	"vars": {
+		"SHOP_INDEXABLE": "1",
+		"SHOP_OPEN_REVIEWS": "0",
+		"MAIL_FROM": "Schlüssel für Auto <bestellung@schluesselfuerauto.de>",
+		"NEXT_PUBLIC_SUPABASE_URL": "https://yswevxlpcnsiwtopgbcs.supabase.co",
+		"UPSTASH_REDIS_REST_URL": "https://lenient-dory-214544.upstash.io"
+	},
 	"observability": { "enabled": true }
 }
