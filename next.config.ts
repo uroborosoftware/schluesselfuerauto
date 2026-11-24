@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     const brandRoute = slug('merk');
     return [
+      // www is routed to this Worker too; one host for Google.
+      ...(MARKET_ID === 'de'
+        ? [{ source: '/:path*', has: [{ type: 'host' as const, value: `www\\.${PROD_HOST.replaceAll('.', '\\.')}` }], destination: `https://${PROD_HOST}/:path*`, statusCode: 301 }]
+        : []),
       ...[...new Set(['merk', brandRoute])].flatMap((route) =>
         [['citron', 'citroen'], ['koda', 'skoda']].map(([old, current]) => ({
           source: `/${route}/${old}/:path*`,
