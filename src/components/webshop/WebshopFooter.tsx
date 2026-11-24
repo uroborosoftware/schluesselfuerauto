@@ -66,7 +66,7 @@ const COMPANY: [string, string][] = [
    * rather than translated into the Dutch list.
    */
   ...(MARKET.id === 'de'
-    ? ([['/impressum', t('link.imprint')], ['/widerrufsbelehrung', t('link.withdrawal')], ['/batteriegesetz', t('dh.batt.link')]] as [string, string][])
+    ? ([['/impressum', t('link.imprint')], ['/widerrufsbelehrung', t('link.withdrawal')], ['/batteriegesetz', t('dh.batt.link')], [`/${slug('verzending-en-retour')}#gewaehrleistung`, 'Gesetzliche Gewährleistung']] as [string, string][])
     : []),
 ];
 

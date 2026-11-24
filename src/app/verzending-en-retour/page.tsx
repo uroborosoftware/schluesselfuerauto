@@ -157,6 +157,22 @@ export default function ShippingReturnsPage() {
         </p>
         <p style={p}>{t('ship.warranty.excl')}</p>
 
+        {/* Harmonised EU notice (Art. 22a RL 2011/83/EU, DVO (EU) 2025/1960): official file, unedited, in colour. */}
+        {MARKET.id === 'de' && (
+          <section id="gewaehrleistung" style={{ scrollMarginTop: 100 }}>
+            <h2 style={h2}>Gesetzliche Gewährleistung</h2>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/legal/gesetzliche-gewaehrleistung.png"
+              width={1654}
+              height={2339}
+              loading="lazy"
+              style={{ width: '100%', maxWidth: 620, height: 'auto', display: 'block', margin: '0.5rem 0 1.5rem', border: '1px solid #d9dee5' }}
+              alt="Gesetzliche Gewährleistung: Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden. Verkäufer haften für jede Vertragswidrigkeit, die zum Zeitpunkt der Lieferung bestand und innerhalb dieses Zeitraums erkennbar wird, und müssen kostenlose Nachbesserung oder Ersatzlieferung, in bestimmten Fällen eine Preisminderung oder die vollständige Erstattung des Kaufpreises anbieten. Melden Sie dem Verkäufer das Problem so bald wie möglich und legen Sie einen Kaufnachweis vor. Weitere Informationen: europa.eu/youreurope/garantien"
+            />
+          </section>
+        )}
+
         <h2 style={h2}>{t('ship.after.h2')}</h2>
         <p style={p}>{t('ship.after.1')}</p>
 
