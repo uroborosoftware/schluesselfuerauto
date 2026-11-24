@@ -1,6 +1,6 @@
 'use client';
 import { t } from '@/i18n';
-import { slug } from '@/config/market';
+import { slug, MARKET } from '@/config/market';
 import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
 import { withBase } from '@/lib/base';
 import Link from 'next/link';
@@ -82,7 +82,7 @@ export default function WebshopNavigation() {
         <Link href="/" style={{ flexShrink: 0 }}>
           <Image
             src={withBase("/images/logo/autosleutel24-logo-slotenmaker-utrecht.webp")}
-            alt="Autosleutel24 Webshop"
+            alt={MARKET.id === 'de' ? 'Schlüssel für Auto' : 'Autosleutel24 Webshop'}
             width={160}
             height={48}
             style={{ height: 'clamp(34px, 9vw, 48px)', width: 'auto', display: 'block' }}

@@ -44,7 +44,8 @@ export const metadata: Metadata = {
    * (src/lib/focus.ts).
    */
   // Google Merchant Center: online store claim (22-10-2026).
-  verification: { google: '9pB-P7HYgyVPFmvO7frcVHpa9y7Lv4lYy5zvjbiXXaU' },
+  // The claim belongs to the Dutch Merchant Center account; the German domain verifies via DNS.
+  ...(MARKET.id === 'nl' ? { verification: { google: '9pB-P7HYgyVPFmvO7frcVHpa9y7Lv4lYy5zvjbiXXaU' } } : {}),
   robots: SHOP_INDEXABLE
     ? { index: true, follow: true, googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' } }
     : { index: false, follow: false, googleBot: { index: false, follow: false } },
