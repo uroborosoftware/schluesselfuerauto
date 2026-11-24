@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from '@/config/site.config';
-import { slug } from '@/config/market';
+import { slug, MARKET } from '@/config/market';
 import { getShopProducts } from '@/lib/shopCatalog';
 import { isConsumerProduct } from '@/lib/focus';
 import { FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
@@ -72,7 +72,7 @@ export async function GET() {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>
-<title>${esc(SITE_CONFIG.name)} Webshop</title><link>${esc(SITE_CONFIG.domain)}</link><description>Autosleutels, behuizingen en onderdelen</description>
+<title>${esc(SITE_CONFIG.name)} ${MARKET.id === 'de' ? 'Shop' : 'Webshop'}</title><link>${esc(SITE_CONFIG.domain)}</link><description>${MARKET.id === 'de' ? 'Autoschlüssel, Gehäuse und Ersatzteile' : 'Autosleutels, behuizingen en onderdelen'}</description>
 ${items.join('\n')}
 </channel></rss>`;
 

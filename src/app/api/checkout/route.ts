@@ -343,10 +343,10 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         amount: { currency: 'EUR', value: totalInc.toFixed(2) },
-        description: `Autosleutel24 ${order.order_number}`,
+        description: `${MARKET.brandName} ${order.order_number}`,
         // No method list: Mollie shows whatever is switched on in the profile. Asking for one that is
         // not active (e.g. creditcard before approval) made Mollie refuse the whole payment.
-        locale: 'nl_NL',
+        locale: MARKET.ogLocale, // Mollie takes the same ll_CC form
         redirectUrl: `${base}/bedankt?order=${order.order_number}`,
         // Mollie refuses a webhook it cannot reach; locally the webhook is called by hand.
         ...(/localhost|127\.0\.0\.1/.test(base) ? {} : { webhookUrl: `${base}/api/checkout/webhook` }),

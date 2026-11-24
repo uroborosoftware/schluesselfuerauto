@@ -81,7 +81,7 @@ export default function WebshopNavigation() {
         {/* Logo */}
         <Link href="/" style={{ flexShrink: 0 }}>
           <Image
-            src={withBase("/images/logo/autosleutel24-logo-slotenmaker-utrecht.webp")}
+            src={withBase(MARKET.id === 'de' ? '/images/logo/schluesselfuerauto-logo.webp' : '/images/logo/autosleutel24-logo-slotenmaker-utrecht.webp')}
             alt={MARKET.id === 'de' ? 'Schlüssel für Auto' : 'Autosleutel24 Webshop'}
             width={160}
             height={48}

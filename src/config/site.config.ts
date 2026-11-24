@@ -6,7 +6,7 @@
 import { MARKET, SITE_ORIGINS } from './market';
 
 export const SITE_CONFIG = {
-  name: 'Autosleutel24',
+  name: MARKET.brandName, // 'Autosleutel24' on nl, 'Schlüssel für Auto' on de
   fullName: 'CarKey24', // legal entity for Mollie verification; switch back to Autosleutel24 after
   tagline: 'Mobiele Sleutelprogrammering — Alle Merken',
   // The shop runs on its own domain; set NEXT_PUBLIC_SITE_URL once it is chosen.
