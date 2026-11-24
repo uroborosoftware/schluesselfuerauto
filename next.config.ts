@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
       ],
     },
   },
+  // Product photos are already WebP and can be served directly.
+  images: { unoptimized: true },
   // Make slugs used to drop accented letters (citron, koda); keep the old URLs working.
   async redirects() {
     return [

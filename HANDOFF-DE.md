@@ -66,11 +66,14 @@ Checks that must stay green:
    placeholder in `market.ts` — decide before indexing.
 8. Extend `scripts/check-market.mjs` with a Dutch-leak scan of the German build.
 
-## Launch blockers outside the code
+## Cloudflare Workers deployment
 
-- Vercel: second project on this repo with `NEXT_PUBLIC_MARKET=de`,
-  `NEXT_PUBLIC_SITE_URL=https://schluesselfuerauto.de`, no `NEXT_PUBLIC_BASE_PATH`.
+- Follow the [Turkish deployment guide](docs/DEPLOY-CLOUDFLARE.md) for Workers Builds, R2, secrets and DNS.
+- Build with `NEXT_PUBLIC_MARKET=de`, `NEXT_PUBLIC_SITE_URL=https://schluesselfuerauto.de` and an empty `NEXT_PUBLIC_BASE_PATH`.
   Keep `SHOP_INDEXABLE=0` until items 1–7 and the native review are done.
+
+## Other launch blockers
+
 - Mollie: enable PayPal, Klarna, SEPA, card, Apple Pay on the profile and verify the
   German domain, otherwise methods silently do not appear.
 - Registrations before the first parcel: LUCID (VerpackG); then BattG and

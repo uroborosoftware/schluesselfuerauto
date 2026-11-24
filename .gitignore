@@ -58,3 +58,10 @@ unused-images/
 /reports/artikelcodes.csv
 /reports/photo-sources.json
 /reports/foto-nodig/
+
+# cloudflare
+/.open-next
+/.wrangler
+.dev.vars
+.dev.vars.*
+cloudflare-env.d.ts
