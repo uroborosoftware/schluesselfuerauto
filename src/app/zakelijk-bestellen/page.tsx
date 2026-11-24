@@ -1,4 +1,4 @@
-import { slug } from '@/config/market';
+import { slug, categoryPath } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import InfoPage, { infoStyles as s } from '@/components/webshop/InfoPage';
@@ -7,7 +7,7 @@ import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 export const metadata: Metadata = {
   title: 'Zakelijk bestellen voor garages en sleutelmakers',
   description: 'Garage, sleutelmaker of autobedrijf? Bestel zakelijk bij Autosleutel24: vaste contactpersoon, prijs op aanvraag bij volume, factuur op bedrijfsnaam en artikelen buiten ons assortiment.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/zakelijk-bestellen` },
+  alternates: { canonical: `${SITE_CONFIG.domain}/${slug('zakelijk-bestellen')}` },
 };
 
 /*
@@ -31,7 +31,7 @@ export default function BusinessPage() {
         <li><b>Wij nemen contact op</b>Uw vaste contactpersoon belt of mailt u zo snel mogelijk.</li>
         <li><b>Bestellen</b>Via de webshop, of stuur uw lijst per e-mail of WhatsApp en ontvang een offerte.</li>
       </ol>
-      <p className={s.tip}><strong>Vakhandel: </strong>programmeerapparatuur, frezen, sleutelmachines en werkplaatsbenodigdheden vindt u onder <Link href={`/${slug('categorie')}/accessoires`}>Vakhandel</Link>.</p>
+      <p className={s.tip}><strong>Vakhandel: </strong>programmeerapparatuur, frezen, sleutelmachines en werkplaatsbenodigdheden vindt u onder <Link href={categoryPath('accessoires')}>Vakhandel</Link>.</p>
       <p>
         <a className={s.wa} href={`mailto:${SITE_CONFIG.email}?subject=Zakelijk%20account%20aanvragen`}>Zakelijk account aanvragen</a>{' '}
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">of via WhatsApp</a>

@@ -1,4 +1,4 @@
-import { slug } from '@/config/market';
+import { slug, categoryPath } from '@/config/market';
 import React from 'react';
 import { slugify } from '@/lib/utils';
 import Link from 'next/link';
@@ -26,7 +26,7 @@ export default function ProductRelatedSearches({ product }: { product: ShopProdu
   if (product.category) {
     searches.push({
       label: `Alle ${facetLabel('category', product.category).toLowerCase()}`,
-      href: `/${slug('categorie')}/${product.category}`
+      href: categoryPath(product.category)
     });
   }
 

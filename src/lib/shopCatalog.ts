@@ -181,6 +181,7 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
 
   return {
     ...product,
+    urlSlug: de ? (product.urlSlugDe ?? product.urlSlug) : product.urlSlug,
     costPrice: cost,
     titleNl: title,
     descriptionNl:

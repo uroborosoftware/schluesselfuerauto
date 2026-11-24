@@ -3,7 +3,7 @@
 // Update with real business data before launch
 // ============================================================
 
-import { MARKET } from './market';
+import { MARKET, SITE_ORIGINS } from './market';
 
 export const SITE_CONFIG = {
   name: 'Autosleutel24',
@@ -13,7 +13,7 @@ export const SITE_CONFIG = {
   /** Scheme + host only, for absolute links to files that already carry the base path (photos). */
   get origin(): string { try { return new URL(this.domain).origin; } catch { return this.domain; } },
   // Trimmed, https:// added, no trailing slash: a stray space or '/' made Mollie reject redirect and webhook URLs.
-  domain: ((u) => (u && !/^https?:\/\//.test(u) ? `https://${u}` : u) || 'http://localhost:3000')((process.env.NEXT_PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '')),
+  domain: ((u) => (u && !/^https?:\/\//.test(u) ? `https://${u}` : u) || (MARKET.id === 'de' ? SITE_ORIGINS.de : 'http://localhost:3000'))((process.env.NEXT_PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '')),
 
   // Per market — the German shop answers on its own address (src/config/market.ts).
   phone: MARKET.phone,
@@ -96,6 +96,15 @@ export function isBtwConfigured(): boolean {
 
 /** Whether search engines may index the shop. Open since 22-10-2026; SHOP_INDEXABLE=0 in Vercel closes it again. */
 export const SHOP_INDEXABLE = process.env.SHOP_INDEXABLE !== '0';
+
+/**
+ * German build: only the production host may be indexed. A preview or
+ * workers.dev deployment is the same build, so the host decides at request time (robots.ts here,
+ * an X-Robots-Tag header in next.config.ts). The Dutch build is served through the main site's
+ * rewrite and sees its own deployment host, so it is never gated this way.
+ */
+export const isIndexableHost = (host: string | null): boolean =>
+  MARKET.id !== 'de' || host?.split(':')[0].toLowerCase() === new URL(SITE_ORIGINS.de).hostname;
 
 /**
  * Reviews from anyone, not only buyers, while the shop has none yet. They are

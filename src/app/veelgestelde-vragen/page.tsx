@@ -9,7 +9,7 @@ import s from '../advies/Advies.module.css';
 export const metadata: Metadata = {
   title: 'Veelgestelde vragen over autosleutels',
   description: 'Antwoorden op alle vragen over autosleutels, behuizingen, inleren, frezen, batterijen, verzending en retour. Kort en duidelijk.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/veelgestelde-vragen` },
+  alternates: { canonical: `${SITE_CONFIG.domain}/${marketSlug('veelgestelde-vragen')}` },
 };
 
 /*

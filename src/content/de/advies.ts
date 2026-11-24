@@ -1,3 +1,4 @@
+import { categoryPath } from '@/config/market';
 /*
  * Ratgeber-Artikel für den deutschen Shop.
  *
@@ -119,9 +120,9 @@ export const ADVIES_DE: AdviceArticle[] = [
       },
     ],
     links: [
-      { href: '/kategorie/afstandsbedieningen', label: 'Autoschlüssel mit Funkfernbedienung' },
-      { href: '/kategorie/transpondersleutels', label: 'Transponderschlüssel' },
-      { href: '/kategorie/behuizingen', label: 'Schlüsselgehäuse' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autoschlüssel mit Funkfernbedienung' },
+      { href: categoryPath('transpondersleutels'), label: 'Transponderschlüssel' },
+      { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
     ],
   },
 
@@ -188,9 +189,9 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Muss ich zum Gehäusetausch neu programmieren?', a: 'Nein, solange Sie Ihre eigene Platine und den Transponder übernehmen.' },
     ],
     links: [
-      { href: '/kategorie/transpondersleutels', label: 'Transponderschlüssel' },
-      { href: '/kategorie/behuizingen', label: 'Schlüsselgehäuse' },
-      { href: '/kategorie/printplaten', label: 'Platinen (PCB)' },
+      { href: categoryPath('transpondersleutels'), label: 'Transponderschlüssel' },
+      { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
+      { href: categoryPath('printplaten'), label: 'Platinen (PCB)' },
     ],
   },
 
@@ -257,9 +258,9 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Muss das Auto zum Vertragshändler?', a: 'Meistens nicht. Ein Betrieb mit Diagnosegerät kann den Schlüssel anfertigen und anlernen.' },
     ],
     links: [
-      { href: '/kategorie/afstandsbedieningen', label: 'Autoschlüssel mit Funkfernbedienung' },
-      { href: '/kategorie/smart-keys', label: 'Keyless / Smart Keys' },
-      { href: '/kategorie/transpondersleutels', label: 'Transponderschlüssel' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autoschlüssel mit Funkfernbedienung' },
+      { href: categoryPath('smart-keys'), label: 'Keyless / Smart Keys' },
+      { href: categoryPath('transpondersleutels'), label: 'Transponderschlüssel' },
     ],
   },
 
@@ -316,8 +317,8 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Kann ich zwei Ersatzschlüssel gleichzeitig anlernen lassen?', a: 'Ja, und das ist günstiger als zwei getrennte Termine.' },
     ],
     links: [
-      { href: '/kategorie/afstandsbedieningen', label: 'Autoschlüssel mit Funkfernbedienung' },
-      { href: '/kategorie/transpondersleutels', label: 'Transponderschlüssel' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autoschlüssel mit Funkfernbedienung' },
+      { href: categoryPath('transpondersleutels'), label: 'Transponderschlüssel' },
       { href: '/ratgeber/autoschluessel-nachmachen-kosten', label: 'Was kostet ein Autoschlüssel?' },
     ],
   },
@@ -362,7 +363,7 @@ export const ADVIES_DE: AdviceArticle[] = [
     ],
     links: [
       { href: '/katalog', label: 'Zum Katalog' },
-      { href: '/kategorie/behuizingen', label: 'Schlüsselgehäuse' },
+      { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
     ],
   },
 
@@ -405,8 +406,8 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Kann man einen Transponder kopieren?', a: 'Bei älteren, festcodierten Typen oft ja. Neuere Fahrzeuge mit wechselndem Code müssen angelernt werden.' },
     ],
     links: [
-      { href: '/kategorie/transponders', label: 'Transponder' },
-      { href: '/kategorie/transpondersleutels', label: 'Transponderschlüssel' },
+      { href: categoryPath('transponders'), label: 'Transponder' },
+      { href: categoryPath('transpondersleutels'), label: 'Transponderschlüssel' },
     ],
   },
 
@@ -457,8 +458,8 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Welche Batterie brauche ich?', a: 'Der Typ steht auf der alten Zelle. Am häufigsten sind CR2032 und CR2025.' },
     ],
     links: [
-      { href: '/kategorie/batterijen', label: 'Schlüsselbatterien' },
-      { href: '/kategorie/behuizingen', label: 'Schlüsselgehäuse' },
+      { href: categoryPath('batterijen'), label: 'Schlüsselbatterien' },
+      { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
     ],
   },
 
@@ -505,8 +506,8 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Ist der Schlüsselbart im Gehäuse enthalten?', a: 'Meist liegt ein ungefräster Bart bei. Er muss noch auf Ihr Schloss gefräst werden.' },
     ],
     links: [
-      { href: '/kategorie/behuizingen', label: 'Schlüsselgehäuse' },
-      { href: '/kategorie/sleutelbaarden', label: 'Schlüsselbärte' },
+      { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
+      { href: categoryPath('sleutelbaarden'), label: 'Schlüsselbärte' },
     ],
   },
 
@@ -557,8 +558,8 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Kann die Frequenz umgestellt werden?', a: 'Bei normalen Schlüsseln nicht. Nur manche Universalschlüssel lassen sich entsprechend programmieren.' },
     ],
     links: [
-      { href: '/kategorie/afstandsbedieningen', label: 'Autoschlüssel mit Funkfernbedienung' },
-      { href: '/kategorie/printplaten', label: 'Platinen (PCB)' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autoschlüssel mit Funkfernbedienung' },
+      { href: categoryPath('printplaten'), label: 'Platinen (PCB)' },
     ],
   },
 
@@ -602,9 +603,9 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Lohnt sich eine Reparatur der Platine?', a: 'Oft ja — gebrochene Lötstellen und defekte Taster lassen sich ersetzen. Sonst genügt meist eine neue Platine.' },
     ],
     links: [
-      { href: '/kategorie/batterijen', label: 'Schlüsselbatterien' },
-      { href: '/kategorie/printplaten', label: 'Platinen (PCB)' },
-      { href: '/kategorie/behuizingen', label: 'Schlüsselgehäuse' },
+      { href: categoryPath('batterijen'), label: 'Schlüsselbatterien' },
+      { href: categoryPath('printplaten'), label: 'Platinen (PCB)' },
+      { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
     ],
   },
 
@@ -651,8 +652,8 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Kann ein Smart Key kopiert werden?', a: 'Nein. Er wird am Fahrzeug angelernt, nicht kopiert.' },
     ],
     links: [
-      { href: '/kategorie/smart-keys', label: 'Keyless / Smart Keys' },
-      { href: '/kategorie/noodsleutels', label: 'Notschlüssel' },
+      { href: categoryPath('smart-keys'), label: 'Keyless / Smart Keys' },
+      { href: categoryPath('noodsleutels'), label: 'Notschlüssel' },
     ],
   },
 
@@ -695,8 +696,8 @@ export const ADVIES_DE: AdviceArticle[] = [
       { q: 'Muss danach programmiert werden?', a: 'Nein, wenn die eigene Elektronik übernommen wird.' },
     ],
     links: [
-      { href: '/kategorie/behuizingen', label: 'Schlüsselgehäuse' },
-      { href: '/kategorie/sleutelbaarden', label: 'Schlüsselbärte' },
+      { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
+      { href: categoryPath('sleutelbaarden'), label: 'Schlüsselbärte' },
     ],
   },
 ];

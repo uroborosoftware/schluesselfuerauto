@@ -1,5 +1,11 @@
 import type { NextConfig } from 'next';
-import { MARKET_ID, germanSlugPairs } from './src/config/market';
+import { MARKET_ID, SITE_ORIGINS, slug, germanSlugPairs, germanCategoryPairs } from './src/config/market';
+
+/*
+ * German build only: every host except the production one is noindex. The flag in site.config.ts
+ * cannot see the request host, and a preview / workers.dev deployment is the same build.
+ */
+const PROD_HOST = new URL(SITE_ORIGINS.de).hostname;
 
 const nextConfig: NextConfig = {
   // Set to /webshop when the shop is served at www.autosleutel24.nl/webshop through a rewrite on the main site.
@@ -31,11 +37,15 @@ const nextConfig: NextConfig = {
   },
   // Make slugs used to drop accented letters (citron, koda); keep the old URLs working.
   async redirects() {
+    const brandRoute = slug('merk');
     return [
-      { source: '/merk/citron/:path*', destination: '/merk/citroen/:path*', permanent: true },
-      { source: '/merk/citron', destination: '/merk/citroen', permanent: true },
-      { source: '/merk/koda/:path*', destination: '/merk/skoda/:path*', permanent: true },
-      { source: '/merk/koda', destination: '/merk/skoda', permanent: true },
+      ...[...new Set(['merk', brandRoute])].flatMap((route) =>
+        [['citron', 'citroen'], ['koda', 'skoda']].map(([old, current]) => ({
+          source: `/${route}/${old}/:path*`,
+          destination: `/${brandRoute}/${current}/:path*`,
+          statusCode: 301,
+        })),
+      ),
       /*
        * German build only: the Dutch spelling of every renamed route 301s to
        * the German one. This is not cosmetic — array-form rewrites are applied
@@ -49,10 +59,19 @@ const nextConfig: NextConfig = {
        * routes/static files after a match, NOT redirects. The pipeline runs
        * once per request, so a rewrite at 6 never rewinds to 2.
        */
+      /*
+       * Categories first (first match wins): both the Dutch id and the Dutch route spelling
+       * land on the German category slug in one hop, before the generic /categorie → /kategorie rule.
+       */
       ...(MARKET_ID === 'de'
-        ? germanSlugPairs().flatMap(({ de, nl }) => [
-            { source: `/${nl}`, destination: `/${de}`, permanent: true },
-            { source: `/${nl}/:path*`, destination: `/${de}/:path*`, permanent: true },
+        ? germanCategoryPairs().flatMap(({ de, nl }) => [
+            { source: `/categorie/${nl}`, destination: `/kategorie/${de}`, statusCode: 301 },
+            { source: `/kategorie/${nl}`, destination: `/kategorie/${de}`, statusCode: 301 },
+          ])
+        : []),
+      ...(MARKET_ID === 'de'
+        ? germanSlugPairs().filter(({ nl }) => nl !== 'product').flatMap(({ de, nl }) => [
+            { source: `/${nl}/:path*`, destination: `/${de}/:path*`, statusCode: 301 },
           ])
         : []),
     ];
@@ -65,13 +84,26 @@ const nextConfig: NextConfig = {
    */
   async rewrites() {
     if (MARKET_ID !== 'de') return [];
-    return germanSlugPairs().flatMap(({ de, nl }) => [
-      { source: `/${de}`, destination: `/${nl}` },
-      { source: `/${de}/:path*`, destination: `/${nl}/:path*` },
-    ]);
+    return [
+      // German category slug → category id; before the generic /kategorie rule below.
+      ...germanCategoryPairs().map(({ de, nl }) => ({ source: `/kategorie/${de}`, destination: `/categorie/${nl}` })),
+      ...germanSlugPairs().flatMap(({ de, nl }) => [
+        { source: `/${de}`, destination: `/${nl}` },
+        { source: `/${de}/:path*`, destination: `/${nl}/:path*` },
+      ]),
+    ];
   },
   async headers() {
     return [
+      ...(MARKET_ID === 'de'
+        ? [{
+            source: '/(.*)',
+            ...(process.env.SHOP_INDEXABLE === '0' ? {} : {
+              missing: [{ type: 'host' as const, value: PROD_HOST.replaceAll('.', '\\.') }],
+            }),
+            headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+          }]
+        : []),
       {
         source: '/(.*)',
         headers: [

@@ -8,7 +8,7 @@ import { CORE_PROVINCES } from '@/lib/serviceArea';
 export const metadata: Metadata = {
   title: 'Over ons',
   description: 'Autosleutel24: monteurs die dagelijks autosleutels maken en inleren, en een webshop voor wie het onderdeel zelf wil bestellen.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/over-ons` },
+  alternates: { canonical: `${SITE_CONFIG.domain}/${slug('over-ons')}` },
 };
 
 export default function AboutPage() {

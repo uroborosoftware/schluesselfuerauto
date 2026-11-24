@@ -7,7 +7,7 @@ import styles from './page.module.css';
 export const metadata: Metadata = {
   title: 'Contact',
   description: 'Vragen over een autosleutel, uw bestelling of het inleren? Bel, WhatsApp of mail Autosleutel24.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/contact` },
+  alternates: { canonical: `${SITE_CONFIG.domain}/${slug('contact')}` },
 };
 
 export default function ContactPage() {

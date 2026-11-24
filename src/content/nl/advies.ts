@@ -1,3 +1,4 @@
+import { categoryPath } from '@/config/market';
 /*
  * Advice articles for the Dutch webshop: the questions people ask before they
  * buy a key part. Written for this shop; every claim is general knowledge
@@ -59,9 +60,9 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Wat als ik twijfel tussen twee modellen?', a: 'Stuur ons een foto van de voor- en achterkant van uw sleutel. Wij zoeken het juiste artikel voor u op, gratis.' },
     ],
     links: [
-      { href: '/categorie/behuizingen', label: 'Sleutelbehuizingen' },
-      { href: '/categorie/afstandsbedieningen', label: 'Autosleutels met afstandsbediening' },
-      { href: '/categorie/smart-keys', label: 'Smart keys' },
+      { href: categoryPath('behuizingen'), label: 'Sleutelbehuizingen' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autosleutels met afstandsbediening' },
+      { href: categoryPath('smart-keys'), label: 'Smart keys' },
     ],
   },
   {
@@ -103,8 +104,8 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Werkt mijn auto met een sleutel zonder chip?', a: 'U kunt er de deuren mee openen, maar starten lukt niet bij een auto met startonderbreker.' },
     ],
     links: [
-      { href: '/categorie/transpondersleutels', label: 'Transpondersleutels' },
-      { href: '/categorie/transponders', label: 'Losse transponders' },
+      { href: categoryPath('transpondersleutels'), label: 'Transpondersleutels' },
+      { href: categoryPath('transponders'), label: 'Losse transponders' },
     ],
   },
   {
@@ -145,8 +146,8 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Kan ik de oude baard overzetten?', a: 'Bij sommige klapsleutels wel, met een klein pinnetje. Bij veel modellen is frezen op sleutelcode de nettere oplossing.' },
     ],
     links: [
-      { href: '/categorie/behuizingen', label: 'Alle sleutelbehuizingen' },
-      { href: '/categorie/batterijen', label: 'Sleutelbatterijen' },
+      { href: categoryPath('behuizingen'), label: 'Alle sleutelbehuizingen' },
+      { href: categoryPath('batterijen'), label: 'Sleutelbatterijen' },
     ],
   },
   {
@@ -192,7 +193,7 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Hoe lang gaat een sleutelbatterij mee?', a: 'Meestal enkele jaren. Bij smart keys gaat hij sneller leeg, omdat de sleutel steeds met de auto communiceert.' },
     ],
     links: [
-      { href: '/categorie/batterijen', label: 'Sleutelbatterijen' },
+      { href: categoryPath('batterijen'), label: 'Sleutelbatterijen' },
     ],
   },
   {
@@ -230,8 +231,8 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Mijn auto is een import uit de VS. Welke frequentie heb ik nodig?', a: 'Waarschijnlijk 315 MHz. Controleer het op de printplaat van uw huidige sleutel of vraag het ons.' },
     ],
     links: [
-      { href: '/categorie/afstandsbedieningen', label: 'Autosleutels met afstandsbediening' },
-      { href: '/categorie/universal-remotes', label: 'Universele sleutels' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autosleutels met afstandsbediening' },
+      { href: categoryPath('universal-remotes'), label: 'Universele sleutels' },
     ],
   },
   {
@@ -264,9 +265,9 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Moet de auto naar de dealer?', a: 'Meestal niet. Een mobiele monteur met diagnoseapparatuur kan de sleutel ter plekke maken en inleren.' },
     ],
     links: [
-      { href: '/categorie/afstandsbedieningen', label: 'Autosleutels met afstandsbediening' },
-      { href: '/categorie/smart-keys', label: 'Smart keys' },
-      { href: '/categorie/transpondersleutels', label: 'Transpondersleutels' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autosleutels met afstandsbediening' },
+      { href: categoryPath('smart-keys'), label: 'Smart keys' },
+      { href: categoryPath('transpondersleutels'), label: 'Transpondersleutels' },
     ],
   },
   {
@@ -301,8 +302,8 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Blijven mijn andere sleutels werken?', a: 'Meestal wel, tenzij u ze bewust laat wissen, bijvoorbeeld omdat er één is gestolen.' },
     ],
     links: [
-      { href: '/categorie/afstandsbedieningen', label: 'Autosleutels met afstandsbediening' },
-      { href: '/categorie/smart-keys', label: 'Smart keys' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autosleutels met afstandsbediening' },
+      { href: categoryPath('smart-keys'), label: 'Smart keys' },
     ],
   },
   {
@@ -330,9 +331,9 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Is repareren goedkoper dan een nieuwe sleutel?', a: 'Vaak wel. Een batterij of behuizing kost een fractie van een nieuwe afstandsbediening die ook ingeleerd moet worden.' },
     ],
     links: [
-      { href: '/categorie/batterijen', label: 'Sleutelbatterijen' },
-      { href: '/categorie/behuizingen', label: 'Sleutelbehuizingen' },
-      { href: '/categorie/printplaten', label: 'Printplaten' },
+      { href: categoryPath('batterijen'), label: 'Sleutelbatterijen' },
+      { href: categoryPath('behuizingen'), label: 'Sleutelbehuizingen' },
+      { href: categoryPath('printplaten'), label: 'Printplaten' },
     ],
   },
   {
@@ -358,8 +359,8 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Kan ik een reservesleutel zonder chip laten maken?', a: 'Alleen voor auto\'s zonder startonderbreker. Bij een auto met startonderbreker opent zo\'n sleutel het portier maar start hij de motor niet.' },
     ],
     links: [
-      { href: '/categorie/afstandsbedieningen', label: 'Autosleutels met afstandsbediening' },
-      { href: '/categorie/transpondersleutels', label: 'Transpondersleutels' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autosleutels met afstandsbediening' },
+      { href: categoryPath('transpondersleutels'), label: 'Transpondersleutels' },
     ],
   },
   {
@@ -385,9 +386,9 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Kan ik alleen de behuizing van mijn smart key vervangen?', a: 'Bij veel modellen wel. U zet de printplaat over en de auto hoeft de sleutel niet opnieuw te leren.' },
     ],
     links: [
-      { href: '/categorie/smart-keys', label: 'Smart keys' },
-      { href: '/categorie/noodsleutels', label: 'Noodsleutels' },
-      { href: '/categorie/behuizingen', label: 'Behuizingen' },
+      { href: categoryPath('smart-keys'), label: 'Smart keys' },
+      { href: categoryPath('noodsleutels'), label: 'Noodsleutels' },
+      { href: categoryPath('behuizingen'), label: 'Behuizingen' },
     ],
   },
   {
@@ -414,8 +415,8 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Kan ik de oude baard in de nieuwe behuizing zetten?', a: 'Bij sommige modellen wel, met een pinnetje. Vaak is frezen op sleutelcode netter, omdat de oude baard ook versleten is.' },
     ],
     links: [
-      { href: '/categorie/behuizingen', label: 'Behuizingen' },
-      { href: '/categorie/sleutelbaarden', label: 'Sleutelbaarden' },
+      { href: categoryPath('behuizingen'), label: 'Behuizingen' },
+      { href: categoryPath('sleutelbaarden'), label: 'Sleutelbaarden' },
     ],
   },
   {
@@ -442,9 +443,9 @@ export const ADVIES_NL: AdviceArticle[] = [
       { q: 'Is een vervangende sleutel even goed als een originele?', a: 'Functioneel doet hij hetzelfde: openen, sluiten en starten. Het verschil zit vooral in prijs en soms in de afwerking.' },
     ],
     links: [
-      { href: '/categorie/behuizingen', label: 'Behuizingen' },
-      { href: '/categorie/afstandsbedieningen', label: 'Autosleutels met afstandsbediening' },
-      { href: '/categorie/smart-keys', label: 'Smart keys' },
+      { href: categoryPath('behuizingen'), label: 'Behuizingen' },
+      { href: categoryPath('afstandsbedieningen'), label: 'Autosleutels met afstandsbediening' },
+      { href: categoryPath('smart-keys'), label: 'Smart keys' },
     ],
   },
 ];

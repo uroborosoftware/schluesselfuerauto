@@ -1,4 +1,5 @@
-import { MARKET, slug as marketSlug, alternatesFor } from '@/config/market';
+import { alternatesFor } from '@/config/alternates';
+import { MARKET, slug as marketSlug, categoryPath } from '@/config/market';
 import { t } from '@/i18n';
 import { specLabel, specValue } from '@/lib/specs';
 import { withBase } from '@/lib/base';
@@ -62,12 +63,13 @@ export async function generateMetadata(
     entry.price != null ? `${formatPrice(entry.price)} ${t('prod.metaPrice')}` : null,
   ].filter(Boolean).join(' ').slice(0, 160);
 
+  const indexable = entry.audience === 'public' && isConsumerProduct(entry);
   return {
     title: { absolute: `${entry.titleNl} | ${MARKET.brandName}` },
     description,
-    alternates: { canonical: url, languages: alternatesFor(['product'], `/${entry.urlSlug}`) },
+    alternates: { canonical: url, languages: indexable ? alternatesFor(['product'], { nl: `/${entry.slug}`, de: `/${entry.urlSlugDe ?? entry.urlSlug}` }) : undefined },
     // Workshop stock stays for sale but out of the index (see src/lib/focus.ts).
-    ...(isConsumerProduct(entry) ? {} : { robots: { index: false, follow: true } }),
+    ...(indexable ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title: entry.titleNl,
       description,
@@ -220,7 +222,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
             '@type': 'ListItem',
             position: 2,
             name: facetLabel('category', entry.category),
-            item: `${SITE_CONFIG.domain}/categorie/${entry.category}`,
+            item: `${SITE_CONFIG.domain}${categoryPath(entry.category)}`,
           }]
         : []),
       {
@@ -263,7 +265,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
               {entry.category && (
                 <>
                   <Link
-                    href={`/${marketSlug('categorie')}/${entry.category}`}
+                    href={categoryPath(entry.category)}
                     style={{ color: '#64748b', textDecoration: 'none' }}
                   >
                     {facetLabel('category', entry.category)}
@@ -388,4 +390,3 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     </div>
   );
 }
-

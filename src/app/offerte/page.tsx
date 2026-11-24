@@ -1,10 +1,11 @@
+import { slug } from '@/config/market';
 import type { Metadata } from 'next';
 import QuoteRequest from '@/components/webshop/QuoteRequest';
 
 export const metadata: Metadata = {
   title: 'Prijsaanvraag autosleutel | Autosleutel24',
   description: 'Uw sleutel niet in de webshop? Vul uw auto in en ontvang binnen één werkdag een vrijblijvende prijs.',
-  alternates: { canonical: '/offerte' },
+  alternates: { canonical: `/${slug('offerte')}` },
 };
 
 export default async function OffertePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

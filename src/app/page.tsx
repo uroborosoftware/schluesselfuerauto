@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
 import { SITE_CONFIG } from '@/config/site.config';
-import { alternatesFor } from '@/config/market';
+import { alternatesFor } from '@/config/alternates';
 import { categoryLabel } from '@/lib/catalog';
 import React from 'react';
 import WebshopHero from '@/components/webshop/WebshopHero';

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { SITE_CONFIG } from '@/config/site.config';
+import { slug } from '@/config/market';
 import { getShopProducts } from '@/lib/shopCatalog';
 import { searchProducts } from '@/lib/search';
 import { getClientIp, rateLimit, tooManyRequests } from '@/lib/rateLimit';
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
       code: p.articleCode ?? null,
       price: `€ ${p.price!.toFixed(2).replace('.', ',')} incl. btw`,
       fits: [...new Set(p.fitment.map((f) => `${f.make} ${f.model}`))].slice(0, 8),
-      url: `${SITE_CONFIG.domain}/product/${p.urlSlug}`,
+      url: `${SITE_CONFIG.domain}/${slug('product')}/${p.urlSlug}`,
     })),
     note: hits.length ? undefined : 'Niets gevonden. Vraag om een foto van de sleutel via WhatsApp.',
   });

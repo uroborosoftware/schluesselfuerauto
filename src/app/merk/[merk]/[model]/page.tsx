@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/config/alternates';
 import { slug, MARKET } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -34,7 +35,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: DE
       ? `${page.products.length} Autoschlüssel, Gehäuse und Funkschlüssel für ${name}, ab ${formatPrice(from)}. Versandkostenfrei ab ${formatPrice(FREE_SHIPPING_FROM)}.`
       : `${page.products.length} autosleutels, behuizingen en afstandsbedieningen voor de ${name}, vanaf ${formatPrice(from)}. Zoek op kenteken, gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)}.`,
-    alternates: { canonical: `${SITE_CONFIG.domain}/${slug('merk')}/${page.makeSlug}/${page.modelSlug}` },
+    alternates: {
+      canonical: `${SITE_CONFIG.domain}/${slug('merk')}/${page.makeSlug}/${page.modelSlug}`,
+      languages: alternatesFor(['merk', page.makeSlug, page.modelSlug]),
+    },
   };
 }
 

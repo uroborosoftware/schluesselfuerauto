@@ -8,7 +8,7 @@ import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
 import { SERVICE_SURCHARGE } from '@/lib/services';
 import { SITE_CONFIG } from '@/config/site.config';
 import { slugify } from '@/lib/utils';
-import { MARKET, slug } from '@/config/market';
+import { MARKET, slug, categoryPath } from '@/config/market';
 import { PAYMENT_METHODS } from '@/lib/payments';
 
 /*
@@ -54,7 +54,7 @@ export async function GET() {
         '## Kategorien',
         ...[...byCategory.entries()]
           .sort((a, b) => b[1].length - a[1].length)
-          .map(([c, prices]) => `- [${facetLabel('category', c)}](${base}/${slug('categorie')}/${c}): ${prices.length} Artikel, ab ${formatPrice(Math.min(...prices))}`),
+          .map(([c, prices]) => `- [${facetLabel('category', c)}](${base}${categoryPath(c)}): ${prices.length} Artikel, ab ${formatPrice(Math.min(...prices))}`),
         '',
         '## Schlüssel nach Marke und Modell',
         ...[...makes.entries()].sort((a, b) => b[1] - a[1]).map(([make, n]) => `- [${make}](${base}/${slug('merk')}/${slugify(make)}): ${n} Modellseiten`),
@@ -87,10 +87,10 @@ export async function GET() {
     '## Categorieën',
     ...[...byCategory.entries()]
       .sort((a, b) => b[1].length - a[1].length)
-      .map(([c, prices]) => `- [${facetLabel('category', c)}](${base}/categorie/${c}): ${prices.length} artikelen, vanaf ${formatPrice(Math.min(...prices))}`),
+      .map(([c, prices]) => `- [${facetLabel('category', c)}](${base}${categoryPath(c)}): ${prices.length} artikelen, vanaf ${formatPrice(Math.min(...prices))}`),
     '',
     '## Sleutels per merk en model',
-    ...[...makes.entries()].sort((a, b) => b[1] - a[1]).map(([make, n]) => `- [${make}](${base}/merk/${slugify(make)}): ${n} modelpagina's`),
+    ...[...makes.entries()].sort((a, b) => b[1] - a[1]).map(([make, n]) => `- [${make}](${base}/${slug('merk')}/${slugify(make)}): ${n} modelpagina's`),
     '',
     '## Advies',
     ...ADVIES.map((a) => `- [${a.title}](${base}/advies/${a.slug}): ${a.description}`),

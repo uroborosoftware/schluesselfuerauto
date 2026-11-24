@@ -26,6 +26,7 @@ import { getShopProducts } from '@/lib/shopCatalog';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  alternates: { canonical: `/${slug('aanbiedingen')}` },
   title: { absolute: 'Aanbiedingen — afgeprijsde autosleutels | Autosleutel24' },
   description:
     'Autosleutels, behuizingen en printplaten die op dit moment onder onze normale prijs staan.',

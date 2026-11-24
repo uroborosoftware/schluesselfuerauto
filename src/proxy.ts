@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { MARKET_ID, SITE_ORIGINS, slug } from '@/config/market';
+import productSlugs from '@/lib/product-slug-redirects.json';
+
+const germanProductRoute = slug('product');
+const germanProductSlugs = new Map(Object.entries(productSlugs));
 
 /**
  * Next 16 renamed the `middleware` file convention to `proxy`.
@@ -21,6 +26,18 @@ export function proxy(request: NextRequest) {
       status: 403,
       headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
     });
+  }
+  if (MARKET_ID === 'de') {
+    const [, route, oldSlug, ...rest] = request.nextUrl.pathname.split('/');
+    if (route === 'product' || route === germanProductRoute) {
+      const germanSlug = oldSlug && rest.length === 0 ? germanProductSlugs.get(oldSlug) : undefined;
+      if (route === 'product' || (germanSlug && germanSlug !== oldSlug)) {
+        const path = [request.nextUrl.basePath, germanProductRoute, germanSlug ?? oldSlug, ...rest]
+          .filter(Boolean).join('/');
+        const location = new URL(`/${path.replace(/^\//, '')}${request.nextUrl.search}`, SITE_ORIGINS.de);
+        return NextResponse.redirect(location, 301);
+      }
+    }
   }
   return NextResponse.next();
 }

@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '@/config/site.config';
+import { slug } from '@/config/market';
 import { getShopProducts } from '@/lib/shopCatalog';
 import { isConsumerProduct } from '@/lib/focus';
 import { FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
@@ -53,7 +54,7 @@ export async function GET() {
       tag('id', p.id),
       `<title>${esc(p.titleNl.slice(0, 150))}</title>`,
       `<description>${esc(plain(p.descriptionNl).slice(0, 5000))}</description>`,
-      `<link>${esc(`${SITE_CONFIG.domain}/product/${p.urlSlug}`)}</link>`,
+      `<link>${esc(`${SITE_CONFIG.domain}/${slug('product')}/${p.urlSlug}`)}</link>`,
       tag('image_link', abs(p.image!)),
       ...extra.map((u) => tag('additional_image_link', abs(u))),
       tag('availability', 'in_stock'),

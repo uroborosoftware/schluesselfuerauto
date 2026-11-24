@@ -1,5 +1,5 @@
 'use client';
-import { slug } from '@/config/market';
+import { slug, categoryPath } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -133,7 +133,7 @@ export default function MerkenHero() {
             }}>
               {[
                 { href: `/${slug('catalogus')}`, label: 'Alle producten', accent: true },
-                { href: `/${slug('categorie')}/afstandsbedieningen`, label: 'Autosleutels' },
+                { href: categoryPath('afstandsbedieningen'), label: 'Autosleutels' },
                 { href: `/${slug('aanbiedingen')}`, label: 'Aanbiedingen' },
                 { href: '/offerte', label: 'Prijsaanvraag' },
               ].map(({ href, label, accent }) => (

@@ -1,5 +1,5 @@
 import { t } from '@/i18n';
-import { slug as marketSlug } from '@/config/market';
+import { slug as marketSlug, categoryPath } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -116,7 +116,7 @@ export default async function CategoryGrid() {
         const photo = photoFor(slug);
         return (
           <Link
-            href={`/${marketSlug('categorie')}/${slug}`}
+            href={categoryPath(slug)}
             key={slug}
             className="category-card"
             style={{ textDecoration: 'none' }}

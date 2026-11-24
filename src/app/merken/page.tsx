@@ -14,6 +14,8 @@ import credits from '@/data/brand-photo-credits.json';
  * the list of keys we sell, and the two are not the same. Every make in it
  * without a product behind it opened an empty catalogue page.
  */
+export const metadata = { alternates: { canonical: `/${slug('merken')}` } };
+
 const BRANDS = brandData as { make: string; count: number }[];
 
 const FAMILIES: [string, string[]][] = [
