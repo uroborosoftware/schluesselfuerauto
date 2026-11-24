@@ -27,5 +27,7 @@
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
 	"keep_vars": true,
+	// Open to search engines since 24-11-2026; "0" closes it again (rebuild too, see DEPLOY-CLOUDFLARE §9).
+	"vars": { "SHOP_INDEXABLE": "1", "SHOP_OPEN_REVIEWS": "0" },
 	"observability": { "enabled": true }
 }
