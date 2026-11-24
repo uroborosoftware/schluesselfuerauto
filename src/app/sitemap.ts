@@ -1,12 +1,15 @@
 import { MetadataRoute } from 'next';
 import { SITE_CONFIG } from '@/config/site.config';
-import { slug } from '@/config/market';
+import { slug, categoryPath } from '@/config/market';
 import { getShopProducts } from '@/lib/shopCatalog';
 import brands from '@/lib/brands.json';
 import { slugify } from '@/lib/utils';
 import { modelPages } from '@/lib/models';
 import { ADVIES } from '@/content/advies';
 import { isConsumerProduct, isProCategory } from '@/lib/focus';
+
+// Keep sitemap availability in sync with the catalogue's publication overrides.
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_CONFIG.domain;
@@ -28,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const shownCategories = categories.filter((c) => !isProCategory(c));
   return [
     ...pages.map((p) => ({ url: `${base}${p}`, priority: p === '' ? 1 : 0.6 })),
-    ...shownCategories.map((c) => ({ url: `${base}/${slug('categorie')}/${c}`, priority: 0.8 })),
+    ...shownCategories.map((c) => ({ url: `${base}${categoryPath(c)}`, priority: 0.8 })),
     ...(brands as { make: string }[]).map((b) => ({ url: `${base}/${slug('merk')}/${slugify(b.make)}`, priority: 0.8 })),
     ...ADVIES.map((a) => ({ url: `${base}/${slug('advies')}/${a.slug}`, lastModified: a.updated, priority: 0.6 })),
     ...modelPages(products).map((m) => ({ url: `${base}/${slug('merk')}/${m.makeSlug}/${m.modelSlug}`, priority: 0.75 })),

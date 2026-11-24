@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
-import { SITE_CONFIG, SHOP_INDEXABLE } from '@/config/site.config';
+import { headers } from 'next/headers';
+import { SITE_CONFIG, SHOP_INDEXABLE, isIndexableHost } from '@/config/site.config';
 import { slug } from '@/config/market';
 
 /*
@@ -7,11 +8,11 @@ import { slug } from '@/config/market';
  * main site's /robots.txt instead, so that file must list this sitemap too;
  * this one matters when the shop runs on its own domain.
  *
- * Closed until SHOP_INDEXABLE=1 (see layout.tsx). When open: everything a
+ * SHOP_INDEXABLE=0 closes the site to crawlers. When open: everything a
  * customer reads, nothing that is a basket, an account or an API.
  */
-export default function robots(): MetadataRoute.Robots {
-  if (!SHOP_INDEXABLE) {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  if (!SHOP_INDEXABLE || !isIndexableHost((await headers()).get('host'))) {
     return { rules: [{ userAgent: '*', disallow: '/' }], sitemap: `${SITE_CONFIG.domain}/sitemap.xml` };
   }
   // Slug keys, not literals — the German build disallows /warenkorb, not /winkelmand.

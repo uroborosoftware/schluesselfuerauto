@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: de
     ? `Welchen Autoschlüssel haben Sie, was macht der Transponder und wie tauschen Sie Gehäuse oder Batterie selbst? Verständlich erklärt von ${MARKET.brandName}.`
     : 'Welke autosleutel heeft u, wat doet de transponder en hoe vervangt u zelf een behuizing of batterij? Heldere uitleg van Autosleutel24.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/advies` },
+  alternates: { canonical: `${SITE_CONFIG.domain}/${slug('advies')}` },
 };
 
 export default function AdviesIndex() {
@@ -22,7 +22,7 @@ export default function AdviesIndex() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: de ? 'Ratgeber zu Autoschlüsseln' : 'Advies over autosleutels',
-    itemListElement: ADVIES.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base}/advies/${a.slug}`, name: a.title })),
+    itemListElement: ADVIES.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base}/${slug('advies')}/${a.slug}`, name: a.title })),
   };
   return (
     <div className={s.page}>

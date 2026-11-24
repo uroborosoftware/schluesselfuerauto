@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: de
     ? `${MARKET.brandName}: Ersatzteile für Autoschlüssel – Gehäuse, Fernbedienungen, Smart Keys, Platinen und Batterien – per Post aus den Niederlanden.`
     : 'Autosleutel24: monteurs die dagelijks autosleutels maken en inleren, en een webshop voor wie het onderdeel zelf wil bestellen.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/over-ons` },
+  alternates: { canonical: `${SITE_CONFIG.domain}/${slug('over-ons')}` },
 };
 
 export default function AboutPage() {

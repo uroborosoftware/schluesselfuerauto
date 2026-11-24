@@ -771,6 +771,27 @@ for (const p of products) {
   p.slug = candidate;
 }
 
+/*
+ * German public URL, from titleDe: ASCII with ae/oe/ue/ss, own article code last, unique among
+ * German slugs. The German build exposes it as urlSlug (src/lib/shopCatalog.ts merge()); the
+ * Dutch slug above stays the internal key and 301s to this one.
+ */
+const urlPartDe = (t) =>
+  urlPart(t.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss'));
+const takenDe = new Set();
+for (const p of products) {
+  const name = p.titleDe.split('·')[0].replace(/\([^)]*\)/g, ' ').normalize('NFC');
+  const code = p.articleCode ? urlPart(p.articleCode) : '';
+  const stem = urlPartDe(name).slice(0, Math.max(0, 89 - code.length)).replace(/-+$/, '');
+  const makeSlug = (suffix = '') => [stem, suffix, code].filter(Boolean).join('-') || p.urlSlug;
+  let candidate = makeSlug();
+  for (let n = 2; takenDe.has(candidate) || (taken.has(candidate) && candidate !== p.urlSlug); n++) {
+    candidate = makeSlug(String(n));
+  }
+  takenDe.add(candidate);
+  p.urlSlugDe = candidate;
+}
+
 /* ── the companion files ─────────────────────────────────────────────── */
 
 const publicProducts = products.filter((p) => p.audience === 'public');
@@ -860,6 +881,10 @@ for (const p of products) {
   }
 }
 
+writeFileSync(
+  path.join(path.dirname(OUT), 'product-slug-redirects.json'),
+  JSON.stringify(Object.fromEntries(products.map((p) => [p.urlSlug, p.urlSlugDe]))) + '\n'
+);
 writeFileSync(
   OUT,
   `${JSON.stringify(

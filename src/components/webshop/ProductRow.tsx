@@ -1,5 +1,5 @@
 import { t } from '@/i18n';
-import { slug as marketSlug } from '@/config/market';
+import { categoryPath } from '@/config/market';
 import React from 'react';
 import Link from 'next/link';
 import ProductCard from '@/components/webshop/ProductCard';
@@ -47,7 +47,7 @@ export default async function ProductRow({
   if (products.length < 4) return null;
 
   const heading = title ?? facetLabel('category', category);
-  const href = `/${marketSlug('categorie')}/${category}`;
+  const href = categoryPath(category);
   const prices = inCategory.map((p) => p.price).filter((x): x is number => x != null);
   const from = prices.length ? Math.min(...prices) : null;
 

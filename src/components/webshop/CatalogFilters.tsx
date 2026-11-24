@@ -1,6 +1,6 @@
 'use client';
 
-import { slug, MARKET } from '@/config/market';
+import { slug, MARKET, categoryPath, categorySlug } from '@/config/market';
 import { t } from '@/i18n';
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
@@ -125,11 +125,11 @@ export default function CatalogFilters({
        * /catalogus when the category is cleared.
        */
       if (key === 'category' && (pathname === `/${slug('catalogus')}` || pathname.startsWith(`/${slug('categorie')}/`))) {
-        const current = params.get('category') ?? pathname.match(/^\/categorie\/([^/?]+)/)?.[1] ?? null;
+        const current = params.get('category') ? categorySlug(params.get('category')!) : pathname.match(/^\/[^/]+\/([^/?]+)$/)?.[1] ?? null;
         const next = new URLSearchParams(params.toString());
         next.delete('category');
         next.delete('page');
-        const target = value === null || value === current ? `/${slug('catalogus')}` : `/${slug('categorie')}/${encodeURIComponent(value)}`;
+        const target = value === null || categorySlug(value) === current ? `/${slug('catalogus')}` : categoryPath(value);
         const qs = next.toString();
         return qs ? `${target}?${qs}` : target;
       }

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: de
     ? 'Antworten auf alle Fragen zu Autoschlüsseln, Gehäusen, Anlernen, Fräsen, Batterien, Versand und Rückgabe. Kurz und klar.'
     : 'Antwoorden op alle vragen over autosleutels, behuizingen, inleren, frezen, batterijen, verzending en retour. Kort en duidelijk.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/veelgestelde-vragen` },
+  alternates: { canonical: `${SITE_CONFIG.domain}/${marketSlug('veelgestelde-vragen')}` },
 };
 
 /*

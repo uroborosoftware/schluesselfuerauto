@@ -1,4 +1,4 @@
-import { slug as marketSlug } from '@/config/market';
+import { slug as marketSlug, categoryPath, categorySlug } from '@/config/market';
 import type { Metadata } from 'next';
 import CatalogPage from '../../catalogus/page';
 import { catalogMetadata } from '../../catalogus/meta';
@@ -13,9 +13,12 @@ type Props = {
 /** The clean, indexable URL for a category: the catalogue with that one filter. */
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const meta = await catalogMetadata({ ...(await searchParams), category: slug }, `/${marketSlug('categorie')}/${slug}`);
+  const meta = await catalogMetadata({ ...(await searchParams), category: slug }, categoryPath(slug));
   // Workshop ranges stay browsable but are not what we want to be found for.
-  return isProCategory(slug) ? { ...meta, robots: { index: false, follow: true } } : meta;
+  // noindex pages carry no hreflang: they are not part of a language cluster.
+  return isProCategory(slug)
+    ? { ...meta, alternates: { canonical: meta.alternates?.canonical }, robots: { index: false, follow: true } }
+    : meta;
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
@@ -30,7 +33,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       rest.set(k, Array.isArray(v) ? v[0] : v);
     }
     const qs = rest.toString();
-    permanentRedirect(`/${marketSlug('categorie')}/${encodeURIComponent(asked)}${qs ? `?${qs}` : ''}`);
+    permanentRedirect(`/${marketSlug('categorie')}/${encodeURIComponent(categorySlug(asked))}${qs ? `?${qs}` : ''}`);
   }
   return CatalogPage({ searchParams: Promise.resolve({ ...sp, category: slug }) });
 }

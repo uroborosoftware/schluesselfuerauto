@@ -1,8 +1,10 @@
 import { t } from '@/i18n';
-import { slug, alternatesFor } from '@/config/market';
+import { alternatesFor, categoryAlternates } from '@/config/alternates';
+import { slug, categoryPath } from '@/config/market';
 import type { Metadata } from 'next';
 import { facetLabel, type Filters } from '@/lib/catalog';
 import { SITE_CONFIG } from '@/config/site.config';
+import { slugify } from '@/lib/utils';
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -52,7 +54,8 @@ export function catalogMetadata(sp: Params, path?: string): Metadata {
      * the German build would point the canonical at a URL that 301s to
      * /kategorie — telling Google the preferred URL is one we redirect away.
      */
-    path ?? (onlyCategory ? `/${slug('categorie')}/${f.category}` : onlyMake ? `/${slug('merk')}/${sp.make}` : `/${slug('catalogus')}`);
+    path ?? (onlyCategory ? categoryPath(f.category!) : onlyMake ? `/${slug('merk')}/${slugify(f.make!)}` : `/${slug('catalogus')}`);
+  const noindex = Boolean(extra.length || (f.category && f.make) || (!path && (f.category || f.make)));
 
   return {
     title,
@@ -66,12 +69,15 @@ export function catalogMetadata(sp: Params, path?: string): Metadata {
      */
     alternates: {
       canonical: `${SITE_CONFIG.domain}${canonical}`,
-      languages: onlyCategory
-        ? alternatesFor(['categorie', f.category!])
-        : onlyMake
-          ? alternatesFor(['merk', String(sp.make)])
-          : alternatesFor(['catalogus']),
+      // noindex views (filters, sort, pages) are not part of a language cluster.
+      languages: noindex
+        ? undefined
+        : onlyCategory
+          ? categoryAlternates(f.category!)
+          : onlyMake
+            ? alternatesFor(['merk', slugify(f.make!)])
+            : alternatesFor(['catalogus']),
     },
-    ...(extra.length || (f.category && f.make) ? { robots: { index: false, follow: true } } : {}),
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }

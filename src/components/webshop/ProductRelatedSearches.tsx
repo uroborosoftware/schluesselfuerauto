@@ -1,4 +1,4 @@
-import { MARKET, slug } from '@/config/market';
+import { MARKET, slug, categoryPath } from '@/config/market';
 
 const de = MARKET.id === 'de';
 import React from 'react';
@@ -28,7 +28,7 @@ export default function ProductRelatedSearches({ product }: { product: ShopProdu
   if (product.category) {
     searches.push({
       label: de ? `Alle ${facetLabel('category', product.category)}` : `Alle ${facetLabel('category', product.category).toLowerCase()}`,
-      href: `/${slug('categorie')}/${product.category}`
+      href: categoryPath(product.category)
     });
   }
 

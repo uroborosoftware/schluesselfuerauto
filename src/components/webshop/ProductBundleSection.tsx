@@ -1,5 +1,5 @@
 'use client';
-import { MARKET, slug } from '@/config/market';
+import { MARKET, slug, categoryPath } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -66,7 +66,7 @@ export default function ProductBundleSection({
         <span style={{ fontSize: '.92rem', color: '#334155' }}>
           {de ? 'Batterie einzeln nötig? Wir haben alle Knopfzellen auf Lager.' : 'Batterij los nodig? Wij hebben alle knoopcellen op voorraad.'}
         </span>
-        <Link href={`/${slug('categorie')}/batterijen`} style={{ color: 'var(--shop-accent)', fontWeight: 700, textDecoration: 'none', fontSize: '.92rem' }}>
+        <Link href={categoryPath('batterijen')} style={{ color: 'var(--shop-accent)', fontWeight: 700, textDecoration: 'none', fontSize: '.92rem' }}>
           {de ? 'Batterien ansehen →' : 'Bekijk batterijen →'}
         </Link>
       </div>

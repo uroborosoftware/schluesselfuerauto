@@ -1,4 +1,4 @@
-import { slug as marketSlug } from '@/config/market';
+import { slug as marketSlug, categoryPath } from '@/config/market';
 import { t } from '@/i18n';
 import counts from '@/lib/navCounts.json';
 import brands from '@/lib/brands.json';
@@ -56,7 +56,7 @@ export interface MenuGroup {
 
 const byCategory = (label: string, slug: string, note?: string): MenuLink | null => {
   const count = CATEGORY_COUNTS[slug] ?? 0;
-  return count ? { label, href: `/${marketSlug('categorie')}/${slug}`, count, note } : null;
+  return count ? { label, href: categoryPath(slug), count, note } : null;
 };
 
 const bySubcategory = (label: string, name: string, note?: string): MenuLink | null => {
@@ -72,7 +72,7 @@ export const MENU: MenuGroup[] = [
   {
     label: t('menu.carKeys'),
     image: '/images/products/p-c1b4c9c216ce.webp',
-    href: `/${marketSlug('categorie')}/afstandsbedieningen`,
+    href: categoryPath('afstandsbedieningen'),
     columns: [
       {
         title: t('menu.col.byType'),
@@ -93,7 +93,7 @@ export const MENU: MenuGroup[] = [
   {
     label: t('menu.shells'),
     image: '/images/products/p-df1b6316315e.webp',
-    href: `/${marketSlug('categorie')}/behuizingen`,
+    href: categoryPath('behuizingen'),
     columns: [
       {
         // Named by what they are, not by who supplies them.
@@ -107,7 +107,7 @@ export const MENU: MenuGroup[] = [
   {
     label: t('menu.parts'),
     image: '/images/products/p-ab54e13e9338.webp',
-    href: `/${marketSlug('categorie')}/printplaten`,
+    href: categoryPath('printplaten'),
     columns: [
       {
         title: t('menu.col.inKey'),
@@ -123,7 +123,7 @@ export const MENU: MenuGroup[] = [
   {
     label: t('menu.universal'),
     image: '/images/products/p-ec063bab16a0.webp',
-    href: `/${marketSlug('categorie')}/universal-remotes`,
+    href: categoryPath('universal-remotes'),
     columns: [
       {
         title: t('menu.col.byToolBrand'),
@@ -141,7 +141,7 @@ export const MENU: MenuGroup[] = [
   {
     // Workshop stock, named for who it is for (see src/lib/focus.ts).
     label: t('menu.trade'),
-    href: `/${marketSlug('categorie')}/accessoires`,
+    href: categoryPath('accessoires'),
     columns: [
       {
         title: t('menu.col.accessoriesByBrand'),

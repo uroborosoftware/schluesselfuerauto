@@ -164,6 +164,28 @@ const DE_SLUGS: Record<string, string> = {
   cookiebeleid: 'cookie-richtlinie',
 };
 
+/**
+ * German public spelling of every category id (the ids themselves are Dutch and
+ * stay the internal key). Covers every category in catalog.json's facets; a
+ * category missing here falls back to its id, so a new one is never a 404.
+ */
+const DE_CATEGORY_SLUGS: Record<string, string> = {
+  afstandsbedieningen: 'funkschluessel',
+  behuizingen: 'schluesselgehaeuse',
+  'smart-keys': 'smart-keys',
+  batterijen: 'batterien',
+  printplaten: 'platinen',
+  transpondersleutels: 'transponderschluessel',
+  transponders: 'transponder',
+  'sleutels-zonder-chip': 'schluesselrohlinge',
+  'universal-remotes': 'universal-fernbedienungen',
+  sleutelbaarden: 'schluesselbaerte',
+  noodsleutels: 'notschluessel',
+  motorsleutels: 'motorradschluessel',
+  accessoires: 'zubehoer',
+  gereedschap: 'werkzeug',
+};
+
 const nl: Market = {
   id: 'nl',
   htmlLang: 'nl',
@@ -326,6 +348,23 @@ export function slug(key: string): string {
   return MARKET.slugs[key] ?? key;
 }
 
+/** Public spelling of a category id in a market (the id itself outside Germany). */
+export function categorySlug(cat: string, id: MarketId = MARKET_ID): string {
+  return id === 'de' ? (DE_CATEGORY_SLUGS[cat] ?? cat) : cat;
+}
+
+/** Path of a category page in the active market: /kategorie/funkschluessel, /categorie/afstandsbedieningen. */
+export function categoryPath(cat: string): string {
+  return `/${slug('categorie')}/${categorySlug(cat)}`;
+}
+
+/** German category slug → category id, for the rewrite and redirect tables in next.config.ts. */
+export function germanCategoryPairs(): { de: string; nl: string }[] {
+  return Object.entries(DE_CATEGORY_SLUGS)
+    .filter(([id, deSlug]) => deSlug !== id)
+    .map(([id, deSlug]) => ({ de: deSlug, nl: id }));
+}
+
 /** Every German→Dutch segment pair, for the rewrite table in next.config.ts. */
 export function germanSlugPairs(): { de: string; nl: string }[] {
   return Object.entries(DE_SLUGS)
@@ -343,27 +382,3 @@ export const SITE_ORIGINS: Record<MarketId, string> = {
   nl: 'https://www.autosleutel24.nl/webshop',
   de: 'https://schluesselfuerauto.de',
 };
-
-/**
- * Reciprocal hreflang for a page that genuinely exists in both markets.
- *
- * `keys` are the slug keys of the path segments, `rest` whatever follows
- * (a product or category id, identical in both markets because it comes from
- * the shared catalogue).
- *
- * Use this ONLY where a real counterpart exists — the catalogue, categories,
- * brands and products. The advice articles are different sets written for
- * different search demand, and the legal pages are different law; pointing
- * hreflang at a page that is not the same page is worse than sending no
- * signal at all, because Google may swap the wrong URL into results.
- */
-export function alternatesFor(keys: string[], rest = ''): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const id of Object.keys(MARKETS) as MarketId[]) {
-    const path = keys.map((k) => MARKETS[id].slugs[k] ?? k).join('/');
-    out[MARKETS[id].inLanguage] = `${SITE_ORIGINS[id]}${path ? `/${path}` : ''}${rest}`;
-  }
-  // x-default points at the market this build serves; there is no neutral page.
-  out['x-default'] = out[MARKET.inLanguage];
-  return out;
-}

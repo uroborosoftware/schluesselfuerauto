@@ -29,6 +29,8 @@ export interface CatalogProduct {
   slug: string;
   /** The public URL segment under /product/. */
   urlSlug: string;
+  /** German public spelling; the German build exposes it as urlSlug (shopCatalog merge). */
+  urlSlugDe?: string;
   /** Internal: the supplier's slug and article number. Never rendered. */
   supplierSlug?: string;
   supplierCode?: string;
@@ -136,7 +138,7 @@ export function getProducts(audience: Audience | 'all' = 'public'): CatalogProdu
 
 /** `internal` also finds the supplier's slug — for our own data (batteries, CRM), never for a URL. */
 export function getProductBySlug(slug: string, internal = false): CatalogProduct | undefined {
-  return catalog.products.find((p) => p.urlSlug === slug || p.slug === slug || (internal && p.supplierSlug === slug));
+  return catalog.products.find((p) => p.urlSlug === slug || (MARKET_ID === 'de' && p.urlSlugDe === slug) || p.slug === slug || (internal && p.supplierSlug === slug));
 }
 
 /* ── pricing ──────────────────────────────────────────────────────────── */

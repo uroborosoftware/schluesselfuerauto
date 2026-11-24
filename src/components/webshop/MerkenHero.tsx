@@ -1,10 +1,9 @@
 'use client';
-import { slug } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
 import CarFinder from './CarFinder';
-import { MARKET } from '@/config/market';
+import { MARKET, slug, categoryPath } from '@/config/market';
 
 const de = MARKET.id === 'de';
 
@@ -136,7 +135,7 @@ export default function MerkenHero() {
             }}>
               {[
                 { href: `/${slug('catalogus')}`, label: de ? 'Alle Produkte' : 'Alle producten', accent: true },
-                { href: `/${slug('categorie')}/afstandsbedieningen`, label: de ? 'Autoschlüssel' : 'Autosleutels' },
+                { href: categoryPath('afstandsbedieningen'), label: de ? 'Autoschlüssel' : 'Autosleutels' },
                 { href: `/${slug('aanbiedingen')}`, label: de ? 'Angebote' : 'Aanbiedingen' },
                 { href: '/offerte', label: de ? 'Preisanfrage' : 'Prijsaanvraag' },
               ].map(({ href, label, accent }) => (

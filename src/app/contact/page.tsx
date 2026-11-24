@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: de
     ? `Fragen zu einem Autoschlüssel oder Ihrer Bestellung? Rufen Sie an, schreiben Sie per WhatsApp oder E-Mail an ${MARKET.brandName}.`
     : 'Vragen over een autosleutel, uw bestelling of het inleren? Bel, WhatsApp of mail Autosleutel24.',
-  alternates: { canonical: `${SITE_CONFIG.domain}/contact` },
+  alternates: { canonical: `${SITE_CONFIG.domain}/${slug('contact')}` },
 };
 
 export default function ContactPage() {

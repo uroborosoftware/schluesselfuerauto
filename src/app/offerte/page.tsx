@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { MARKET } from '@/config/market';
+import { MARKET, slug } from '@/config/market';
 import QuoteRequest from '@/components/webshop/QuoteRequest';
 
 const de = MARKET.id === 'de';
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: de
     ? 'Ihr Schlüssel ist nicht im Shop? Geben Sie Ihr Auto an und erhalten Sie innerhalb eines Werktags einen unverbindlichen Preis.'
     : 'Uw sleutel niet in de webshop? Vul uw auto in en ontvang binnen één werkdag een vrijblijvende prijs.',
-  alternates: { canonical: '/offerte' },
+  alternates: { canonical: `/${slug('offerte')}` },
 };
 
 export default async function OffertePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

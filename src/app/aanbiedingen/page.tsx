@@ -28,6 +28,7 @@ export const dynamic = 'force-dynamic';
 const de = MARKET.id === 'de';
 
 export const metadata: Metadata = {
+  alternates: { canonical: `/${slug('aanbiedingen')}` },
   title: { absolute: de ? `Angebote — reduzierte Autoschlüssel | ${MARKET.brandName}` : 'Aanbiedingen — afgeprijsde autosleutels | Autosleutel24' },
   description: de
     ? 'Autoschlüssel, Gehäuse und Platinen, die derzeit unter unserem Normalpreis liegen.'

@@ -1,6 +1,5 @@
 import { t } from '@/i18n';
-import { MARKET } from '@/config/market';
-import { slug as marketSlug } from '@/config/market';
+import { MARKET, categoryPath } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -35,7 +34,7 @@ export default function WebshopHero({ count }: { count: number }) {
 
           <div className="webshop-hero-quick">
             <span>{t('hero.orPick')}</span>
-            {QUICK.map(([slug, label]) => <Link key={slug} href={`/${marketSlug('categorie')}/${slug}`}>{label}</Link>)}
+            {QUICK.map(([slug, label]) => <Link key={slug} href={categoryPath(slug)}>{label}</Link>)}
           </div>
 
           <ul className="webshop-hero-facts">
