@@ -143,6 +143,8 @@ WIDERRUFSBELEHRUNG
 
 ${sectionsText(WIDERRUF_DE)}
 
+Vertrag widerrufen: ${SITE_CONFIG.domain}/${slug('herroepen')}
+
 ${sectionsText(WIDERRUF_NOTES_DE)}
 
 ------------------------------

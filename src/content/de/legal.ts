@@ -131,6 +131,7 @@ export const WIDERRUF_DE: LegalSection[] = [
       'Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.',
       'Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen haben bzw. hat.',
       `Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (${SELLER_INLINE_DE}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.`,
+      'Sie können Ihren Widerruf auch über die Schaltfläche „Vertrag widerrufen“ auf unserer Website erklären (https://schluesselfuerauto.de/vertrag-widerrufen); wir bestätigen Ihnen den Eingang unverzüglich per E-Mail.',
       'Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.',
     ],
   },
@@ -385,35 +386,37 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Hinweise zur Batterieentsorgung (§ 18 BattG)
+// Hinweise zur Batterieentsorgung (BattDG, VO (EU) 2023/1542)
 // ---------------------------------------------------------------------------
 
 /**
  * Required of every seller who ships batteries or devices containing them
- * (§ 18 Abs. 1 BattG). Shown on /batteriegesetz and linked from the footer and
+ * (§ 24 BattDG, Art. 74 VO (EU) 2023/1542). Shown on /batteriegesetz and linked from the footer and
  * from every battery product page.
  */
 export const BATTERIE_DE: LegalSection[] = [
   {
     h: 'Rückgabe von Altbatterien',
     p: [
-      'Als Endverbraucher sind Sie gesetzlich verpflichtet, gebrauchte Batterien und Akkus zurückzugeben (§ 11 BattG). Sie dürfen sie nicht über den Hausmüll entsorgen.',
-      'Sie können Altbatterien unentgeltlich bei einer Sammelstelle in Ihrer Nähe abgeben, zum Beispiel bei kommunalen Wertstoffhöfen oder überall dort, wo Batterien verkauft werden. Als Vertreiber sind wir ebenfalls zur unentgeltlichen Rücknahme von Altbatterien verpflichtet, wie wir sie im Sortiment führen.',
-      `Sie können uns Altbatterien nach Absprache auch zurücksenden oder bei uns abgeben: ${SITE_CONFIG.fullName}, ${ADDRESS_DE}. Schreiben Sie uns vorab kurz an ${SITE_CONFIG.email}.`,
+      'Altbatterien können unentgeltlich zurückgegeben werden. Als Endnutzer sind Sie gesetzlich zur Rückgabe von Altbatterien verpflichtet (Verordnung (EU) 2023/1542 und Batterierecht-Durchführungsgesetz, BattDG). Altbatterien gehören nicht in den Hausmüll.',
+      'Sie können Altbatterien unentgeltlich bei einer Sammelstelle in Ihrer Nähe abgeben, zum Beispiel beim kommunalen Wertstoffhof oder überall dort, wo Gerätebatterien verkauft werden.',
+      `Sie können uns Altbatterien der Art, wie wir sie als Neubatterien führen (zum Beispiel Knopfzellen für Autoschlüssel), auch unentgeltlich zurücksenden: ${SITE_CONFIG.fullName}, ${ADDRESS_DE}. Schreiben Sie uns vorab kurz an ${SITE_CONFIG.email}; wir senden Ihnen dann ein kostenloses Versandetikett.`,
     ],
   },
   {
     h: 'Bedeutung der Symbole auf Batterien',
     p: [
-      'Die durchgestrichene Mülltonne bedeutet: Die Batterie darf nicht in den Hausmüll.',
-      'Unter der durchgestrichenen Mülltonne steht das chemische Symbol des Schadstoffs, wenn die Batterie mehr als die gesetzlich festgelegte Menge davon enthält: Pb steht für Blei, Cd für Cadmium und Hg für Quecksilber.',
+      'Die durchgestrichene Mülltonne bedeutet: Die Batterie darf nicht in den Hausmüll, sondern muss getrennt gesammelt werden.',
+      'Unter der durchgestrichenen Mülltonne steht das chemische Symbol des Schadstoffs, wenn die Batterie mehr als die gesetzlich festgelegte Menge davon enthält: Pb steht für Blei, Cd für Cadmium und Hg für Quecksilber. „Li“ kennzeichnet Lithium-Batterien.',
     ],
   },
   {
-    h: 'Hinweise zur sicheren Rückgabe',
+    h: 'Abfallvermeidung und Bewirtschaftung von Altbatterien',
     p: [
-      'Geben Sie Batterien nur im entladenen Zustand zurück. Kleben Sie bei Lithium-Knopfzellen die Pole mit Klebeband ab, damit es nicht zu einem Kurzschluss kommt. Beschädigte oder aufgeblähte Batterien geben Sie bitte nicht mit der Post zurück, sondern bei einer Sammelstelle ab.',
-      'Altbatterien enthalten wertvolle Rohstoffe, die wiederverwendet werden können. Durch die getrennte Rückgabe schützen Sie die Umwelt und Ihre Gesundheit.',
+      'Abfall vermeiden: Nutzen Sie Batterien bis zum Ende ihrer Lebensdauer und kaufen Sie nur, was Sie benötigen. Die Knopfzelle Ihres Autoschlüssels lässt sich meist einzeln wechseln; das ganze Gehäuse oder den Schlüssel müssen Sie dafür nicht ersetzen.',
+      'Getrennte Sammlung: Durch die getrennte Rückgabe tragen Sie dazu bei, dass Altbatterien gesammelt, behandelt und recycelt werden. Die Sammelstellen und Händler geben die Batterien an Rücknahmesysteme weiter, die sie fachgerecht verwerten.',
+      'Sicherheit: Lithium-Batterien können bei Beschädigung, Kurzschluss oder Hitze in Brand geraten. Kleben Sie die Pole von Lithium-Knopfzellen vor der Rückgabe mit Klebeband ab. Beschädigte oder aufgeblähte Batterien senden Sie bitte nicht mit der Post, sondern geben sie bei einer Sammelstelle ab. Bewahren Sie Knopfzellen außerhalb der Reichweite von Kindern auf: Verschluckte Knopfzellen können innerhalb kurzer Zeit schwere innere Verletzungen verursachen. Suchen Sie in diesem Fall sofort einen Arzt auf.',
+      'Umwelt und Gesundheit: Batterien können Stoffe enthalten, die bei unsachgemäßer Entsorgung Boden und Wasser belasten und der Gesundheit schaden. Zugleich enthalten sie wertvolle Rohstoffe wie Zink, Mangan oder Lithium, die beim Recycling zurückgewonnen werden.',
     ],
   },
 ];

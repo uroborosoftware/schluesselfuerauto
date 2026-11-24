@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { MARKET } from '@/config/market';
+import Link from 'next/link';
+import { MARKET, slug } from '@/config/market';
+import { t } from '@/i18n';
 import { SITE_CONFIG } from '@/config/site.config';
 import {
   WIDERRUF_DE,
@@ -15,7 +17,7 @@ import {
  * WIDERRUF_DE and WIDERRUF_FORMULAR_DE are the statutory template; the page
  * only lays them out. Our own additions (return address in the Netherlands,
  * the exclusion for cut or learned keys) come after the template as
- * WIDERRUF_NOTES_DE, so nothing of ours sits inside the official wording.
+ * WIDERRUF_NOTES_DE. The Widerrufsrecht section links to the online form.
  *
  * There is no Dutch counterpart: the Dutch shop carries the same information
  * under "verzending en retour". This route 404s on the Dutch build.
@@ -54,6 +56,9 @@ export default function WiderrufPage() {
       </section>
 
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '2.5rem 1.25rem 5rem' }}>
+        <Link href={`/${slug('herroepen')}`} className="btn btn-primary" style={{ marginBottom: '1.5rem' }}>
+          {t('withdraw.title')}
+        </Link>
         {WIDERRUF_DE.map((sec, i) => (
           <div key={sec.h}>
             <h2 style={i === 0 ? { ...h2, marginTop: 0 } : h2}>{sec.h}</h2>

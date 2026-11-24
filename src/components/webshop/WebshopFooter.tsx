@@ -58,6 +58,7 @@ const COMPANY: [string, string][] = [
   [`/${slug('algemene-voorwaarden')}`, t('link.terms')],
   [`/${slug('privacybeleid')}`, t('link.privacy')],
   [`/${slug('cookiebeleid')}`, t('link.cookies')],
+  [`/${slug('herroepen')}`, t('withdraw.title')],
   /*
    * §5 DDG requires the Impressum to be reachable from every page, and the
    * Widerrufsbelehrung belongs beside it. Both routes exist only on the German

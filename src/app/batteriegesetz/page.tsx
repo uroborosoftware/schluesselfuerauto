@@ -5,12 +5,12 @@ import { SITE_CONFIG } from '@/config/site.config';
 import { BATTERIE_DE, LEGAL_UPDATED_DE } from '@/content/de/legal';
 
 /**
- * Batterieentsorgung — § 18 BattG. German-only: on the Dutch build this route does not exist.
+ * Batterieentsorgung — § 24 BattDG. German-only: on the Dutch build this route does not exist.
  */
 
 export const metadata: Metadata = {
   title: 'Hinweise zur Batterieentsorgung',
-  description: 'Pflichtinformationen nach § 18 BattG: unentgeltliche Rückgabe von Altbatterien, Bedeutung der durchgestrichenen Mülltonne und der Symbole Pb, Cd und Hg.',
+  description: 'Pflichtinformationen nach BattDG und EU-Batterieverordnung: unentgeltliche Rückgabe von Altbatterien, Symbole, Abfallvermeidung und sicherer Umgang.',
   alternates: { canonical: `${SITE_CONFIG.domain}/batteriegesetz` },
 };
 

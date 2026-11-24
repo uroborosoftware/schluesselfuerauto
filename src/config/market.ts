@@ -156,6 +156,7 @@ const DE_SLUGS: Record<string, string> = {
   'over-ons': 'ueber-uns',
   'veelgestelde-vragen': 'haeufige-fragen',
   'verzending-en-retour': 'versand-und-rueckgabe',
+  herroepen: 'vertrag-widerrufen',
   'zakelijk-bestellen': 'geschaeftskunden',
   offerte: 'anfrage',
   // German statutory pages. Not translations of the Dutch ones — different law.
