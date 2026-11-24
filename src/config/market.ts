@@ -299,7 +299,7 @@ const de: Market = {
   // Separates German sessions inside the shared GA4 property until Germany
   // gets one of its own.
   contentGroup: 'webshop-de',
-  gtmId: 'GTM-PQZZHSSR',
+  gtmId: 'GTM-WCSPZ8Z4',
 
   postcodePattern: /^\d{5}$/,
   postcodeExample: '40210',

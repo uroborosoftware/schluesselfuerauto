@@ -60,7 +60,7 @@ Kararlar (değişirse bu dosyayı güncelleyin):
 | E1 | 🤖🧑 | Worker'a özel alan adı `schluesselfuerauto.de` + `www` (§6), WAF kuralı (§7). |
 | E2 | 🤖 | Canlı sitede tarama: Hollandaca yok, 301'ler, GTM yalnız onaydan sonra. |
 | E3 | 🤖🧑 | Google Search Console: alan mülkü, DNS doğrulama, sitemap `https://schluesselfuerauto.de/sitemap.xml`. |
-| E4 | 🤖🧑 | GA4: yeni mülk + web akışı; Tag Manager `GTM-PQZZHSSR`: GA4 etiketi (`analytics_storage`), Google Ads dönüşümü `purchase` (`ad_storage`); önizleme testi; yayınla (onayınızla). |
+| E4 | 🤖🧑 | GA4: yeni mülk + web akışı; Tag Manager `GTM-WCSPZ8Z4`: GA4 etiketi (`analytics_storage`), Google Ads dönüşümü `purchase` (`ad_storage`); önizleme testi; yayınla (onayınızla). |
 | E5 | 🤖 | Hollanda reposuna karşılıklı hreflang notu (HANDOFF-DE.md, son bölüm) — arkadaşınızın geliştiricisine iletilir. |
 
 ## Bekleyenler (yayını engellemez)
