@@ -1,4 +1,6 @@
-import { slug } from '@/config/market';
+import { MARKET, slug } from '@/config/market';
+
+const de = MARKET.id === 'de';
 import React from 'react';
 import { slugify } from '@/lib/utils';
 import Link from 'next/link';
@@ -11,13 +13,13 @@ export default function ProductRelatedSearches({ product }: { product: ShopProdu
   if (product.makes && product.makes.length > 0) {
     const primaryMake = product.makes[0];
     searches.push({
-      label: `${primaryMake} autosleutels`,
+      label: de ? `${primaryMake} Autoschlüssel` : `${primaryMake} autosleutels`,
       href: `/${slug('merk')}/${slugify(primaryMake)}`
     });
     
     if (product.category) {
       searches.push({
-        label: `${primaryMake} ${facetLabel('category', product.category).toLowerCase()}`,
+        label: `${primaryMake} ${de ? facetLabel('category', product.category) : facetLabel('category', product.category).toLowerCase()}`,
         href: `/${slug('catalogus')}?makes=${primaryMake}&category=${product.category}`
       });
     }
@@ -25,7 +27,7 @@ export default function ProductRelatedSearches({ product }: { product: ShopProdu
 
   if (product.category) {
     searches.push({
-      label: `Alle ${facetLabel('category', product.category).toLowerCase()}`,
+      label: de ? `Alle ${facetLabel('category', product.category)}` : `Alle ${facetLabel('category', product.category).toLowerCase()}`,
       href: `/${slug('categorie')}/${product.category}`
     });
   }
@@ -35,10 +37,10 @@ export default function ProductRelatedSearches({ product }: { product: ShopProdu
   return (
     <div style={{ textAlign: 'center', padding: '3rem 1rem', background: '#fff', borderBottom: '1px solid #e2e8f0' }}>
       <h2 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.5rem', color: '#0f172a' }}>
-        Gerelateerde zoekopdrachten
+        {de ? 'Ähnliche Suchanfragen' : 'Gerelateerde zoekopdrachten'}
       </h2>
       <p style={{ fontSize: '0.9rem', color: '#475569', marginBottom: '1.5rem' }}>
-        Zoekopdrachten gerelateerd aan {product.titleNl.toLowerCase()}
+        {de ? `Suchanfragen zu ${product.titleNl}` : `Zoekopdrachten gerelateerd aan ${product.titleNl.toLowerCase()}`}
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.75rem' }}>
         {searches.map((search) => (

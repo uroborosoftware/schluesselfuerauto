@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import { withBase } from '@/lib/base';
 import React from 'react';
+import { MARKET } from '@/config/market';
 import { PAYMENT_METHODS as METHODS } from '@/lib/payments';
 
 /**
@@ -45,7 +46,7 @@ export default function PaymentMethods({
         <ul className="pay-strip-list">{methods.map((m) => <Tile key={m.id} {...m} />)}</ul>
       </div>
       <div className="pay-strip-group">
-        <span className="pay-strip-label">Verzonden met</span>
+        <span className="pay-strip-label">{MARKET.id === 'de' ? 'Versand mit' : 'Verzonden met'}</span>
         <ul className="pay-strip-list">{CARRIERS.map((c) => <Tile key={c.id} {...c} />)}</ul>
       </div>
     </div>

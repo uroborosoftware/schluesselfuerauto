@@ -1,4 +1,6 @@
-import { slug } from '@/config/market';
+import { MARKET, slug } from '@/config/market';
+
+const de = MARKET.id === 'de';
 import React from 'react';
 import Link from 'next/link';
 import type { ShopProduct } from '@/lib/shopCatalog';
@@ -32,7 +34,7 @@ export default function ProductFitmentList({ product }: { product: ShopProduct }
     if (!from || from < 1950) return model;
     // "2010–nu" reads as a promise that it still fits this year's car. A-Key
     // only wrote a start year; "vanaf 2010" says exactly that and no more.
-    return to && to < 9000 ? `${model} ${from}–${to}` : `${model} vanaf ${from}`;
+    return to && to < 9000 ? `${model} ${from}–${to}` : `${model} ${de ? 'ab' : 'vanaf'} ${from}`;
   };
 
   const byMake = new Map<string, string[]>();
@@ -56,10 +58,10 @@ export default function ProductFitmentList({ product }: { product: ShopProduct }
       }}
     >
       <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', margin: '0 0 .25rem' }}>
-        Past op deze auto&apos;s
+        {de ? 'Passt für diese Fahrzeuge' : "Past op deze auto's"}
       </h2>
       <p style={{ fontSize: '.85rem', color: '#64748b', margin: '0 0 1rem' }}>
-        Volgens opgave van onze leveranciers.
+        {de ? 'Laut Angaben unserer Lieferanten.' : 'Volgens opgave van onze leveranciers.'}
       </p>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '.85rem' }}>
@@ -92,9 +94,8 @@ export default function ProductFitmentList({ product }: { product: ShopProduct }
       </div>
 
       <p style={{ fontSize: '.82rem', color: '#475569', margin: '1rem 0 0', lineHeight: 1.5 }}>
-        Staat uw model er niet bij, of twijfelt u?{' '}
-        <Link href={`/${slug('contact')}`} style={{ color: 'var(--shop-accent)' }}>Stuur ons uw kenteken</Link> — dan
-        zoeken wij de juiste sleutel voor u op.
+        {de ? 'Ihr Modell ist nicht dabei, oder Sie sind unsicher?' : 'Staat uw model er niet bij, of twijfelt u?'}{' '}
+        <Link href={`/${slug('contact')}`} style={{ color: 'var(--shop-accent)' }}>{de ? 'Vergleichen Sie Ihren Schlüssel mit unseren Fotos oder schicken Sie uns ein Foto per WhatsApp' : 'Stuur ons uw kenteken'}</Link>{de ? ' – dann suchen wir den passenden Schlüssel für Sie heraus.' : ' — dan zoeken wij de juiste sleutel voor u op.'}
       </p>
     </section>
   );

@@ -7,6 +7,9 @@ import React, { useState } from 'react';
 import { CAR_MODELS } from '@/data/carModels';
 import brands from '@/lib/brands.json';
 import styles from './CarFinder.module.css';
+import { MARKET } from '@/config/market';
+
+const de = MARKET.id === 'de';
 
 /** Only makes the catalogue actually stocks, so the result is never empty. */
 const MAKES = (brands as { make: string; count: number }[])
@@ -27,16 +30,16 @@ export default function CarFinder() {
 
   return (
     <form action={withBase(`/${slug('catalogus')}`)} method="get" className={styles.finder} onSubmit={(e) => { const f = new FormData(e.currentTarget); track('car_finder', { make: f.get('make'), model: f.get('model') || f.get('q') || undefined, year: f.get('year') || undefined }); }}>
-      <span className={styles.label}>Zoek op uw auto</span>
-      <select name="make" required aria-label="Merk" value={make} onChange={(e) => setMake(e.target.value)} className={styles.field}>
-        <option value="">Merk</option>
+      <span className={styles.label}>{de ? 'Nach Ihrem Auto suchen' : 'Zoek op uw auto'}</span>
+      <select name="make" required aria-label={de ? 'Marke' : 'Merk'} value={make} onChange={(e) => setMake(e.target.value)} className={styles.field}>
+        <option value="">{de ? 'Marke' : 'Merk'}</option>
         {MAKES.map((m) => <option key={m} value={m}>{m}</option>)}
       </select>
-      <select name="q" aria-label="Model" disabled={!models.length} className={styles.field} defaultValue="">
-        <option value="">Alle modellen</option>
+      <select name="q" aria-label={de ? 'Modell' : 'Model'} disabled={!models.length} className={styles.field} defaultValue="">
+        <option value="">{de ? 'Alle Modelle' : 'Alle modellen'}</option>
         {models.map((m) => <option key={m} value={m}>{m}</option>)}
       </select>
-      <button type="submit" className={styles.go}>Toon onderdelen</button>
+      <button type="submit" className={styles.go}>{de ? 'Teile anzeigen' : 'Toon onderdelen'}</button>
     </form>
   );
 }

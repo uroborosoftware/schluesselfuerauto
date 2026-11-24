@@ -1,4 +1,4 @@
-import { slug } from '@/config/market';
+import { MARKET, slug } from '@/config/market';
 import { withBase } from '@/lib/base';
 import React from 'react';
 import Link from 'next/link';
@@ -16,21 +16,23 @@ import credits from '@/data/brand-photo-credits.json';
  */
 const BRANDS = brandData as { make: string; count: number }[];
 
+const de = MARKET.id === 'de';
+
 const FAMILIES: [string, string[]][] = [
-  ['Volkswagen Groep', ['Volkswagen', 'Audi', 'Seat', 'Škoda', 'Porsche', 'Bentley', 'Lamborghini']],
-  ['Franse merken', ['Renault', 'Peugeot', 'Citroën', 'Dacia']],
-  ['Duitse merken', ['BMW', 'Mercedes-Benz', 'Opel', 'Mini', 'Smart']],
-  ['Aziatische merken', ['Toyota', 'Hyundai', 'Kia', 'Honda', 'Nissan', 'Mazda', 'Lexus', 'Suzuki', 'Mitsubishi', 'Subaru', 'Infiniti', 'Isuzu', 'SsangYong', 'Daewoo']],
-  ['Italiaanse merken', ['Fiat', 'Alfa Romeo', 'Lancia', 'Abarth', 'Ferrari', 'Maserati', 'Iveco']],
-  ['Amerikaanse merken', ['Ford', 'Chrysler', 'Jeep', 'Dodge', 'Chevrolet', 'Cadillac', 'Buick']],
-  ['Britse en Zweedse merken', ['Land Rover', 'Jaguar', 'Rover', 'MG', 'Aston Martin', 'Volvo', 'Saab']],
-  ['Motoren en scooters', ['Yamaha', 'Kawasaki', 'Piaggio', 'Aprilia', 'Kymco', 'Ducati', 'KTM']],
+  [de ? 'Volkswagen Konzern' : 'Volkswagen Groep', ['Volkswagen', 'Audi', 'Seat', 'Škoda', 'Porsche', 'Bentley', 'Lamborghini']],
+  [de ? 'Französische Marken' : 'Franse merken', ['Renault', 'Peugeot', 'Citroën', 'Dacia']],
+  [de ? 'Deutsche Marken' : 'Duitse merken', ['BMW', 'Mercedes-Benz', 'Opel', 'Mini', 'Smart']],
+  [de ? 'Asiatische Marken' : 'Aziatische merken', ['Toyota', 'Hyundai', 'Kia', 'Honda', 'Nissan', 'Mazda', 'Lexus', 'Suzuki', 'Mitsubishi', 'Subaru', 'Infiniti', 'Isuzu', 'SsangYong', 'Daewoo']],
+  [de ? 'Italienische Marken' : 'Italiaanse merken', ['Fiat', 'Alfa Romeo', 'Lancia', 'Abarth', 'Ferrari', 'Maserati', 'Iveco']],
+  [de ? 'Amerikanische Marken' : 'Amerikaanse merken', ['Ford', 'Chrysler', 'Jeep', 'Dodge', 'Chevrolet', 'Cadillac', 'Buick']],
+  [de ? 'Britische und schwedische Marken' : 'Britse en Zweedse merken', ['Land Rover', 'Jaguar', 'Rover', 'MG', 'Aston Martin', 'Volvo', 'Saab']],
+  [de ? 'Motorräder und Roller' : 'Motoren en scooters', ['Yamaha', 'Kawasaki', 'Piaggio', 'Aprilia', 'Kymco', 'Ducati', 'KTM']],
 ];
 const byMake = new Map(BRANDS.map((b) => [b.make, b]));
 const grouped = new Set(FAMILIES.flatMap(([, m]) => m));
 const GROUPS = [
   ...FAMILIES.map(([title, makes]) => ({ title, makes: makes.flatMap((m) => byMake.get(m) ?? []) })),
-  { title: 'Overige merken', makes: BRANDS.filter((b) => !grouped.has(b.make) && !/^(GM|General Motors)$/.test(b.make)) },
+  { title: de ? 'Weitere Marken' : 'Overige merken', makes: BRANDS.filter((b) => !grouped.has(b.make) && !/^(GM|General Motors)$/.test(b.make)) },
 ].filter((g) => g.makes.length);
 
 /** Photos present in public/images/brands (slug.webp); others show the wordmark. */
@@ -73,13 +75,13 @@ export default function MerkenPage() {
                 <Link href={`/${slug('merk')}/${slugify(make)}`} key={make} className="brand-square-card">
                   <div className="brand-photo">
                     {PHOTOS.has(slugify(make)) ? (
-                      <img src={withBase(`/images/brands/${slugify(make)}.webp`)} alt={`${make} auto`} loading="lazy" width={320} height={200} />
+                      <img src={withBase(`/images/brands/${slugify(make)}.webp`)} alt={`${make} ${de ? 'Auto' : 'auto'}`} loading="lazy" width={320} height={200} />
                     ) : (
                       <span className="brand-wordmark">{make}</span>
                     )}
                   </div>
                   <h3 className="brand-name">{make}</h3>
-                  <p className="brand-count">{count} {count === 1 ? 'artikel' : 'artikelen'}</p>
+                  <p className="brand-count">{count} {de ? 'Artikel' : count === 1 ? 'artikel' : 'artikelen'}</p>
                 </Link>
               ))}
             </div>
@@ -87,10 +89,10 @@ export default function MerkenPage() {
         ))}
         {/* Required by the CC licences: who took each photo, under which licence. */}
         <details className="brand-credits" id="fotos">
-          <summary>Foto&apos;s: Wikimedia Commons</summary>
+          <summary>{de ? 'Fotos: Wikimedia Commons' : "Foto's: Wikimedia Commons"}</summary>
           <p>
             {Object.values(credits as Record<string, { model: string; author: string; license: string; source: string }>).map((c, i) => (
-              <span key={c.source}>{i > 0 && ' · '}<a href={c.source} rel="nofollow noopener" target="_blank">{c.model}</a> — {c.author}, {c.license}, achtergrond verwijderd</span>
+              <span key={c.source}>{i > 0 && ' · '}<a href={c.source} rel="nofollow noopener" target="_blank">{c.model}</a> — {c.author}, {c.license}, {de ? 'Hintergrund entfernt' : 'achtergrond verwijderd'}</span>
             ))}
           </p>
         </details>

@@ -56,8 +56,8 @@ export default function HeroSearch() {
       }
       const car = `${r.car.make} ${r.car.model}${r.car.year ? ` (${r.car.year})` : ''}`;
       track('kenteken_search', { found: true, make: r.car.make, model: r.car.model, year: r.car.year, results: r.count ?? 0 });
-      if (!r.url || !r.count) return setMsg({ ok: false, text: `${car}: nog niet in de shop. App ons een foto van uw sleutel, dan zoeken wij het op.` });
-      setMsg({ ok: true, text: `${car} gevonden · ${r.count} passende onderdelen` });
+      if (!r.url || !r.count) return setMsg({ ok: false, text: MARKET.id === 'de' ? `${car}: noch nicht im Shop. Schicken Sie uns ein Foto Ihres Schlüssels per WhatsApp, dann suchen wir ihn heraus.` : `${car}: nog niet in de shop. App ons een foto van uw sleutel, dan zoeken wij het op.` });
+      setMsg({ ok: true, text: MARKET.id === 'de' ? `${car} gefunden · ${r.count} passende Teile` : `${car} gevonden · ${r.count} passende onderdelen` });
       router.push(r.url);
     } catch {
       setMsg({ ok: false, text: t('hero.err.down') });
