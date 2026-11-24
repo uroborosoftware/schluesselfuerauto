@@ -10,12 +10,12 @@
     "deploy": "cross-env NEXT_PUBLIC_MARKET=de opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint",
     "prebuild": "node scripts/build-catalog.mjs",
-    "catalog": "node scripts/build-catalog.mjs"
+    "catalog": "node scripts/build-catalog.mjs",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.112.4",
-    "@vercel/blob": "^2.8.0",
     "cheerio": "^1.2.0",
     "heic-convert": "^2.1.0",
     "lucide-react": "^1.42.0",
@@ -38,5 +38,11 @@
     "sharp": "^0.35.3",
     "typescript": "^5.9.3",
     "wrangler": "^4.167.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261123.1": true,
+    "esbuild@0.28.2": true,
+    "sharp@0.35.5": true,
+    "unrs-resolver@1.11.1": true
   }
 }

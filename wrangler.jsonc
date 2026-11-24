@@ -1,0 +1,31 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "schluesselfuerauto",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference: ISR revalidation calls the worker itself. Name must match "name" above.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "schluesselfuerauto"
+		}
+	],
+	"r2_buckets": [
+		{
+			// ISR cache. Create first: npx wrangler r2 bucket create schluesselfuerauto-opennext-cache
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "schluesselfuerauto-opennext-cache"
+		}
+	],
+	"durable_objects": {
+		"bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+	"keep_vars": true,
+	"observability": { "enabled": true }
+}
