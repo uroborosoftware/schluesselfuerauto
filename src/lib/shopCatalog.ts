@@ -74,7 +74,19 @@ interface OverrideRow {
  * Read with the service key: the rows carry cost_override and internal notes,
  * which anon should not be able to select.
  */
-const loadOverrides = cache(async (): Promise<Map<string, OverrideRow> | null> => {
+/*
+ * Pages reuse a read for 60 s per Worker isolate: refetching every row on each
+ * dynamic request made the catalogue and search take up to a second. Checkout
+ * still reads fresh (overridesHealthy refetches and refills this memo first).
+ */
+const OVERRIDE_TTL_MS = 60_000;
+let memo: { at: number; map: Map<string, OverrideRow> } | null = null;
+
+const loadOverrides = cache(async (): Promise<Map<string, OverrideRow> | null> =>
+  memo && Date.now() - memo.at < OVERRIDE_TTL_MS ? memo.map : fetchOverrides()
+);
+
+async function fetchOverrides(): Promise<Map<string, OverrideRow> | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.storage_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.storage_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null; // unreadable, not "no overrides": checkout must refuse
@@ -115,17 +127,19 @@ const loadOverrides = cache(async (): Promise<Map<string, OverrideRow> | null> =
       if (data.length < PAGE) break;
     }
 
-    return new Map(rows.map((row) => [row.slug, row]));
+    const map = new Map(rows.map((row) => [row.slug, row]));
+    memo = { at: Date.now(), map };
+    return map;
   } catch {
     return null;
   }
-});
+}
 
 const overrides = async () => (await loadOverrides()) ?? new Map<string, OverrideRow>();
 
 /** False when the override table could not be read; checkout must not sell then. */
 export async function overridesHealthy(): Promise<boolean> {
-  return (await loadOverrides()) !== null;
+  return (await fetchOverrides()) !== null;
 }
 
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
