@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "cross-env NEXT_PUBLIC_MARKET=de next dev -p 3141",
-    "build": "cross-env NEXT_PUBLIC_MARKET=de next build",
+    "build": "cross-env NEXT_PUBLIC_MARKET=de next build --webpack",
     "start": "cross-env NEXT_PUBLIC_MARKET=de next start",
     "preview": "cross-env NEXT_PUBLIC_MARKET=de opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "cross-env NEXT_PUBLIC_MARKET=de opennextjs-cloudflare build && opennextjs-cloudflare deploy",

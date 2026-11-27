@@ -1,5 +1,6 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
 import r2IncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache";
+import { withRegionalCache } from "@opennextjs/cloudflare/overrides/incremental-cache/regional-cache";
 import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
 
 if (process.platform === "win32" && process.argv[2] === "build") {
@@ -19,6 +20,9 @@ if (process.platform === "win32" && process.argv[2] === "build") {
 }
 
 export default defineCloudflareConfig({
-  incrementalCache: r2IncrementalCache,
+  // Every page took 1–2 s even on a cache HIT: R2 is read on each request and the whole Next server booted first.
+  // The regional cache keeps hits in Cloudflare's local Cache API; interception serves cached pages without booting Next.
+  incrementalCache: withRegionalCache(r2IncrementalCache, { mode: "long-lived" }),
   queue: doQueue,
+  enableCacheInterception: true,
 });
