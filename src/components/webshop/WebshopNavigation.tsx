@@ -83,9 +83,9 @@ export default function WebshopNavigation() {
           <Image
             src={withBase(MARKET.id === 'de' ? '/images/logo/schluesselfuerauto-logo.webp' : '/images/logo/autosleutel24-logo-slotenmaker-utrecht.webp')}
             alt={MARKET.id === 'de' ? 'Schlüssel für Auto' : 'Autosleutel24 Webshop'}
-            width={160}
+            width={MARKET.id === 'de' ? 280 : 160}
             height={48}
-            style={{ height: 'clamp(34px, 9vw, 48px)', width: 'auto', display: 'block' }}
+            style={{ height: MARKET.id === 'de' ? 'clamp(28px, 7.5vw, 44px)' : 'clamp(34px, 9vw, 48px)', width: 'auto', display: 'block' }}
           />
         </Link>
 
