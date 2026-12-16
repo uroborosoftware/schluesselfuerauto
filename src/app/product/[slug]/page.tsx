@@ -28,7 +28,7 @@ import BackToTop from '@/components/webshop/BackToTop';
 import PaymentMethods from '@/components/webshop/PaymentMethods';
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/config/site.config';
-import { getShopProductBySlug } from '@/lib/shopCatalog';
+import { getShopProductBySlug, looseOf } from '@/lib/shopCatalog';
 import { productAnswer } from '@/lib/answers';
 import { isConsumerProduct } from '@/lib/focus';
 import { makerPartNumber } from '@/lib/partNumbers';
@@ -81,7 +81,8 @@ export async function generateMetadata(
       title: entry.titleNl,
       description,
       url,
-      images: entry.image ? [{ url: entry.image }] : undefined,
+      // Absolute: metadataBase ends in /webshop and would add that path a second time.
+      images: entry.image ? [{ url: new URL(entry.image, SITE_CONFIG.origin).href }] : undefined,
     },
   };
 }
@@ -112,6 +113,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
       ? { slug: p.slug, title: p.titleNl, price: p.price, image: p.image ?? withBase('/images/product-placeholder.svg'), category: p.category ?? '' }
       : null;
   const batteryData = asExtra(batteryProduct);
+  const looseData = asExtra(batteryProduct && looseOf(batteryProduct));
   // Only a key that answers by itself can be abused from a distance; null until the pouch is in stock.
   const pouch = entry.category === 'smart-keys' ? asExtra(await getShopProductBySlug(KEY_POUCH)) : null;
 
@@ -386,6 +388,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           brand={entry.manufacturer ?? undefined}
           stock={entry.stockQuantity}
           battery={batteryData}
+          loose={looseData}
           pouch={pouch}
           paymentStrip={<PaymentMethods compact />}
           coupon={couponReady()}

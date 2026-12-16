@@ -335,5 +335,16 @@
     "to": 2016
    }
   ]
+ },
+ "funkschluessel-kompatibel-fuer-fiat-fir107e": {
+  "source": "A-Key: 'geeignet für z.B.: New Grande Punto - 500 - 500L'",
+  "fitment": [
+   {
+    "make": "Fiat",
+    "model": "500",
+    "from": null,
+    "to": null
+   }
+  ]
  }
 }

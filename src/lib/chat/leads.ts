@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/config/site.config';
 import { sendMail } from '@/lib/email';
 import { cleanText } from './guards';
-import { toE164 } from './store';
+import { redact, toE164 } from './store';
 
 /*
  * A call-back request from the chat. It goes where the German shop's price
@@ -22,6 +22,8 @@ export interface ChatLead {
   model: string | null;
   year: string | null;
   problem: string;
+  /** What the customer added in their own words. */
+  note: string | null;
 }
 
 const field = (o: Record<string, unknown>, key: string, max: number) =>
@@ -43,6 +45,7 @@ export function parseChatLead(body: unknown): ChatLead | null {
     model: field(o, 'model', 60) || null,
     year: /^(?:19|20)\d{2}$/.test(year) ? year : null,
     problem: field(o, 'problem', 120) || 'Rückruf',
+    note: redact(field(o, 'note', 500)) || null,
   };
 }
 
@@ -54,7 +57,7 @@ export const leadRow = (lead: ChatLead) => ({
   postcode: lead.postcode,
   name: lead.name || 'Ohne Namen',
   phone: lead.phone,
-  scenario: lead.year ? `Baujahr ${lead.year}` : null,
+  scenario: [lead.year && `Baujahr ${lead.year}`, lead.note].filter(Boolean).join(' — ') || null,
   source: 'webchat',
 });
 
@@ -68,7 +71,7 @@ Telefon: ${lead.phone}
 Name: ${lead.name || '—'}
 Postleitzahl: ${lead.postcode || '—'}
 Auto: ${car || '—'}
-Anliegen: ${lead.problem}`,
+Anliegen: ${lead.problem}${lead.note ? `\nNachricht: ${lead.note}` : ''}`,
   };
 }
 

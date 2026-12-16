@@ -44,7 +44,7 @@ export const KEY_FORM: Record<string, 'klap' | 'smart' | 'vast' | 'remote'> = {
   'afstandsbediening-voor-chrysler-4-knoppen-13yr1ch': 'remote', // 13YR1CH
   'afstandsbediening-voor-mitsubishi-2-knoppen-07tr1mi': 'vast', // 07TR1MI
   'afstandsbediening-voor-volkswagen-3-knoppen-esr119avv': 'klap', // ESR119AVV
-  'afstandsbediening-voor-volkswagen-3-knoppen-esr118avv': 'klap', // ESR118AVV
+  'afstandsbediening-voor-volkswagen-2-knoppen-esr118avv': 'klap', // ESR118AVV
   'afstandsbediening-voor-alfa-romeo-en-fiat-3-knoppen-02fr1al': 'smart', // 02FR1AL
   'afstandsbediening-voor-renault-3-knoppen-21r1rn': 'klap', // 21R1RN
   'afstandsbediening-voor-renault-3-knoppen-20r1rn': 'vast', // 20R1RN
@@ -95,7 +95,7 @@ export const KEY_FORM: Record<string, 'klap' | 'smart' | 'vast' | 'remote'> = {
   'afstandsbediening-voor-kia-sorento-4-knoppen-08r1ki': 'klap', // 08R1KI
   'afstandsbediening-voor-ford-4-knoppen-16r1fo': 'smart', // 16R1FO
   'afstandsbediening-voor-volkswagen-en-skoda-e-a-3-knoppen-12r1vv': 'klap', // 12R1VV
-  'afstandsbediening-voor-volkswagen-3-knoppen-15r1vv': 'klap', // 15R1VV
+  'afstandsbediening-voor-volkswagen-2-knoppen-15r1vv': 'klap', // 15R1VV
   'afstandsbediening-voor-volkswagen-3-knoppen-13r1vv': 'klap', // 13R1VV
   'afstandsbediening-voor-toyota-2-knoppen-02yr1to': 'smart', // 02YR1TO
   'smart-key-voor-hyundai-tucson-3-knoppen-27r1hy': 'smart', // 27R1HY
@@ -180,7 +180,7 @@ export const KEY_FORM: Record<string, 'klap' | 'smart' | 'vast' | 'remote'> = {
   'afstandsbediening-voor-ford-3-knoppen-09r1fo': 'vast', // 09R1FO
   'afstandsbediening-voor-nissan-3-knoppen-08r1ni': 'klap', // 08R1NI
   'afstandsbediening-voor-audi-tt-3-knoppen-19r1au': 'smart', // 19R1AU
-  'afstandsbediening-voor-volkswagen-3-knoppen-04r1vv': 'klap', // 04R1VV
+  'afstandsbediening-voor-volkswagen-2-knoppen-04r1vv': 'klap', // 04R1VV
   'smart-key-voor-ford-433-92-mhz-08r1fo': 'remote', // 08R1FO
   'smart-key-voor-nissan-2-knoppen-51r1ni': 'smart', // 51R1NI
   'smart-key-voor-ford-3-knoppen-17r1fo': 'klap', // 17R1FO
@@ -361,7 +361,7 @@ export const KEY_FORM: Record<string, 'klap' | 'smart' | 'vast' | 'remote'> = {
   'sleutelbehuizing-voor-volvo-5-knoppen-02lrc1vo': 'smart', // 02LRC1VO
   'sleutelbehuizing-voor-volvo-2-knoppen-03lrc1vo': 'klap', // 03LRC1VO
   'sleutelbehuizing-voor-volvo-3-knoppen-04lrc1vo': 'klap', // 04LRC1VO
-  'sleutelbehuizing-voor-volvo-3-knoppen-05lrc1vo': 'remote', // 05LRC1VO
+  'sleutelbehuizing-voor-volvo-2-knoppen-05lrc1vo': 'remote', // 05LRC1VO
   'sleutelbehuizing-voor-volvo-3-knoppen-06lrc1vo': 'remote', // 06LRC1VO
   'sleutelbehuizing-voor-audi-3-knoppen-04rc1au': 'smart', // 04RC1AU
   'sleutelbehuizing-voor-ford-3-knoppen-11rc1fo': 'remote', // 11RC1FO
@@ -565,7 +565,7 @@ export const KEY_FORM: Record<string, 'klap' | 'smart' | 'vast' | 'remote'> = {
   'sleutelbehuizing-voor-bmw-3-knoppen-03rc1bm': 'vast', // 03RC1BM
   'sleutelbehuizing-voor-citroen-2-knoppen-05rc1ct': 'vast', // 05RC1CT
   'sleutelbehuizing-voor-bmw-1-serie-3-knoppen-02rc1bm': 'remote', // 02RC1BM
-  'sleutelbehuizing-voor-audi-3-knoppen-53rc1au': 'klap', // 53RC1AU
+  'sleutelbehuizing-voor-audi-2-knoppen-53rc1au': 'klap', // 53RC1AU
   'sleutelbehuizing-voor-audi-3-knoppen-52rc1au': 'klap', // 52RC1AU
   'sleutelbehuizing-voor-bmw-4-knoppen-01rc1bm': 'remote', // 01RC1BM
   'sleutelbehuizing-voor-audi-3-knoppen-50rc1au': 'smart', // 50RC1AU

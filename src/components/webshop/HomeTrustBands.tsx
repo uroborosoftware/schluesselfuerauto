@@ -44,7 +44,7 @@ export function HomeReviewsBand() {
   if (MARKET.id !== 'nl') return null;
   const rating = SITE_CONFIG.rating.replace('.', ',');
   return (
-    <section className={s.reviews}>
+    <section id="reviews" className={s.reviews}>
       <div className={s.wrap}>
         <h2 className={s.title}>{t('home.whatCustomers')}</h2>
         <p className={s.score}>

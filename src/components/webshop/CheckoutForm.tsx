@@ -17,9 +17,10 @@ import {
 import { useCart } from '@/lib/useCart';
 import type { CartProduct } from '@/lib/shopCatalog';
 import { MARKETING_CONSENT_TEXT } from '@/lib/marketing/consent';
-import { COUPON_AMOUNT, COUPON_FROM, couponApplies, couponEmailSnapshot, subscribeCoupon } from '@/lib/coupon';
+import { COUPON_AMOUNT, couponApplies, couponEmailSnapshot, couponFrom, isPersonalCode, subscribeCoupon } from '@/lib/coupon';
 import { formatPrice, SHIP_COUNTRIES, type ShipCountry } from '@/lib/money';
 import { inCoreArea, BY_APPOINTMENT_TEXT } from '@/lib/serviceArea';
+import { rememberBuyer } from '@/lib/googleReviews';
 import { track, tagSession } from '@/lib/track';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { ASSURANCES } from '@/lib/assurances';
@@ -89,12 +90,12 @@ export default function CheckoutForm({
   const [codeError, setCodeError] = useState<string | null>(null);
 
   const before = priceCart(lines, lookup, country);
-  const enough = coupon && couponApplies(before.subtotalInc);
-  const couponOn = enough && !!applied && applied.email === email.trim().toLowerCase();
+  const enough = coupon && couponApplies(before.subtotalInc, applied?.code ?? code);
+  const couponOn = enough && !!applied && (isPersonalCode(applied.code) || applied.email === email.trim().toLowerCase());
   const totals = couponOn ? priceCart(lines, lookup, country, COUPON_AMOUNT) : before;
 
   async function applyCode(mail: string, value: string) {
-    if (!mail.trim()) { setCodeError(t('coupon.emailFirst')); return; }
+    if (!mail.trim() && !isPersonalCode(value)) { setCodeError(t('coupon.emailFirst')); return; }
     setChecking(true);
     setCodeError(null);
     try {
@@ -168,7 +169,7 @@ export default function CheckoutForm({
     if (code.trim() && !couponOn) {
       setError(enough
         ? t('coupon.notApplied')
-        : `${t('coupon.minimumPre')} ${formatPrice(COUPON_FROM)}. ${t('coupon.minimumPost')}`);
+        : `${t('coupon.minimumPre')} ${formatPrice(couponFrom(code))}. ${t('coupon.minimumPost')}`);
       return;
     }
     setBusy(true);
@@ -214,6 +215,7 @@ export default function CheckoutForm({
         // The basket is cleared on /bedankt once Mollie says paid, so a
         // cancelled payment comes back to a full basket.
         track('add_payment_info', { value: totals.totalInc, payment_type: 'mollie', items: funnelItems() });
+        rememberBuyer(String(fd.get('email') ?? ''), country);
         window.location.assign(json.checkoutUrl);
         return;
       }
@@ -392,7 +394,7 @@ export default function CheckoutForm({
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (code.trim() && enough) void applyCode(email, code); } }} />
                   <button type="button" disabled={checking || !enough || !code.trim()} onClick={() => void applyCode(email, code)}>{checking ? t('co.busy') : t('coupon.apply')}</button>
                 </span>
-                {!enough && (code.trim() || sentTo) && <p className={styles.couponNote}>{t('coupon.validFrom')} {formatPrice(COUPON_FROM)}{t('coupon.toGoPre')} {formatPrice(COUPON_FROM - before.subtotalInc)}{t('coupon.toGoPost')}</p>}
+                {!enough && (code.trim() || sentTo) && <p className={styles.couponNote}>{t('coupon.validFrom')} {formatPrice(couponFrom(code))}{t('coupon.toGoPre')} {formatPrice(couponFrom(code) - before.subtotalInc)}{t('coupon.toGoPost')}</p>}
                 {enough && sentTo && !code && <p className={styles.couponNote}>{t('coupon.inMail')}</p>}
                 {codeError && <p role="alert" className={styles.couponError}>{codeError}</p>}
               </>

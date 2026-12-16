@@ -1137,15 +1137,96 @@ details[open] summary { color: var(--orange-500); }
 
 .shop-header-bar {
   background: #fff;
-  padding: 0.5rem 1.5rem;
+  padding: .75rem max(1.5rem, calc((100% - 1400px) / 2));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
   border-bottom: 1px solid #e2e8f0;
 }
-.shop-header-search { flex: 1; max-width: 800px; display: flex; }
-.shop-header-actions { display: flex; gap: 2rem; align-items: center; color: #334155; }
+.shop-header-search { flex: 1; max-width: 680px; display: flex; }
+.shop-header-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 1.1rem;
+  border: 2px solid #0d2137;
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  background: #fff;
+  color: #0d2137;
+  /* 16px minimum: any smaller and iOS Safari zooms in on focus and stays there. */
+  font-size: 16px;
+}
+.shop-header-search button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  border: 0;
+  border-radius: 0 999px 999px 0;
+  background: #0d2137;
+  color: #fff;
+  cursor: pointer;
+}
+.shop-header-search button:hover { background: #1b3a5c; }
+.shop-header-actions { display: flex; gap: 1.1rem; align-items: center; }
+
+/* The navy strip on top: reasons to trust the shop. */
+.shop-usp {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .2rem clamp(1.2rem, 3vw, 2.75rem);
+  margin: 0;
+  padding: .5rem 1rem;
+  list-style: none;
+  background: #0d2137;
+  color: #fff;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.shop-usp li, .shop-usp a { display: flex; align-items: center; gap: .45rem; color: #fff; }
+.shop-usp span:not(.shop-usp-stars), .shop-usp strong { color: inherit; }
+.shop-usp a { min-height: 24px; text-decoration: none; }
+.shop-usp a:hover { color: #fff; text-decoration: underline; }
+.shop-usp svg { flex-shrink: 0; color: #ff9a62; }
+.shop-usp-stars { color: #ffc02e; letter-spacing: .05em; }
+@media (max-width: 1150px) { .shop-usp-pay { display: none !important; } }
+@media (max-width: 900px) { .shop-usp-return { display: none !important; } }
+@media (max-width: 700px) {
+  .shop-usp { font-size: .75rem; gap: .1rem .5rem; padding: .4rem .5rem; }
+  .shop-usp a { gap: .3rem; }
+  .shop-usp svg, .shop-usp-be, .shop-usp-op { display: none; }
+  .shop-usp-stars { letter-spacing: 0; }
+}
+
+.shop-help { display: flex; align-items: center; gap: .6rem; color: #0d2137; text-decoration: none; font-size: .95rem; line-height: 1.25; white-space: nowrap; }
+.shop-help-face { flex-shrink: 0; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 2px solid #ea520c; background: #111; }
+/* The portrait is half length; the circle shows the face out of it. */
+.shop-help-face img { display: block; width: 160%; max-width: none; height: auto; margin: -9% 0 0 -29%; }
+.shop-help-text strong { display: block; font-size: .9rem; }
+.shop-help:hover { color: #0d2137; }
+.shop-help:hover .shop-help-text { text-decoration: underline; }
+.shop-help-icon { display: none; }
+
+.shop-action { position: relative; display: flex; align-items: center; gap: .5rem; min-height: 44px; color: #0d2137; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.shop-action svg { width: 22px; height: 22px; flex-shrink: 0; }
+.shop-action-cart { padding: 0 1.1rem; border-radius: 999px; background: #b93c20; color: #fff; }
+.shop-action-cart:hover { background: #9a3119; color: #fff; }
+.shop-action-cart b {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 .3rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #b93c20;
+  font-size: .8rem;
+}
+@media (min-width: 901px) and (max-width: 1250px) { .shop-action-account span { display: none; } }
+@media (min-width: 901px) and (max-width: 1010px) { .shop-action-cart > span { display: none; } }
 
 /* The category strip scrolls sideways instead of overflowing. */
 .shop-header-nav {
@@ -1180,7 +1261,20 @@ details[open] summary { color: var(--orange-500); }
   }
   /* Search on its own full-width row under the logo and the icons. */
   .shop-header-search { order: 3; flex-basis: 100%; max-width: none; }
-  .shop-header-actions { gap: 1.25rem; }
+  .shop-header-actions { gap: .5rem; }
+  /* The search row is the orange one: on a phone there is no menu bar to carry the colour. */
+  .shop-header-bar { padding-bottom: 0; border-bottom: 0; }
+  .shop-header-search { margin: 0 -1rem; padding: .6rem 1rem; background: #b93c20; }
+  .shop-header-search input { border: 0; }
+  .shop-action-account { display: none; }
+  .shop-help { order: 4; flex-basis: 100%; justify-content: center; margin-top: -.5rem; padding: .4rem 0; }
+  .shop-help-face { width: 48px; height: 48px; }
+  .shop-help-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-left: .6rem; border-radius: 50%; background: #15803d; color: #fff; }
+  /* Menu left, basket right, the logo in the exact middle. */
+  .shop-header-bar { position: relative; }
+  .shop-header-bar > a { position: absolute; top: .5rem; left: 50%; display: flex; align-items: center; height: 44px; transform: translateX(-50%); }
+  .shop-header-actions { display: contents; }
+  .shop-action-cart { margin-left: auto; }
   .shop-topbar { padding: 0.4rem 1rem; font-size: 0.8rem; }
   /* !important: the pill carries an inline `display: flex`, which a class
      alone cannot override. */
@@ -1195,9 +1289,10 @@ details[open] summary { color: var(--orange-500); }
    * on the one screen where space decides whether the product is visible
    * without scrolling — and a cart glyph needs no caption.
    */
-  .shop-header-actions > a > span:last-child { display: none; }
-  .shop-header-actions { gap: 1.4rem; }
-  .shop-header-bar { padding: 0.4rem 0.85rem; gap: 0.5rem; }
+  .shop-action-cart { padding: 0 .75rem; }
+  .shop-action-cart > span { display: none; }
+  .shop-header-bar { padding: .5rem .85rem 0; gap: .5rem; }
+  .shop-header-search { margin: 0 -.85rem; padding: .6rem .85rem; }
   .shop-header-nav { padding: 0 0.85rem; }
   .shop-header-nav a { padding: 0.5rem 0.9rem !important; font-size: 0.85rem !important; }
 }
@@ -1743,6 +1838,7 @@ body:has(.buy-panel[open]) { overflow: hidden; }
     border-bottom: 1px solid #f1f5f9;
   }
   .shop-menu-link:active { background: #f8fafc; }
+  .shop-menu-group .shop-menu-link:has(img) { justify-content: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1800,106 +1896,6 @@ body:has(.buy-panel[open]) { overflow: hidden; }
   .brand-chip-name { font-size: .88rem; }
 }
 
-/* ── the expert strip and the shipping bar ───────────────────────────────
-   Two bars under the search: who to ask, then what delivery costs. The
-   phone number used to sit in a pill in an orange bar above the logo,
-   where it read as decoration rather than as a person who picks up.
-   ───────────────────────────────────────────────────────────────────────── */
-.shop-expert-toggle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.shop-expert {
-  background: #f7ece7;
-  border-bottom: 1px solid #ecdcd4;
-}
-
-.shop-expert-head {
-  display: flex;
-  align-items: center;
-  gap: .8rem;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: .6rem clamp(1rem, 4vw, 1.5rem);
-  cursor: pointer;
-  color: #0f172a;
-}
-
-.shop-expert-photo {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #b93c20;
-  flex-shrink: 0;
-}
-
-.shop-expert-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-  min-width: 0;
-}
-.shop-expert-text strong { font-size: 1rem; font-weight: 800; }
-.shop-expert-text span { font-size: .85rem; color: #6b5b54; }
-
-.shop-expert-caret {
-  margin-left: auto;
-  flex-shrink: 0;
-  color: #6b5b54;
-  transition: transform .18s ease-out;
-}
-.shop-expert-toggle:checked ~ .shop-expert .shop-expert-caret { transform: rotate(180deg); }
-
-/* Collapsed by default; grid-template-rows animates to a natural height.
-   One child only — a second one lands in an implicit auto row and never
-   collapses. */
-.shop-expert-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows .2s ease-out;
-}
-.shop-expert-panel-inner { overflow: hidden; }
-.shop-expert-toggle:checked ~ .shop-expert .shop-expert-panel { grid-template-rows: 1fr; }
-
-.shop-expert-panel {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 clamp(1rem, 4vw, 1.5rem);
-}
-
-.shop-expert-action {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  padding: .7rem 0;
-  min-height: 44px;
-  color: #0f172a;
-  text-decoration: none;
-  font-size: .9rem;
-  border-top: 1px solid #ecdcd4;
-}
-.shop-expert-action svg { color: #b93c20; flex-shrink: 0; }
-
-.shop-shipping-bar {
-  background: #b93c20;
-  color: #fff;
-  text-align: center;
-  font-weight: 700;
-  font-size: clamp(.85rem, 3.2vw, 1rem);
-  padding: .65rem 1rem;
-  line-height: 1.35;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shop-expert-panel,
-  .shop-expert-caret { transition: none; }
-}
-
 /* ── payment methods and carrier ─────────────────────────────────────────
    The methods are the ones actually enabled on the Mollie account, with
    their official icons. A logo for a method we cannot accept is a promise
@@ -1953,8 +1949,7 @@ body:has(.buy-panel[open]) { overflow: hidden; }
    keyboard, and every heading is itself a link to a real page.
    ───────────────────────────────────────────────────────────────────────── */
 .shop-nav {
-  background: #fff;
-  border-bottom: 1px solid #e2e8f0;
+  background: #b93c20;
   position: relative;
   z-index: 40;
 }
@@ -1962,6 +1957,7 @@ body:has(.buy-panel[open]) { overflow: hidden; }
 .shop-nav-list {
   display: flex;
   align-items: stretch;
+  justify-content: center;
   gap: 0;
   list-style: none;
   margin: 0 auto;
@@ -1975,25 +1971,25 @@ body:has(.buy-panel[open]) { overflow: hidden; }
   display: flex;
   align-items: center;
   gap: .35rem;
-  padding: .95rem 1.15rem;
+  /* Eight headings fit from 1280px; below that the space between them gives way first. */
+  padding: .95rem clamp(.35rem, calc(1.15rem - (1280px - 100vw) / 16), 1.15rem);
   font-size: .78rem;
   font-weight: 700;
   letter-spacing: .07em;
   text-transform: uppercase;
-  color: #334155;
+  color: #fff;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
-  transition: color .14s, border-color .14s;
+  transition: background-color .14s;
   white-space: nowrap;
 }
-.shop-nav-link svg { opacity: .55; transition: transform .16s; }
-.shop-nav-link-accent { color: #b93c20; }
+.shop-nav-link svg { opacity: .8; transition: transform .16s; }
 
 .shop-nav-item:hover > .shop-nav-link,
-.shop-nav-item:focus-within > .shop-nav-link {
-  color: #b93c20;
-  border-bottom-color: #b93c20;
-}
+.shop-nav-item:focus-within > .shop-nav-link { background: #9a3119; color: #fff; }
+/* The offers page: the one heading that should catch the eye. */
+.shop-nav-item > .shop-nav-link-accent,
+.shop-nav-item:hover > .shop-nav-link-accent,
+.shop-nav-item:focus-within > .shop-nav-link-accent { background: #ffc02e; color: #0d2137; }
 .shop-nav-item:hover > .shop-nav-link svg,
 .shop-nav-item:focus-within > .shop-nav-link svg { transform: rotate(180deg); }
 
@@ -2027,10 +2023,31 @@ body:has(.buy-panel[open]) { overflow: hidden; }
 
 .shop-nav-columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 1.5rem 3rem;
 }
 .shop-nav-columns ul { list-style: none; margin: 0; padding: 0; }
+/* A lone column fills the panel's width instead of leaving it empty; brand names sit three abreast. */
+.shop-nav-columns > div:only-child ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 2rem; }
+.shop-nav-wide { grid-column: span 2; }
+.shop-nav-wide ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.shop-nav-wide .shop-nav-entry {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 60px;
+  margin: 0;
+  padding: .3rem .7rem .3rem .35rem;
+  border: 1px solid #e2e8f0;
+}
+.shop-nav-wide .shop-nav-entry:hover { border-color: #ea520c; background: #fffaf8; }
+/* Not fetched until the panel opens: lazy images without a box do not load. */
+.shop-nav-item:not(:hover, :focus-within) .shop-nav-wide img { display: none; }
+.shop-nav-wide img { width: 48px; height: 48px; flex-shrink: 0; object-fit: contain; }
+.shop-nav-pills ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+.shop-nav-pills .shop-nav-entry { margin: 0; padding: .65rem .5rem; border-radius: 999px; background: #0d2137; color: #fff; text-align: center; }
+.shop-nav-pills .shop-nav-entry:hover { background: #b93c20; color: #fff; }
+.shop-nav-pills .shop-nav-entry-label { justify-content: center; }
 
 .shop-nav-column-title {
   margin: 0 0 .75rem;
@@ -2107,6 +2124,11 @@ body:has(.buy-panel[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .shop-nav-panel, .shop-nav-link, .shop-nav-link svg { transition: none; }
+}
+
+/* Small tablets: all eight headings on one line. */
+@media (max-width: 1080px) {
+  .shop-nav-link { font-size: .68rem; letter-spacing: 0; gap: .2rem; }
 }
 
 /* The bar belongs to the desktop; on a phone everything is in the drawer. */
@@ -2261,7 +2283,7 @@ body.as24-chat-open #floating-wa-btn { display: none !important; }
   .shop-sticky-buy-usps { display: flex; gap: 1.25rem; font-size: .88rem; color: #334155; }
   .shop-sticky-buy-usps span { white-space: nowrap; }
   .shop-sticky-buy-usps span::first-letter { color: #16a34a; font-weight: 800; }
-  .shop-sticky-buy-usps b { color: #c2410c; }
+  .shop-sticky-buy-usps b { color: #b93c20; }
   .shop-sticky-buy-price { order: 2; margin-left: auto; font-size: 1.3rem; }
   .shop-sticky-buy-btn { padding: .85rem 1.6rem; font-size: 1rem; }
 }

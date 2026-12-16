@@ -174,53 +174,10 @@
   "verified": "visual side-by-side, 2026-10-11"
  },
  "funkschluessel-kompatibel-mit-fiat-fir121": {
-  "source": "https://www.auto-sleutel.nl/fiat-3-knops-klapsleutel-sleutelbaard-recht-met-elektronica-434mhz-7946transponder",
-  "battery": "CR2032",
-  "fitment": [
-   {
-    "make": "Fiat",
-    "model": "Fiorino",
-    "from": 2007,
-    "to": 2016
-   },
-   {
-    "make": "Fiat",
-    "model": "Doblo",
-    "from": 2010,
-    "to": 2016
-   },
-   {
-    "make": "Fiat",
-    "model": "Grande Punto",
-    "from": 2006,
-    "to": 2010
-   },
-   {
-    "make": "Fiat",
-    "model": "Punto Evo",
-    "from": 2010,
-    "to": 2012
-   },
-   {
-    "make": "Fiat",
-    "model": "Punto",
-    "from": 2012,
-    "to": 2016
-   },
-   {
-    "make": "Fiat",
-    "model": "Qubo",
-    "from": 2008,
-    "to": 2016
-   },
-   {
-    "make": "Fiat",
-    "model": "500",
-    "from": 2007,
-    "to": 2016
-   }
-  ],
-  "verified": "visual side-by-side, 2026-10-11"
+  "source": null,
+  "battery": null,
+  "fitment": [],
+  "verified": "rejected 2026-12-16: their product is a flip key, A-Key's photo is a smart key; A-Key names no model"
  },
  "funkschluessel-kompatibel-fuer-ford-for106iea": {
   "source": "https://www.auto-sleutel.nl/ford-3-knops-sleutel-behuizing-sleutelbaard-rond-met-elektronica-434mhz-4d63-transponder-ford-transit",

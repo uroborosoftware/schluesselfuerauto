@@ -3,6 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { facetLabel, type CatalogProduct } from '@/lib/catalog';
 import { slugify } from '@/lib/utils';
+import { isMakeCategory, makeCategoryPath, MIN_PER_MAKE } from '@/lib/makeCategory';
 import s from './BrandCategoryPicker.module.css';
 
 /*
@@ -40,6 +41,7 @@ export default function BrandCategoryPicker({ make, products, active }: { make: 
   if (tiles.length < 2) return null;
 
   const base = `/${slug('merk')}/${slugify(make)}`;
+  const to = (cat: string, n: number) => (isMakeCategory(cat) && n >= MIN_PER_MAKE ? makeCategoryPath(slugify(make), cat) : `${base}?category=${cat}`);
 
   // Once chosen, the tiles shrink to one row of pills: the products are what the visitor came for now.
   if (active) {
@@ -47,7 +49,7 @@ export default function BrandCategoryPicker({ make, products, active }: { make: 
       <nav className={s.pills} aria-label={DE ? `Weitere Kategorien für ${make}` : `Andere categorieën voor ${make}`}>
         <Link href={base} className={s.pill}>{DE ? 'Alle' : 'Alles'} ({mine.length})</Link>
         {tiles.map(([cat, list]) => (
-          <Link key={cat} href={active === cat ? base : `${base}?category=${cat}`} className={`${s.pill} ${active === cat ? s.pillOn : ''}`} aria-current={active === cat ? 'true' : undefined}>
+          <Link key={cat} href={active === cat ? base : to(cat, list.length)} className={`${s.pill} ${active === cat ? s.pillOn : ''}`} aria-current={active === cat ? 'true' : undefined}>
             {facetLabel('category', cat)} <span>{list.length}</span>
           </Link>
         ))}
@@ -64,7 +66,7 @@ export default function BrandCategoryPicker({ make, products, active }: { make: 
           const photo = (list.find((p) => p.cleanPhoto && p.image) ?? list.find((p) => p.image))?.image;
           const on = active === cat;
           return (
-            <Link key={cat} href={on ? base : `${base}?category=${cat}`} className={`${s.tile} ${on ? s.on : ''}`} aria-current={on ? 'true' : undefined}>
+            <Link key={cat} href={on ? base : to(cat, list.length)} className={`${s.tile} ${on ? s.on : ''}`} aria-current={on ? 'true' : undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {photo ? <img src={photo} alt="" loading="lazy" width={120} height={120} /> : <span className={s.noimg} />}
               <strong>{facetLabel('category', cat)}</strong>

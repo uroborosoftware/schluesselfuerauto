@@ -134,6 +134,8 @@ export default async function ThankYouPage({
           <PaidEffects
             orderNumber={order.order_number}
             value={Number(order.total_inc)}
+            // 5 working days; longer when the old key has to reach us first or a technician comes by.
+            deliveryDays={order.items.some((l) => l.service === 'mobile_tech' || (l.service && SERVICE_NEEDS[l.service]?.oldKey)) ? 21 : 7}
             items={order.items.map((l) => ({
               item_id: l.slug ?? l.sku ?? l.title,
               item_name: l.title,

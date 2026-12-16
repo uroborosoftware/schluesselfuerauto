@@ -18,7 +18,13 @@ export const COUPON_AMOUNT = 5;
 /** The basket (articles and services, incl. btw, before shipping) it is valid from. */
 export const COUPON_FROM = 50;
 
-export const couponApplies = (subtotalInc: number) => subtotalInc >= COUPON_FROM;
+/** KUNDE-… (NL: KLANT-…): a one-time code the office gives to one customer. Works with any address and below COUPON_FROM. */
+export const isPersonalCode = (code: string) => /^\s*(klant|kunde)/i.test(code);
+/** Never more off than a basket can carry. */
+const PERSONAL_FROM = 2 * COUPON_AMOUNT;
+
+export const couponFrom = (code = '') => (isPersonalCode(code) ? PERSONAL_FROM : COUPON_FROM);
+export const couponApplies = (subtotalInc: number, code = '') => subtotalInc >= couponFrom(code);
 
 /** What a contact who asked for the code is filed under in the CRM's leads table. */
 export const COUPON_SOURCE = 'webshop_kupon';
@@ -33,7 +39,8 @@ export const COUPON_AMOUNT_TEXT = MARKET.id === 'de' ? `${COUPON_AMOUNT} €` : 
  */
 export const COUPON_CONSENT_VERSION = MARKET.id === 'de' ? 'shop-kupon-de-v2' : 'shop-kupon-v2';
 export const COUPON_CONSENT_TEXT = `${t('coupon.consentPre')} ${COUPON_AMOUNT_TEXT} ${t('coupon.consentMid')} ${MARKET.brandName} (${SITE_CONFIG.fullName}) ${t('coupon.consent')}`;
-export const COUPON_TERMS = `${t('coupon.termsPre')} ${formatPrice(COUPON_FROM)} ${t('coupon.termsPost')}`;
+export const couponTerms = (code = '') => `${t('coupon.termsPre')} ${formatPrice(couponFrom(code))} ${t('coupon.termsPost')}`;
+export const COUPON_TERMS = couponTerms();
 
 /** One inbox, one code: "jan+1@", "jan+2@" and, at Gmail, "j.an@" all arrive at jan@. */
 export function couponEmail(email: string): string {

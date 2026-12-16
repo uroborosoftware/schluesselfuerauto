@@ -760,9 +760,13 @@ export function dutchTitle(product, { category, makes }, fitment, manufacturer =
  * The opening sentence: what the article is, and — the question behind every
  * return we take — whether it is the whole key or one part of it.
  */
+export const comesWithoutChip = (product) => /^\s*ohne\b/i.test(product.transponder ?? '');
+
 const LEAD = {
-  afstandsbedieningen: () =>
-    'Complete afstandsbediening: behuizing, elektronica en sleutelbaard in één. Wordt op uw auto geprogrammeerd.',
+  afstandsbedieningen: (product) =>
+    comesWithoutChip(product)
+      ? 'Afstandsbediening met behuizing, elektronica en sleutelbaard, zonder transponderchip. Let op: zonder chip start de auto niet. U zet de chip uit uw oude sleutel over of laat een nieuwe aanleren. Wordt op uw auto geprogrammeerd.'
+      : 'Complete afstandsbediening: behuizing, elektronica en sleutelbaard in één. Wordt op uw auto geprogrammeerd.',
   'smart-keys': () =>
     'Smart key voor keyless entry en keyless start — de sleutel blijft in uw zak. Wordt op uw auto geprogrammeerd.',
   transpondersleutels: () =>
@@ -853,7 +857,7 @@ export function descriptionHtml(product, classification, { fitment, xrefs, tools
 
   const lead = isEmptyShell(product)
     ? 'Lege sleutel zonder transponderchip. U zet de chip uit uw huidige sleutel over, of wij doen het voor u — de auto hoeft daarna niet opnieuw geprogrammeerd te worden.'
-    : LEAD[category]?.() ?? null;
+    : LEAD[category]?.(product) ?? null;
   if (lead) parts.push(`<p>${escape(lead)}</p>`);
 
   /*

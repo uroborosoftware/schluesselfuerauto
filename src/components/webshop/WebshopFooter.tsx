@@ -40,8 +40,8 @@ const Logo = ({ id, label }: { id: string; label: string }) => (
  * cost a redirect hop, which is wasted crawl budget and a slower click.
  */
 const SERVICE: [string, string][] = [
-  [`/${slug('bestellen')}`, t('link.howToOrder')],
   [`/${slug('reparatie')}`, t('link.repair')],
+  [`/${slug('bestellen')}`, t('link.howToOrder')],
   [`/${slug('betaalmethoden')}`, t('link.paymentMethods')],
   [`/${slug('verzending-en-retour')}`, t('link.shipping')],
   [`/${slug('bestelling-volgen')}`, t('link.track')],

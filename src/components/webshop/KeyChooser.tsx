@@ -3,7 +3,7 @@ import React, { useId } from 'react';
 import { t } from '@/i18n';
 import { formatPrice } from '@/lib/money';
 import type { Extra } from '@/lib/cart';
-import { REPAIR_VS_TRANSFER, SERVICE_DESCRIPTION, SERVICE_LABEL, serviceTotal, type ServiceOption } from '@/lib/services';
+import { REPAIR_VS_TRANSFER, SERVICE_DESCRIPTION, SERVICE_LABEL, secondNoun, serviceTotal, type ServiceOption } from '@/lib/services';
 import styles from './KeyChooser.module.css';
 
 /**
@@ -13,8 +13,8 @@ import styles from './KeyChooser.module.css';
  * one beside it. Nothing that costs money is ever chosen in advance (BW
  * 6:230j). Choosing the technician removes the questions he answers himself.
  */
-export interface Choice { second: boolean; tech: boolean; cut: boolean; send: boolean; repair: boolean; battery: boolean; pouch: boolean }
-export const NO_CHOICE: Choice = { second: false, tech: false, cut: false, send: false, repair: false, battery: false, pouch: false };
+export interface Choice { second: boolean; tech: boolean; cut: boolean; send: boolean; repair: boolean; /** 0 none, 1 one cell, 2 the pack of ten. */ battery: 0 | 1 | 2; pouch: boolean }
+export const NO_CHOICE: Choice = { second: false, tech: false, cut: false, send: false, repair: false, battery: 0, pouch: false };
 
 export const serviceOf = (c: Choice): ServiceOption =>
   c.tech ? 'mobile_tech' : c.repair ? (c.cut ? 'repair_and_cut' : 'repair') : c.cut && c.send ? 'cut_and_send' : c.cut ? 'cut_only' : c.send ? 'send_in' : 'product_only';
@@ -66,13 +66,15 @@ function Step({ title, question, options, value, onChange, info }: {
   );
 }
 
-export default function KeyChooser({ services, battery, pouch, secondPrice, secondSaved, choice, onChange, techNote }: {
+export default function KeyChooser({ services, battery, loose, pouch, secondPrice, secondSaved, noun, choice, onChange, techNote }: {
   services: ServiceOption[];
   battery: Extra | null;
+  loose: Extra | null;
   pouch: Extra | null;
   /** What a second key costs after the discount; null when it is not offered. */
   secondPrice: number | null;
   secondSaved: number;
+  noun: ReturnType<typeof secondNoun>;
   choice: Choice;
   onChange: (c: Choice) => void;
   techNote: string;
@@ -86,9 +88,9 @@ export default function KeyChooser({ services, battery, pouch, secondPrice, seco
     <div className={styles.steps}>
       {secondPrice != null && (
         <Step
-          title={t('pr.second')}
+          title={noun.title}
           question={t('pr.second.q')}
-          options={[{ label: t('pr.second.one'), icon: icons.one }, { label: t('pr.second.two'), icon: icons.two, fee: secondPrice, saved: secondSaved }]}
+          options={[{ label: noun.one, icon: icons.one }, { label: noun.two, icon: icons.two, fee: secondPrice, saved: secondSaved }]}
           value={choice.second}
           onChange={(v) => set({ second: v })}
         />
@@ -134,11 +136,13 @@ export default function KeyChooser({ services, battery, pouch, secondPrice, seco
           options={[
             { label: t('pr.battery.without'), icon: icons.none },
             // eslint-disable-next-line @next/next/no-img-element
-            { label: t('pr.battery.with'), icon: <img src={battery.image} alt="" width={40} height={40} />, fee: battery.price },
+            ...(loose ? [{ label: t('pr.battery.one'), icon: <img src={loose.image} alt="" width={40} height={40} />, fee: loose.price }] : []),
+            // eslint-disable-next-line @next/next/no-img-element
+            { label: loose ? t('pr.battery.ten') : t('pr.battery.with'), icon: <img src={battery.image} alt="" width={40} height={40} />, fee: battery.price },
           ]}
-          value={choice.battery}
-          onChange={(b) => set({ battery: b })}
-          info={choice.battery ? battery.title : null}
+          value={loose ? choice.battery : choice.battery === 2}
+          onChange={(_, card) => set({ battery: card === 0 ? 0 : card === 1 && loose ? 1 : 2 })}
+          info={choice.battery === 1 ? loose?.title : choice.battery ? battery.title : null}
         />
       )}
       {pouch && (

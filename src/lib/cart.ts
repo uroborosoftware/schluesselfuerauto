@@ -35,6 +35,8 @@ export {
   secondKeyDiscount,
   sellsSecondKey,
   SECOND_KEY_PERCENT,
+  onlyLoose,
+  LOOSE_REFUSAL,
 } from './services';
 
 import { SERVICE_OPTIONS, secondKeyDiscount, serviceTotal } from './services';

@@ -17,7 +17,7 @@ import {
   type ServiceOption,
 } from '@/lib/cart';
 import Link from 'next/link';
-import { SECOND_KEY_PERCENT, offersSecondKey, secondKeyDiscount } from '@/lib/services';
+import { SECOND_KEY_PERCENT, offersSecondKey, secondKeyDiscount, secondNoun } from '@/lib/services';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import styles from './ProductBuyBox.module.css';
 
@@ -109,9 +109,9 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
       {/* The total and the saving only, no crossed-out amount: that reads as a former price (PAngV § 11), and there never was one. */}
       {twoKeys && (
         <button type="button" className={styles.set} onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT, { detail: { second: true } }))}>
-          <span className={styles.setTag}>−{SECOND_KEY_PERCENT}{t('pr.second.off')}</span>
+          <span className={styles.setTag}>−{SECOND_KEY_PERCENT}{secondNoun(category).off}</span>
           <span className={styles.setRow}>
-            <span className={styles.setName}>{t('pr.second.two')}</span>
+            <span className={styles.setName}>{secondNoun(category).two}</span>
             <b>{formatPrice(price * 2 - twoKeysSaved)}</b>
             <span className={styles.setSaved}>{t('pr.saved')} {formatPrice(twoKeysSaved)}</span>
           </span>

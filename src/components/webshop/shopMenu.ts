@@ -1,7 +1,9 @@
-import { slug as marketSlug, categoryPath } from '@/config/market';
+import { MARKET, slug as marketSlug, categoryPath } from '@/config/market';
 import { t } from '@/i18n';
 import counts from '@/lib/navCounts.json';
 import brands from '@/lib/brands.json';
+import { makeCategoryPath, type MakeCategory } from '@/lib/makeCategory';
+import { slugify } from '@/lib/utils';
 
 /**
  * The shop menu, in one place.
@@ -29,7 +31,10 @@ const SUBCATEGORY_COUNTS = (counts as { subcategories: Record<string, number> })
 export interface MenuLink {
   label: string;
   href: string;
-  count: number;
+  /** Left out where the live number can differ from the build's. */
+  count?: number;
+  /** A real photo of one article behind the link. */
+  image?: string;
   /** One line under the label, in the wider panels. */
   note?: string;
 }
@@ -51,7 +56,8 @@ export interface MenuGroup {
   href: string;
   /** Rendered as a brand grid rather than a list of links. */
   variant?: 'brands';
-  columns: { title?: string; links: MenuLink[] }[];
+  /** `wide`: brand tiles, three abreast. `pills`: one-word choices side by side. */
+  columns: { title?: string; look?: 'wide' | 'pills'; links: MenuLink[] }[];
 }
 
 const byCategory = (label: string, slug: string, note?: string): MenuLink | null => {
@@ -67,6 +73,24 @@ const bySubcategory = (label: string, name: string, note?: string): MenuLink | n
 };
 
 const keep = (...links: (MenuLink | null)[]): MenuLink[] => links.filter((l): l is MenuLink => Boolean(l));
+
+/** The makes with the most articles in a range, alphabetically: a customer looks for their own car. */
+const byMake = (category: MakeCategory): MenuLink[] =>
+  Object.entries(counts.makes[category] as Record<string, number>)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 15)
+    .map(([make]) => ({
+      label: make,
+      href: makeCategoryPath(slugify(make), category),
+      image: (counts.photos[category] as Record<string, string>)[make],
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, MARKET.htmlLang));
+
+const byButtons = (category: 'behuizingen'): MenuLink[] =>
+  Object.keys(counts.buttons[category]).map((n) => ({
+    label: `${n} ${n === '1' ? t('menu.button') : t('menu.buttons')}`,
+    href: `${categoryPath(category)}?buttons=${n}`,
+  }));
 
 export const MENU: MenuGroup[] = [
   {
@@ -88,6 +112,7 @@ export const MENU: MenuGroup[] = [
           byCategory(t('menu.otherKeys'), 'overige-sleutels')
         ),
       },
+      { title: t('menu.col.remotesByMake'), look: 'wide', links: byMake('afstandsbedieningen') },
     ],
   },
   {
@@ -95,13 +120,16 @@ export const MENU: MenuGroup[] = [
     image: '/images/products/p-df1b6316315e.webp',
     href: categoryPath('behuizingen'),
     columns: [
+      { title: t('menu.col.chooseMake'), look: 'wide', links: byMake('behuizingen') },
       {
-        // Named by what they are, not by who supplies them.
-        title: t('menu.col.shells'),
+        title: t('menu.col.straightTo'),
         links: keep(
-          byCategory(t('menu.allShells'), 'behuizingen')
+          byCategory(t('menu.allShells'), 'behuizingen', t('menu.allShells.note')),
+          { label: t('link.repair'), href: `/${marketSlug('reparatie')}`, note: t('menu.repair.note') },
+          byCategory(t('menu.batteries'), 'batterijen', t('menu.batteries.extra'))
         ),
       },
+      { title: t('menu.col.buttons'), look: 'pills', links: byButtons('behuizingen') },
     ],
   },
   {

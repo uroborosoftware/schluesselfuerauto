@@ -181,7 +181,9 @@ export async function runChatTurn(args: {
     let response: ModelResponse;
     try {
       response = await callModel({ system, messages: history, tools: TOOL_DEFS, maxTokens: MAX_OUTPUT_TOKENS, effort: language ? 'medium' : 'low' });
-    } catch {
+    } catch (e) {
+      // "model_error_400": the status says whether it is the key, the credit or an outage.
+      console.error('[chat] no answer from the model:', e instanceof Error ? e.message : 'unknown');
       handoverReason ??= 'unknown_topic';
       return finish('model_error', FALLBACK_REPLY);
     }

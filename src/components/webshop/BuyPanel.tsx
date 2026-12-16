@@ -8,7 +8,7 @@ import { withBase } from '@/lib/base';
 import { BUY_EVENT, addBundle, bundlePrice, readCart, removeBundle, servicesFor, type Bundle, type Extra } from '@/lib/cart';
 import { formatPrice } from '@/lib/money';
 import { CORE_PROVINCES } from '@/lib/serviceArea';
-import { SERVICE_NEEDS, offersSecondKey, secondKeyDiscount } from '@/lib/services';
+import { SERVICE_NEEDS, offersSecondKey, secondKeyDiscount, secondNoun } from '@/lib/services';
 import type { CartProduct } from '@/lib/shopCatalog';
 import CartView from './CartView';
 import CheckoutForm from './CheckoutForm';
@@ -32,7 +32,7 @@ const TITLE: Record<Step, string> = { choose: t('pr.title.choose'), cart: t('pr.
  * goes one step back instead of leaving the shop, and someone who returns from
  * the bank finds the step they left.
  */
-export default function BuyPanel({ slug, title, image, price, category, brand, stock, battery, pouch, paymentStrip, coupon }: {
+export default function BuyPanel({ slug, title, image, price, category, brand, stock, battery, loose, pouch, paymentStrip, coupon }: {
   slug: string;
   title: string;
   image: string;
@@ -42,6 +42,8 @@ export default function BuyPanel({ slug, title, image, price, category, brand, s
   /** null: not tracked. */
   stock: number | null;
   battery: Extra | null;
+  /** One cell of that pack. */
+  loose: Extra | null;
   pouch: Extra | null;
   /** Rendered on the server. */
   paymentStrip: React.ReactNode;
@@ -61,7 +63,7 @@ export default function BuyPanel({ slug, title, image, price, category, brand, s
   const second = offersSecondKey(category, title, stock);
   const hasChoices = services.length > 1 || !!battery || !!pouch || second;
   const service = serviceOf(choice);
-  const bundle: Bundle = { service, quantity: choice.second ? 2 : 1, extras: [choice.battery && battery, choice.pouch && pouch].filter((x): x is Extra => !!x) };
+  const bundle: Bundle = { service, quantity: choice.second ? 2 : 1, extras: [choice.battery === 2 && battery, choice.battery === 1 && loose, choice.pouch && pouch].filter((x): x is Extra => !!x) };
   const total = bundlePrice(price, bundle, category);
   const secondSaved = secondKeyDiscount(category, price, 2);
   const needs = SERVICE_NEEDS[service];
@@ -175,9 +177,11 @@ export default function BuyPanel({ slug, title, image, price, category, brand, s
             <KeyChooser
               services={services}
               battery={battery}
+              loose={loose}
               pouch={pouch}
               secondPrice={second ? Math.round((price - secondSaved) * 100) / 100 : null}
               secondSaved={secondSaved}
+              noun={secondNoun(category)}
               choice={choice}
               onChange={setChoice}
               techNote={`${t('buy.techIn')} ${CORE_PROVINCES}. ${t('buy.techElsewhere')}`}

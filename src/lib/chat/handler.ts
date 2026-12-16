@@ -87,14 +87,16 @@ export function createContactHandler(
   return async function POST(request: Request): Promise<Response> {
     if (!chatEnabled(cfg.env())) return new Response(null, { status: 404 });
     if (!cfg.ipAllowed(chatIp(request))) return json({ error: 'rate_limited' }, 429);
-    if (Number(request.headers.get('content-length') ?? 0) > 2_000) return json({ error: 'too_long' }, 413);
+    if (Number(request.headers.get('content-length') ?? 0) > 4_000) return json({ error: 'too_long' }, 413);
 
-    let body: { conversationId?: unknown } | null;
+    let body: { conversationId?: unknown; hp?: unknown } | null;
     try {
       body = (await request.json()) as typeof body;
     } catch {
       return json({ error: 'bad_request' }, 400);
     }
+    // A field no person sees: only a bot fills it in. Told "sent", so it does not try again.
+    if (body?.hp) return json({ ok: true });
     const lead = parseChatLead(body);
     if (!lead) return json({ error: 'bad_request' }, 400);
     if (!(await cfg.saveLead(lead).catch(() => false))) return json({ error: 'not_saved' }, 502);

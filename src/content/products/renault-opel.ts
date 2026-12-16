@@ -68,7 +68,7 @@ export const RENAULT_OPEL: Record<string, string> = {
   'funkschluessel-gehaeuse-kompatibel-fuer-opel-oprc152':
     'Behuizing voor de Opel-sleutel. Een nieuwe kast voor een sleutel waarvan de elektronica nog werkt.',
   'funkschluessel-gehaeuse-kompatibel-fuer-opel-oprc108':
-    'Behuizing met twee knoppen voor de Opel-klapsleutel met HU100-profiel. Overzetten en laten frezen.',
+    'Behuizing met twee knoppen voor de Opel-sleutel met vaste HU100-baard. Print overzetten en laten frezen.',
   'funkschluessel-gehaeuse-kompatibel-fuer-opel-oprc107':
     'Behuizing met twee knoppen voor Opel, met HU100-baard. Vergelijk de vorm van de knoppen met uw huidige sleutel.',
 

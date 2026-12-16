@@ -10,7 +10,7 @@ import DeliveryPromise from './DeliveryPromise';
 import { SERVICE_NEEDS } from '@/lib/services';
 import {
   pruneCart, clampCart, setQuantity, removeLine, priceCart,
-  SERVICE_LABEL, SECOND_KEY_PERCENT, servicesFor, type ServiceOption,
+  SERVICE_LABEL, SECOND_KEY_PERCENT, onlyLoose, LOOSE_REFUSAL, servicesFor, type ServiceOption,
 } from '@/lib/cart';
 import { useCart } from '@/lib/useCart';
 import type { CartProduct } from '@/lib/shopCatalog';
@@ -73,7 +73,8 @@ export default function CartView({ products, onCheckout, onContinue }: {
     const others = totals.lines.filter((x) => x.slug === id && x.service !== service).reduce((n, x) => n + x.quantity, 0);
     return Math.max(quantity, Math.min(10, stock - others));
   };
-  const blocked = totals.lines.some((l) => soldOut(l.slug));
+  const looseAlone = onlyLoose(totals.lines);
+  const blocked = looseAlone || totals.lines.some((l) => soldOut(l.slug));
 
   // Where free shipping differs per country, say which one this is about.
   const inCountry = SHIP_COUNTRIES.length > 1 ? ` in ${MARKET.areaServed.name}` : '';
@@ -161,7 +162,7 @@ export default function CartView({ products, onCheckout, onContinue }: {
         <p className={styles.delivery}><DeliveryPromise inStock={!blocked} oldKey={totals.lines.some((l) => SERVICE_NEEDS[l.service].oldKey)} /></p>
 
         {blocked
-          ? <p role="alert">{t('cart.blocked')}</p>
+          ? <p role="alert">{looseAlone ? LOOSE_REFUSAL : t('cart.blocked')}</p>
           : onCheckout
             ? <button type="button" className={styles.primary} onClick={onCheckout}>{t('cart.checkout')}</button>
             : <Link href={`/${slug('afrekenen')}`} className={styles.primary}>{t('cart.checkout')}</Link>}

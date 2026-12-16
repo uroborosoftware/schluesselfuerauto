@@ -2,6 +2,7 @@ import type { CatalogProduct } from '@/lib/catalog';
 import { KEY_FORM } from '@/content/keyForms';
 import { t } from '@/i18n';
 import { MARKET } from '@/config/market';
+import { byDemand } from '@/lib/modelDemand';
 
 /*
  * What kind of key an article is, in the words people search for:
@@ -114,8 +115,7 @@ export function customerTitle(p: CatalogProduct): string | null {
 
   const make = p.makes[0]!;
   const models = [...new Set(
-    p.fitment
-      .filter((f) => f.make === make && f.model)
+    byDemand(p.fitment.filter((f) => f.make === make && f.model))
       .map((f) => f.model.replace(/\s*\(.*?\)\s*/g, ' ').trim())
   )].filter((m) => m && !/^(produkt|alle|diverse|modelle?)$/i.test(m)); // supplier filler, not a model
   const modelText = models.length ? ` ${models.slice(0, 4).join(', ')}${models.length > 4 ? ` ${t('title.others')}` : ''}` : '';

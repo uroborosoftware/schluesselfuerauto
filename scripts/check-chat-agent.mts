@@ -47,6 +47,9 @@ type ChatProduct = import('../src/lib/chat/tools.ts').ChatProduct;
 type ModelResponse = import('../src/lib/chat/anthropic.ts').ModelResponse;
 type CallModel = import('../src/lib/chat/anthropic.ts').CallModel;
 
+/** The chat window: plain JavaScript the browser gets as it is. */
+const WINDOW = ['as24-chat.js', 'as24-funnel.js'].map((f) => readFileSync(new URL(`../public/embed/${f}`, import.meta.url), 'utf8'));
+
 let passed = 0;
 const failures: string[] = [];
 async function check(name: string, fn: () => unknown | Promise<unknown>) {
@@ -365,7 +368,7 @@ await check('company facts equal site.config; the phone number is international,
   assert.match(d.vatNumber, /Nicht nennen/);
 });
 await check('no Dutch words in the prompt, the facts, the tool definitions or the chat window', async () => {
-  const ui = readFileSync(new URL('../src/components/ChatAgent/ChatAgent.tsx', import.meta.url), 'utf8');
+  const ui = WINDOW.join('\n');
   const dutch = /(?<![\p{L}\d/.-])(de|het|een|niet|voor|geen|klant|sleutel|prijs|uw|wij|kenteken|bouwjaar|collega|noem|zeg|vraag|bestelling|behuizing|monteur aan huis|iDEAL|Klarna)(?![\p{L}\d-])/iu;
   for (const [name, text] of Object.entries({ prompt: buildSystemPrompt(), facts: JSON.stringify((await fact()).data), tools: JSON.stringify(tools.TOOL_DEFS), ui })) {
     const hit = dutch.exec(text);
@@ -890,7 +893,7 @@ await check('contact: off -> 404; on -> the lead is saved and the number goes on
   const res = await contactHandler(ENV_ON, { phones, leads: saved })(contactReq(body));
   assert.deepEqual([res.status, await res.json()], [200, { ok: true }]);
   assert.deepEqual(phones, [[CONV, '+4915123456789']]);
-  assert.deepEqual(saved, [{ name: 'Max Muster', phone: '+4915123456789', postcode: '10115', brand: 'Kia', model: 'Picanto', year: '2018', problem: 'alle Schlüssel verloren' }]);
+  assert.deepEqual(saved, [{ name: 'Max Muster', phone: '+4915123456789', postcode: '10115', brand: 'Kia', model: 'Picanto', year: '2018', problem: 'alle Schlüssel verloren', note: null }]);
 });
 await check('contact: when neither the database nor the mail took it, the customer is told so', async () => {
   const phones: unknown[] = [];
@@ -918,6 +921,50 @@ await check('lead: hostile fields are cut, required columns are never empty, the
   const mail = leads.leadMail(lead);
   assert.ok(!/\n/.test(mail.subject));
   assert.match(mail.text, /Telefon: \+4915123456789/);
+});
+
+await check('lead: the note reaches the mail and the table, without card numbers; a filled-in trap field is thrown away', async () => {
+  const lead = leads.parseChatLead({ phone: '015123456789', year: '2016', note: `Drei Tasten.\nKarte 4111 1111 1111 1111 ${'x'.repeat(900)}` })!;
+  assert.ok(lead.note!.length <= 500 && lead.note!.startsWith('Drei Tasten. Karte [Nummer entfernt]'));
+  assert.match(leads.leadMail(lead).text, /Nachricht: Drei Tasten/);
+  assert.match(leads.leadRow(lead).scenario!, /^Baujahr 2016 — Drei Tasten/);
+  assert.equal(leads.leadRow(leads.parseChatLead({ phone: '015123456789' })!).scenario, null);
+  const saved: unknown[] = [];
+  const res = await contactHandler(ENV_ON, { leads: saved })(contactReq({ phone: '015123456789', hp: 'x' }));
+  assert.deepEqual([res.status, saved.length], [200, 0]);
+});
+
+/* ── the chat window (public/embed) ───────────────────────────────────── */
+
+const { CHAT_EMBED, CHAT_TRACK_EVENT } = await import('../src/lib/chat/embed.ts');
+
+await check('window: it can reach this shop only, at the two chat addresses', () => {
+  const all = WINDOW.join('\n');
+  assert.deepEqual([...all.matchAll(/(?:fetch|call)\(BASE \+ '([^']+)'|call\(o\.base \+ '([^']+)'/g)].map((m) => m[1] ?? m[2]), ['/api/chat', '/api/chat/contact']);
+  // Every other way out, and every address that is not the shop's own.
+  assert.equal((all.match(/\bfetch\(/g) ?? []).length, 2, 'one fetch per file');
+  assert.ok(!/XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:\/\/|autosleutel24\.nl|\/webshop|api\/(?:leads|widget|kenteken)|gtag|clarity|as24_clickid/i.test(all));
+});
+await check('window: phone, WhatsApp, pages and prices come from the shop, not from the script', () => {
+  const all = WINDOW.join('\n');
+  assert.ok(!all.includes(SITE_CONFIG.whatsapp) && !/\d+,\d\d\s?€|€\s?\d/.test(all));
+  assert.equal(CHAT_EMBED.phone, CHAT_PHONE);
+  assert.equal(CHAT_EMBED.whatsapp, WHATSAPP_URL);
+  assert.deepEqual(CHAT_EMBED.pages, Object.values(CHAT_PAGES));
+  assert.deepEqual(CHAT_EMBED.prices, { reparatur: formatPrice(SERVICE_SURCHARGE.repair), uebertragen: formatPrice(SERVICE_SURCHARGE.send_in), fraesen: formatPrice(SERVICE_SURCHARGE.cut_only) });
+  for (const id of Object.keys(CHAT_EMBED.prices)) assert.ok(WINDOW[1].includes(`['${id}',`), id);
+  assert.ok(WINDOW[0].includes(`'${CHAT_TRACK_EVENT}'`));
+  assert.ok(WINDOW[1].includes(`?${MARKET.slugs.merk}=`));
+});
+await check('window: says that it is an AI and how long it keeps the conversation, and promises no on-site work', () => {
+  assert.match(WINDOW[0], /KI-Assistent von ' \+ CFG\.brand \+ ', kein Mensch/);
+  assert.match(WINDOW[0], /bis zu <span class="days"><\/span> Tage gespeichert/);
+  assert.equal(CHAT_EMBED.retentionDays, CHAT_RETENTION_DAYS);
+  assert.ok(WINDOW[1].includes(facts.NO_ONSITE));
+});
+await check('window: its limits are the ones of the server', () => {
+  assert.ok(WINDOW[0].includes(`var MAX_TURNS = ${guards.MAX_USER_TURNS};`));
+  assert.ok(WINDOW[0].includes(`maxlength="${guards.MAX_USER_CHARS}"`) && WINDOW[0].includes(`slice(0, ${guards.MAX_USER_CHARS})`));
 });
 
 /* ── the database that has not been set up yet ────────────────────────── */

@@ -1,0 +1,13 @@
+.box { max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.25rem 0; }
+.box h2 { margin: 0 0 .75rem; font-size: 1.2rem; color: #111827; }
+.box ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: .6rem; }
+.box a { display: flex; align-items: center; gap: .6rem; min-height: 64px; padding: .35rem .8rem .35rem .4rem; background: #fff; border: 1px solid #e2e8f0; border-radius: var(--shop-radius); color: #0f172a; text-decoration: none; }
+.box a:hover { border-color: #ea520c; background: #fffaf8; }
+.box img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; }
+.box span { margin-left: auto; color: #64748b; font-size: .85rem; }
+/* One row to swipe on a phone: the products stay in reach. */
+@media (max-width: 760px) {
+  .box { padding-top: 1rem; }
+  .box ul { display: flex; overflow-x: auto; padding-bottom: .5rem; }
+  .box li { flex: none; }
+}
