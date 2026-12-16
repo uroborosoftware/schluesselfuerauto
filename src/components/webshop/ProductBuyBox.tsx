@@ -2,24 +2,22 @@
 import { MARKET, slug as marketSlug } from '@/config/market';
 import { t } from '@/i18n';
 import PriceNote from './PriceNote';
-import { CORE_PROVINCES } from '@/lib/serviceArea';
-import WhatWeNeed from './WhatWeNeed';
 import DeliveryPromise from './DeliveryPromise';
+import { ASSURANCES } from '@/lib/assurances';
 import { PAYMENT_METHODS } from '@/lib/payments';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { withBase } from '@/lib/base';
-import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/money';
+import { formatPrice, FREE_SHIPPING_FROM, FREE_SHIPPING_FROM_BE, SHIP_COUNTRIES, SHIPPING_COST, SHIPPING_COST_BE } from '@/lib/money';
 import React, { useState } from 'react';
 import {
-  addToCart,
+  BUY_EVENT,
   servicesFor,
-  SERVICE_SURCHARGE,
   SERVICE_LABEL,
-  SERVICE_DESCRIPTION,
-  SERVICE_NEEDS,
+  SERVICE_SURCHARGE,
   type ServiceOption,
 } from '@/lib/cart';
 import Link from 'next/link';
+import { SECOND_KEY_PERCENT, offersSecondKey, secondKeyDiscount } from '@/lib/services';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import styles from './ProductBuyBox.module.css';
 
@@ -46,28 +44,26 @@ const CATEGORY_NOTE: Record<string, string> = {
 /** Categories that ship with a battery in the box (see boxContents in ProductAccordions): BattG § 18 notice. */
 const BATTERY_CATEGORIES = new Set(['batterijen', 'afstandsbedieningen', 'smart-keys', 'universal-remotes']);
 
-export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, slug, category, inStock = true, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, slug?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, rating?: number, reviewCount?: number }) {
+/**
+ * Parts that do nothing until they are programmed to the car: someone who buys
+ * the part alone has to read that before the button, not after the parcel arrives.
+ */
+const NEEDS_PROGRAMMING = new Set(['afstandsbedieningen', 'smart-keys', 'transpondersleutels', 'printplaten', 'transponders', 'universal-remotes']);
+
+/** The services named under the button; the panel asks about each of them. */
+const OPTIONS: ServiceOption[] = ['cut_only', 'send_in', 'repair', 'mobile_tech'];
+
+export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice, description, category, inStock = true, stock = null, rating = 0, reviewCount = 0 }: { title: string, subtitle?: string, brand?: string, price: number, oldPrice: number, description?: string, needsProgramming?: boolean, category?: string, inStock?: boolean, stock?: number | null, rating?: number, reviewCount?: number }) {
+  // Said before the button: someone who needs a cut key must know that we do it.
   const services = servicesFor(category);
-  // Frezen and overzetten are two separate jobs (tick one or both); a technician visit does everything.
-  const [cut, setCut] = useState(false);
-  const [send, setSend] = useState(false);
-  const [tech, setTech] = useState(false);
-  const purchaseType: ServiceOption = tech ? 'mobile_tech' : cut && send ? 'cut_and_send' : cut ? 'cut_only' : send ? 'send_in' : 'product_only';
-  const [added, setAdded] = useState(false);
+  const options = OPTIONS.filter((s) => services.includes(s)).map((s) => `${SERVICE_LABEL[s]} (+ ${formatPrice(SERVICE_SURCHARGE[s])})`);
   const [openPanel, setOpenPanel] = useState<'description' | null>('description');
 
-  const handleAdd = () => {
-    if (!slug || !inStock) return;
-    addToCart(slug, purchaseType, { name: title, price, category, brand });
-    setAdded(true);
-  };
-
-  // One place for the service fee: the basket and the checkout charge
-  // SERVICE_SURCHARGE, so the number printed here is the number charged.
-  const servicePriceTotal = price + SERVICE_SURCHARGE[purchaseType];
   const note = category ? CATEGORY_NOTE[category] : undefined;
   // A crossed-out price only when there genuinely is one to point at.
-  const hasReference = purchaseType === 'product_only' && oldPrice > price;
+  const hasReference = oldPrice > price;
+  const twoKeys = inStock && price > 0 && offersSecondKey(category, title, stock);
+  const twoKeysSaved = secondKeyDiscount(category, price, 2);
 
   return (
     <div className={styles.box}>
@@ -98,16 +94,29 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
 
 
       <div className={styles.priceRow}>
-        <span className={styles.price}>{formatPrice(servicePriceTotal)}</span>
+        <span className={styles.price}>{formatPrice(price)}</span>
         {hasReference && <span className={styles.oldPrice}>{formatPrice(oldPrice)}</span>}
         {MARKET.id !== 'de' && <span className={styles.vat}>{t('buy.inclVat')}</span>}
       </div>
       {/* PAngV: VAT, shipping link, Lieferzeit and (for packs) the Grundpreis next to the price. */}
-      <PriceNote title={title} price={purchaseType === 'product_only' ? price : null} delivery />
+      <PriceNote title={title} price={price} delivery />
       {MARKET.id === 'de' && category && BATTERY_CATEGORIES.has(category) && (
         <p className={styles.shipNote}>
           {t('dh.batt.note')} <Link href="/batteriegesetz">{t('dh.batt.link')}</Link>
         </p>
+      )}
+
+      {/* The total and the saving only, no crossed-out amount: that reads as a former price (PAngV § 11), and there never was one. */}
+      {twoKeys && (
+        <button type="button" className={styles.set} onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT, { detail: { second: true } }))}>
+          <span className={styles.setTag}>−{SECOND_KEY_PERCENT}{t('pr.second.off')}</span>
+          <span className={styles.setRow}>
+            <span className={styles.setName}>{t('pr.second.two')}</span>
+            <b>{formatPrice(price * 2 - twoKeysSaved)}</b>
+            <span className={styles.setSaved}>{t('pr.saved')} {formatPrice(twoKeysSaved)}</span>
+          </span>
+          <span className={styles.setGo} aria-hidden="true">›</span>
+        </button>
       )}
 
       {/* Offer and payment rows, the way the big shops list them under the price. Only real offers. */}
@@ -115,9 +124,10 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         <div className={styles.row}>
           <svg className={styles.tag} width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
           <span>
-            {servicePriceTotal >= FREE_SHIPPING_FROM
+            {price >= FREE_SHIPPING_FROM
               ? <><b className={styles.benefit}>✓ {t('buy.freeShipYes')}</b> {t('buy.onThisOrder')}</>
-              : <>{t('cart.toGoPre')} <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - servicePriceTotal)}</b> {t('cart.toGoPost')} <span className={styles.shipNote}>({t('buy.shippingIs')} {formatPrice(SHIPPING_COST)})</span></>}
+              : <>{t('cart.toGoPre')} <b className={styles.offer}>{formatPrice(FREE_SHIPPING_FROM - price)}</b> {t('cart.toGoPost')} <span className={styles.shipNote}>({t('buy.shippingIs')} {formatPrice(SHIPPING_COST)})</span></>}
+            {SHIP_COUNTRIES.includes('BE') && <>{' '}<span className={styles.shipNote}>{t('pr.shipBE')} ({formatPrice(SHIPPING_COST_BE)}, {t('hero.freeFrom').toLowerCase()} {formatPrice(FREE_SHIPPING_FROM_BE)}).</span></>}
           </span>
         </div>
         <div className={styles.row}>
@@ -131,55 +141,18 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         </div>
       </div>
 
-      {services.length > 1 && (
-        <div className={styles.services}>
-          <h3 className={styles.h3}>{t('buy.whatToDo')} <span className={styles.h3Sub}>{t('buy.whatToDo.sub')}</span></h3>
-          <div className={styles.serviceList}>
-            {([
-              ['cut_only', cut, (v: boolean) => { setCut(v); if (v) setTech(false); }],
-              ['send_in', send, (v: boolean) => { setSend(v); if (v) setTech(false); }],
-              ['mobile_tech', tech, (v: boolean) => { setTech(v); if (v) { setCut(false); setSend(false); } }],
-            ] as [ServiceOption, boolean, (v: boolean) => void][])
-              .filter(([option]) => services.includes(option))
-              .map(([option, on, set]) => (
-                <label key={option} className={`${styles.service} ${on ? styles.serviceChosen : ''}`}>
-                  <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
-                  <span>
-                    <span className={styles.serviceLabel}>{SERVICE_LABEL[option]}</span>
-                    <span className={styles.serviceDesc}>{SERVICE_DESCRIPTION[option]}</span>
-                  </span>
-                  <span className={styles.serviceFee}>+ {formatPrice(SERVICE_SURCHARGE[option])}</span>
-                </label>
-              ))}
-          </div>
-          <p className={styles.serviceHint}>
-            {purchaseType === 'product_only'
-              ? t('buy.nothingTicked')
-              : purchaseType === 'cut_and_send'
-                ? `${SERVICE_LABEL.cut_and_send}: + ${formatPrice(SERVICE_SURCHARGE.cut_and_send)}`
-                : purchaseType === 'mobile_tech'
-                  /* NL only: servicesFor() drops mobile_tech in markets that cannot drive to the car. */
-                  ? `${t('buy.techIn')} ${CORE_PROVINCES}. ${t('buy.techElsewhere')}`
-                  : null}
-          </p>
-
-          {(SERVICE_NEEDS[purchaseType].kenteken || SERVICE_NEEDS[purchaseType].oldKey) && (
-            <p className={styles.notice}>
-              {SERVICE_NEEDS[purchaseType].oldKey ? t('buy.notice.oldKey') : t('buy.notice.vehicle')}
-            </p>
-          )}
-        </div>
+      {category && NEEDS_PROGRAMMING.has(category) && (
+        <p className={styles.notice}>{t('pr.needsLearning')}</p>
       )}
 
-      <WhatWeNeed service={purchaseType} />
-
-      <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={handleAdd}>
-        {!inStock ? t('shop.soldOut') : added ? t('shop.added') : t('shop.addToCart')}
+      <button id="buy-cta" type="button" className={styles.cta} disabled={!inStock} onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT))}>
+        {inStock ? t('shop.addToCart') : t('shop.soldOut')}
       </button>
-      {added && (
-        <Link href={`/${marketSlug('winkelmand')}`} className={styles.toCart}>
-          {t('buy.toCart')} →
-        </Link>
+      {inStock && options.length > 0 && (
+        <p className={styles.options}>
+          {t('pr.next')} {options.join(', ')}. {t('pr.nothingRequired')}
+          {services.includes('cut_only') && <> {t('pr.code.rule')}</>}
+        </p>
       )}
       {!inStock && (
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.toCart}>
@@ -219,12 +192,7 @@ export default function ProductBuyBox({ title, subtitle, brand, price, oldPrice,
         <div className={styles.panel}>
           <h3 className={styles.includesTitle}>{t('buy.withEveryOrder')}</h3>
           <ul className={styles.includes}>
-            {[
-              [t('buy.usp.returns'), 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'],
-              [t('buy.usp.warranty'), 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
-              [t('buy.usp.whatsapp'), 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
-              [t('home.delivery'), 'M1 3h15v13H1zM16 8h4l3 3v5h-7V8z'],
-            ].map(([label, path]) => (
+            {ASSURANCES.map(([label, path]) => (
               <li key={label}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={path} /></svg>
                 {label}

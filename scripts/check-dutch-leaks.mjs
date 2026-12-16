@@ -20,6 +20,7 @@ const DUTCH = [
   'afstandsbediening', 'afstandsbedieningen', 'levering', 'geleverd', 'klantenservice', 'veelgestelde',
   'vragen', 'betaalmethoden', 'aanbiedingen', 'frezen', 'gefreesd', 'inleren', 'batterij', 'batterijen',
   'prijs', 'prijzen', 'btw', 'gratis verzending', 'meer', 'alleen', 'altijd', 'hoe', 'wat', 'waar',
+  'openen', 'sluiten', 'gegevens', 'hulp', 'bel', 'factuur', 'reparatie', 'repareren', 'korting', 'bedrijf', 'zakelijk', 'vervoerder',
 ];
 const RE = new RegExp(`(?<![\\p{L}\\d-])(${DUTCH.join('|')})(?![\\p{L}\\d-])`, 'giu');
 
@@ -48,6 +49,7 @@ const step = Math.max(1, Math.floor(products.length / MAX_PRODUCTS));
 const pages = [
   ...locs.filter((p) => !products.includes(p)),
   ...products.filter((_, i) => i % step === 0).slice(0, MAX_PRODUCTS),
+  '/schluessel-reparatur?marke=volkswagen', '/sendungsverfolgung', '/vertrag-widerrufen',
   '/warenkorb', '/kasse', '/impressum', '/widerrufsbelehrung', '/diese-seite-gibt-es-nicht',
 ];
 

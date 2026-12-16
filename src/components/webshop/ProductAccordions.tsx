@@ -226,7 +226,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
             {boxContents(product).map((line) => (
               <li key={line}>{line}</li>
             ))}
-            <li>{t('prod.warranty')}</li>
+            <li>{t('buy.usp.warranty')}</li>
           </ul>
         </div>
       </details>
@@ -263,7 +263,7 @@ export default function ProductAccordions({ product }: { product: ShopProduct })
               {t('prod.q.service')}
             </h3>
             <p style={{ fontSize: '0.95rem', color: '#334155', margin: 0 }}>
-              {t('prod.a.service')}
+              {t('prod.a.service')} {t('pr.code.rule')}
             </p>
           </div>
         </div>

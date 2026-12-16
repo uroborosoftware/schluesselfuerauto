@@ -34,7 +34,7 @@ const STEPS = [
   {
     title: t('order.s3.t'),
     // Never a hard-coded iDEAL: the methods are the ones checkout offers.
-    text: `${t('order.s3')} ${PAYMENT_METHODS.map((m) => m.label).join(', ')}. ${t('order.s3b')}`,
+    text: `${t('order.s3')} ${PAYMENT_METHODS.map((m) => m.label).join(', ')}. ${t('order.s3b')} ${t('order.s3code')}`,
   },
   {
     title: t('order.s4.t'),
@@ -59,7 +59,8 @@ export default function OrderingPage() {
       <ul>
         <li>{t('order.after.1')}</li>
         <li>{t('order.after.2')}</li>
-        <li>{t('order.after.3')}</li>
+        <li>{t('order.after.3')} {t('order.after.repair')}</li>
+        <li>{t('order.after.status')} <Link href={`/${slug('bestelling-volgen')}`}>{t('link.track')}</Link>.</li>
       </ul>
       <p className={s.tip}><strong>{t('order.tip.label')} </strong>{t('order.tip')}{' '}
         <Link href={`/${slug('advies')}/${t('order.tip.slug')}`}>{t('order.tip.link')}</Link>{' '}
@@ -68,6 +69,7 @@ export default function OrderingPage() {
       <ul>
         <li><Link href={`/${slug('betaalmethoden')}`}>{t('link.paymentMethods')}</Link></li>
         <li><Link href={`/${slug('verzending-en-retour')}`}>{t('ship.title')}</Link></li>
+        <li><Link href={`/${slug('reparatie')}`}>{t('link.repair')}</Link></li>
         <li><Link href={`/${slug('zakelijk-bestellen')}`}>{t('link.business')}</Link></li>
         <li><Link href={`/${slug('veelgestelde-vragen')}`}>{t('link.faq')}</Link></li>
       </ul>

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { mollieKey as getMollieKey } from '@/lib/mollieKey';
 import { createClient } from '@supabase/supabase-js';
 import { finalizeOrder } from '@/lib/orderFinalize';
+import { getShopProductBySlug } from '@/lib/shopCatalog';
 
 /**
  * Mollie payment webhook.
@@ -121,7 +122,7 @@ export async function POST(request: Request) {
      * conditional update, so a retry finding the row already moved reports
      * moved: false and sends nothing.
      */
-    await finalizeOrder(supabase, { orderId: current.id, paymentId, next });
+    await finalizeOrder(supabase, { orderId: current.id, paymentId, next, imageOf: async (slug) => (await getShopProductBySlug(slug, true))?.image ?? null });
 
     return new NextResponse(null, { status: 200 });
   } catch (err) {

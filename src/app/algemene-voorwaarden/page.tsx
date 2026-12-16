@@ -3,7 +3,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_CONFIG, isBtwConfigured } from '@/config/site.config';
-import { SHIPPING_COST, FREE_SHIPPING_FROM, VAT_RATE, formatPrice } from '@/lib/catalog';
+import { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, VAT_RATE, formatPrice } from '@/lib/catalog';
 import { AGB_DE, LEGAL_UPDATED_DE } from '@/content/de/legal';
 
 /**
@@ -124,8 +124,9 @@ function NlTermsPage() {
         <h2 style={h2}>3. Prijzen</h2>
         <p style={p}>
           Alle prijzen in de webshop zijn in euro&apos;s en inclusief {Math.round(VAT_RATE * 100)}%
-          btw. Verzending kost {formatPrice(SHIPPING_COST)} en is gratis vanaf{' '}
-          {formatPrice(FREE_SHIPPING_FROM)}. Wat u op de laatste stap van het bestelproces ziet
+          btw. Verzending binnen Nederland kost {formatPrice(SHIPPING_COST)} en is gratis vanaf{' '}
+          {formatPrice(FREE_SHIPPING_FROM)}; naar België kost verzending {formatPrice(SHIPPING_COST_BE)} en is die
+          gratis vanaf {formatPrice(FREE_SHIPPING_FROM_BE)}. Wat u op de laatste stap van het bestelproces ziet
           staan, is het totaalbedrag dat wordt afgeschreven — daar komt niets bij.
         </p>
 

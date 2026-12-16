@@ -1227,8 +1227,7 @@
    "MQB Megamos",
    "ID48",
    "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
+   "ID88"
   ],
   "blades": [
    "HU66"
@@ -1237,9 +1236,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 9,
+  "count": 8,
   "categories": {
-   "afstandsbedieningen": 7,
+   "afstandsbedieningen": 6,
    "behuizingen": 2
   }
  },
@@ -1299,17 +1298,19 @@
   "to": 2022,
   "chips": [
    "48 Crypto",
-   "PCF7942 - HITAG2"
+   "PCF7942 - HITAG2",
+   "48 Megamos"
   ],
   "blades": [
    "HU66"
   ],
   "frequencies": [
-   "434 MHz"
+   "434 MHz",
+   "433 MHz"
   ],
-  "count": 8,
+  "count": 9,
   "categories": {
-   "afstandsbedieningen": 3,
+   "afstandsbedieningen": 4,
    "behuizingen": 5
   }
  },
@@ -1523,8 +1524,7 @@
   "chips": [
    "MQB Megamos",
    "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
+   "ID88"
   ],
   "blades": [
    "HU66"
@@ -1533,9 +1533,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 4,
+  "count": 3,
   "categories": {
-   "afstandsbedieningen": 4
+   "afstandsbedieningen": 3
   }
  },
  "Volkswagen Polo": {
@@ -1623,8 +1623,7 @@
    "TS48",
    "ID48",
    "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
+   "ID88"
   ],
   "blades": [
    "HU66"
@@ -1633,9 +1632,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 9,
+  "count": 8,
   "categories": {
-   "afstandsbedieningen": 6,
+   "afstandsbedieningen": 5,
    "behuizingen": 2,
    "smart-keys": 1
   }
@@ -1648,8 +1647,79 @@
   "chips": [
    "MQB Megamos",
    "ID48",
-   "ID88",
-   "48 Megamos"
+   "ID88"
+  ],
+  "blades": [
+   "HU66"
+  ],
+  "frequencies": [
+   "434 MHz",
+   "433 MHz"
+  ],
+  "count": 5,
+  "categories": {
+   "afstandsbedieningen": 4,
+   "behuizingen": 1
+  }
+ },
+ "Škoda Yeti": {
+  "make": "Škoda",
+  "model": "Yeti",
+  "from": 2009,
+  "to": 2018,
+  "chips": [
+   "MQB Megamos",
+   "TS48",
+   "ID48",
+   "PCF7942 - HITAG2",
+   "ID88"
+  ],
+  "blades": [
+   "HU66"
+  ],
+  "frequencies": [
+   "434 MHz",
+   "433 MHz"
+  ],
+  "count": 8,
+  "categories": {
+   "afstandsbedieningen": 5,
+   "behuizingen": 2,
+   "smart-keys": 1
+  }
+ },
+ "Seat Ibiza": {
+  "make": "Seat",
+  "model": "Ibiza",
+  "from": 2008,
+  "to": 2014,
+  "chips": [
+   "MQB Megamos",
+   "PCF7942 - HITAG2",
+   "ID88"
+  ],
+  "blades": [
+   "HU66"
+  ],
+  "frequencies": [
+   "434 MHz",
+   "433 MHz"
+  ],
+  "count": 3,
+  "categories": {
+   "afstandsbedieningen": 3
+  }
+ },
+ "Seat Leon": {
+  "make": "Seat",
+  "model": "Leon",
+  "from": 2002,
+  "to": 2013,
+  "chips": [
+   "MQB Megamos",
+   "ID48",
+   "PCF7942 - HITAG2",
+   "ID88"
   ],
   "blades": [
    "HU66"
@@ -1664,81 +1734,6 @@
    "behuizingen": 1
   }
  },
- "Škoda Yeti": {
-  "make": "Škoda",
-  "model": "Yeti",
-  "from": 2009,
-  "to": 2018,
-  "chips": [
-   "MQB Megamos",
-   "TS48",
-   "ID48",
-   "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
-  ],
-  "blades": [
-   "HU66"
-  ],
-  "frequencies": [
-   "434 MHz",
-   "433 MHz"
-  ],
-  "count": 9,
-  "categories": {
-   "afstandsbedieningen": 6,
-   "behuizingen": 2,
-   "smart-keys": 1
-  }
- },
- "Seat Ibiza": {
-  "make": "Seat",
-  "model": "Ibiza",
-  "from": 2008,
-  "to": 2014,
-  "chips": [
-   "MQB Megamos",
-   "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
-  ],
-  "blades": [
-   "HU66"
-  ],
-  "frequencies": [
-   "434 MHz",
-   "433 MHz"
-  ],
-  "count": 4,
-  "categories": {
-   "afstandsbedieningen": 4
-  }
- },
- "Seat Leon": {
-  "make": "Seat",
-  "model": "Leon",
-  "from": 2002,
-  "to": 2013,
-  "chips": [
-   "MQB Megamos",
-   "ID48",
-   "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
-  ],
-  "blades": [
-   "HU66"
-  ],
-  "frequencies": [
-   "434 MHz",
-   "433 MHz"
-  ],
-  "count": 7,
-  "categories": {
-   "afstandsbedieningen": 6,
-   "behuizingen": 1
-  }
- },
  "Seat Altea": {
   "make": "Seat",
   "model": "Altea",
@@ -1747,8 +1742,7 @@
   "chips": [
    "MQB Megamos",
    "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
+   "ID88"
   ],
   "blades": [
    "HU66"
@@ -1757,9 +1751,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 4,
+  "count": 3,
   "categories": {
-   "afstandsbedieningen": 4
+   "afstandsbedieningen": 3
   }
  },
  "Seat Toledo": {
@@ -1771,8 +1765,7 @@
    "MQB Megamos",
    "ID48",
    "PCF7942 - HITAG2",
-   "ID88",
-   "48 Megamos"
+   "ID88"
   ],
   "blades": [
    "HU66"
@@ -1781,9 +1774,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 7,
+  "count": 6,
   "categories": {
-   "afstandsbedieningen": 6,
+   "afstandsbedieningen": 5,
    "behuizingen": 1
   }
  },
@@ -6039,26 +6032,6 @@
    "behuizingen": 4
   }
  },
- "Peugeot Partner Tepee": {
-  "make": "Peugeot",
-  "model": "Partner Tepee",
-  "from": 9999,
-  "to": 9999,
-  "chips": [
-   "ID46",
-   "PCF7947 Delphi"
-  ],
-  "blades": [
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 2,
-  "categories": {
-   "afstandsbedieningen": 2
-  }
- },
  "Citroën Nemo": {
   "make": "Citroën",
   "model": "Nemo",
@@ -8487,17 +8460,19 @@
   "from": 2011,
   "to": 2021,
   "chips": [
-   "PCF7942 - HITAG2"
+   "PCF7942 - HITAG2",
+   "48 Megamos"
   ],
   "blades": [
    "HU66"
   ],
   "frequencies": [
-   "434 MHz"
+   "434 MHz",
+   "433 MHz"
   ],
-  "count": 1,
+  "count": 2,
   "categories": {
-   "afstandsbedieningen": 1
+   "afstandsbedieningen": 2
   }
  },
  "SsangYong Actyon": {

@@ -4,8 +4,10 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_CONFIG } from '@/config/site.config';
-import { SHIPPING_COST, FREE_SHIPPING_FROM, formatPrice } from '@/lib/catalog';
+import { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, formatPrice } from '@/lib/catalog';
+import { SHIP_COUNTRIES } from '@/lib/money';
 import { SERVICE_SURCHARGE } from '@/lib/services';
+import VideoShelf from '@/components/webshop/ExplainerVideo';
 
 /**
  * Shipping, returns and warranty.
@@ -58,18 +60,30 @@ export default function ShippingReturnsPage() {
       </section>
 
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '2.5rem 1.25rem 5rem' }}>
+        <VideoShelf first="levertijd" style={{ margin: '0 0 1rem' }} />
         <h2 style={{ ...h2, marginTop: 0 }}>{t('ship.costs.h2')}</h2>
         <ul style={{ ...p, paddingLeft: '1.2rem' }}>
           <li>
             {t('ship.cost.pre')} <strong>{formatPrice(SHIPPING_COST)}</strong> {t('ship.cost.post')}
           </li>
           <li>
-            {t('shop.freeShippingFrom')} <strong>{formatPrice(FREE_SHIPPING_FROM)}</strong>.
+            {t('home.freeShipHome')} <strong>{formatPrice(FREE_SHIPPING_FROM)}</strong>.
           </li>
           <li>
             {t('ship.time')} <strong>{t('ship.timeVal')}</strong>. {t('ship.timeNote')}
           </li>
-          <li>{t('ship.area')}</li>
+          {SHIP_COUNTRIES.includes('BE') ? (
+            <li>
+              Verzending naar België: <strong>{formatPrice(SHIPPING_COST_BE)}</strong> per bestelling, gratis vanaf{' '}
+              <strong>{formatPrice(FREE_SHIPPING_FROM_BE)}</strong>. Onze monteur komt alleen in Nederland.
+            </li>
+          ) : (
+            <li>{t('ship.area')}</li>
+          )}
+          <li>
+            {t('ship.track')}{' '}
+            <Link href={`/${slug('bestelling-volgen')}`} style={{ color: 'var(--shop-accent)', fontWeight: 700 }}>{t('link.track')}</Link>.
+          </li>
         </ul>
 
         {/*
@@ -88,7 +102,10 @@ export default function ShippingReturnsPage() {
           <h2 style={h2}>{t('ship.sendin.h2')}</h2>
         )}
         <p style={p}>
-          {t('ship.sendin.1')} <strong>{formatPrice(SERVICE_SURCHARGE.send_in)}</strong>.
+          {t('ship.sendin.1')} <strong>{formatPrice(SERVICE_SURCHARGE.send_in)}</strong>.{' '}
+          {t('ship.repair.1')}{' '}
+          <Link href={`/${slug('reparatie')}`} style={{ color: 'var(--shop-accent)', fontWeight: 700 }}>{t('ship.repair.link')}</Link>{' '}
+          ({formatPrice(SERVICE_SURCHARGE.repair)}, {t('ship.repair.incl')}). {t('ship.postage')}
         </p>
         <p style={p}>{t('ship.cutNote')}</p>
 
@@ -125,7 +142,8 @@ export default function ShippingReturnsPage() {
         <h3 style={{ ...h2, fontSize: '1.1rem', margin: '1.5rem 0 .5rem' }}>{t('ship.how.h3')}</h3>
         <ol style={{ ...p, paddingLeft: '1.2rem' }}>
           <li>
-            {t('ship.how.1')}{' '}
+            {t('ship.how.btn')}{' '}
+            <Link href={`/${slug('herroepen')}`} style={{ color: 'var(--shop-accent)', fontWeight: 700 }}>{t('withdraw.title')}</Link>, {t('ship.how.via')}{' '}
             <a href={`mailto:${SITE_CONFIG.email}`} style={{ color: 'var(--shop-accent)' }}>{SITE_CONFIG.email}</a>{' '}
             {t('shop.listOr')} {SITE_CONFIG.phone}, {t('ship.how.1b')}
           </li>

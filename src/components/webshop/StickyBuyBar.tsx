@@ -1,9 +1,9 @@
 'use client';
 import { t } from '@/i18n';
 import PriceNote from './PriceNote';
-import React, { useEffect, useRef, useState } from 'react';
-import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
-import { addToCart } from '@/lib/cart';
+import React, { useEffect, useState } from 'react';
+import { formatPrice, FREE_SHIPPING_FROM, SHIP_COUNTRIES } from '@/lib/money';
+import { BUY_EVENT } from '@/lib/cart';
 
 /**
  * The compact buy bar that follows you down the page.
@@ -18,14 +18,12 @@ import { addToCart } from '@/lib/cart';
  * never on screen together.
  */
 export default function StickyBuyBar({
-  slug,
   title,
   image,
   price,
   inStock = true,
   watchId = 'buy-cta',
 }: {
-  slug: string;
   title: string;
   image: string;
   price: number | null;
@@ -34,8 +32,6 @@ export default function StickyBuyBar({
   watchId?: string;
 }) {
   const [visible, setVisible] = useState(false);
-  const [added, setAdded] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const target = document.getElementById(watchId);
@@ -54,14 +50,6 @@ export default function StickyBuyBar({
     return () => observer.disconnect();
   }, [watchId]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const handleAdd = () => {
-    addToCart(slug, 'product_only', { name: title, price });
-    setAdded(true);
-    timer.current = window.setTimeout(() => setAdded(false), 2200);
-  };
-
   if (price == null) return null;
 
   return (
@@ -72,7 +60,7 @@ export default function StickyBuyBar({
       <div className="shop-sticky-buy-text">
         <span className="shop-sticky-buy-title">{title}</span>
         <span className="shop-sticky-buy-usps">
-          <span>✓ {t('shop.freeShippingFrom')} <b>{formatPrice(FREE_SHIPPING_FROM)}</b></span>
+          <span>✓ {t('shop.freeShippingFrom')} <b>{formatPrice(FREE_SHIPPING_FROM)}</b>{SHIP_COUNTRIES.length > 1 && ' (NL)'}</span>
           <span>✓ {t('home.cooling')}</span>
           <span>✓ {t('sticky.advice')}</span>
         </span>
@@ -82,12 +70,12 @@ export default function StickyBuyBar({
 
       <button
         type="button"
-        onClick={handleAdd}
+        onClick={() => window.dispatchEvent(new CustomEvent(BUY_EVENT))}
         disabled={!inStock}
         className="shop-sticky-buy-btn"
         tabIndex={visible ? 0 : -1}
       >
-        {!inStock ? t('shop.soldOut') : added ? t('shop.added') : t('shop.addToCart')}
+        {inStock ? t('shop.addToCart') : t('shop.soldOut')}
       </button>
     </div>
   );

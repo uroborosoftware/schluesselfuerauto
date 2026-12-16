@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
    */
   const pages = [
     '',
-    ...['catalogus', 'merken', 'aanbiedingen', 'contact', 'verzending-en-retour', 'advies',
+    ...['catalogus', 'merken', 'aanbiedingen', 'reparatie', 'contact', 'verzending-en-retour', 'advies',
       'veelgestelde-vragen', 'bestellen', 'betaalmethoden', 'over-ons', 'zakelijk-bestellen',
       'algemene-voorwaarden', 'privacybeleid', 'cookiebeleid'].map((k) => `/${slug(k)}`),
   ];

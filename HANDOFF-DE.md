@@ -21,6 +21,38 @@ Checks that must stay green:
     SEO_CHECK_PORT=3160 node scripts/check-de-seo.mjs
     npm run preview         # OpenNext on local workerd (port 8788)
 
+## Sync with the Dutch shop (16 Dec 2026)
+
+Brought level with the Dutch shop at `46b0f16c` (fork point: `53edb3cd`). For the next sync, merge three-way from `46b0f16c`.
+
+- In: catalogue, stock and photos of 15/16 Dec, buy panel, 10 % off the second key, repair service with the new ordering steps (`/schluessel-reparatur`), company orders, key code required for cutting, invoice as PDF, order status (`/sendungsverfolgung`), branded mails, Google product feed with its check.
+- In, rebuilt for Germany:
+  - **EUR 5 welcome code** with double opt-in. On as soon as its secrets exist; `SHOP_COUPON=0` switches it off.
+  - **Marketing mails** (`src/lib/marketing/flows.ts`). Off until `MARKETING_MAIL_ENABLED=true` and `MARKETING_FLOWS` are set.
+  - **Chat assistant** (`src/lib/chat/`). Off until `CHAT_AGENT_ENABLED=1` and `ANTHROPIC_API_KEY` are set.
+  - **Six explainer videos** (`public/videos`, German voice and subtitles). Source and how to render: `docs/videos/`.
+- Left out on purpose: GA4 server reporting, order source, Dutch address lookup, shipping to Belgium, on-site service.
+- The Worker now starts from `custom-worker.mjs`: OpenNext plus two daily crons (`cron.mjs`), marketing run and retention. Without `CRON_SECRET` they do nothing.
+
+Owner, around the deploy (orders work without these, the features named do not):
+
+1. SQL, in this order, on a test project first: `0085_de_sync.sql`, `0086_marketing.sql`, `0087_chat.sql`. **None of the three has run on a real Postgres yet.** A new project runs `schema-de.sql` only.
+2. `REVIEW_SECRET`: order status links, review links and discount codes.
+3. `MARKETING_LINK_SECRET`, after 0086, at build time and at runtime: turns on the discount form and the marketing box in the checkout.
+4. `CRON_SECRET`: the daily deletion that the privacy policy promises, and the marketing run.
+5. `RESEND_WEBHOOK_SECRET`, before the marketing mails go on: webhook to `/api/marketing/resend-webhook` with delivered, delivery_delayed, bounced and complained. Open and click tracking stay off.
+6. Chat: spend limit in the Anthropic console, data processing agreement, then the two variables. Upstash must be configured, or the shared limits do not apply.
+7. `SEND_IN_ADDRESS`: only if old keys go somewhere else than the returns address in `market.ts`.
+8. Tax adviser: 21 % Dutch VAT on invoices to German companies with a USt-IdNr. Lawyer: the new sentences in `src/content/de/legal.ts` (sections 8a and 12), the code in return for consent, the consent texts, the unfinished-checkout mail.
+
+Known: the `abandoned_checkout` mail rarely finds anything. It only looks at `pending` orders, and the Mollie webhook turns expired and failed payments into `cancelled`.
+
+Extra checks (no network, no real mail):
+
+    node scripts/check-marketing.mts
+    node scripts/check-chat-agent.mts
+    node scripts/check-google-feed.mts
+
 ## Status (24 Nov 2026) — all four launch branches merged into `launch/de-cloudflare`
 
 - Market layer, German URLs over the Dutch route tree, i18n (`de.ts`), German content, legal pages, checkout (§312j), orders with `market`/`vat_rate`.
@@ -37,7 +69,7 @@ Checks that must stay green:
 
 1. Header/footer still use the Dutch logo file (`autosleutel24-logo-slotenmaker-utrecht.webp`) and the Dutch OG image; brand name "Schlüssel für Auto" is a placeholder.
 2. Native-speaker read of `src/content/de/legal.ts` and product copy before indexing.
-3. Missing BTW/USt-IdNr in the Impressum (owner has to supply it, see below).
+3. ~~Missing BTW/USt-IdNr in the Impressum~~ filled on 16 Dec 2026 from the Dutch shop.
 4. Hreflang follow-up in the **Dutch repo** (last section).
 
 ## Owner steps (Türkçe) — sırayla

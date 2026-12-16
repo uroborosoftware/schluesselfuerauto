@@ -21,18 +21,6 @@
 .vat { font-size: 0.85rem; color: var(--shop-faint); }
 
 .h3 { font-size: 1.1rem; font-weight: 800; margin: 0 0 0.5rem; }
-.services { margin-bottom: 1.5rem; }
-.serviceList { display: flex; flex-direction: column; gap: 0.6rem; }
-.service {
-  display: grid; grid-template-columns: 20px 1fr auto; gap: 0.75rem; align-items: start;
-  padding: 0.85rem 1rem; border: 1px solid var(--shop-line); border-radius: var(--shop-radius);
-  background: #fff; cursor: pointer;
-}
-.service input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--shop-accent); }
-.serviceChosen { border: 2px solid var(--shop-accent); background: var(--shop-accent-bg); }
-.serviceLabel { display: block; font-weight: 700; }
-.serviceDesc { display: block; font-size: 0.82rem; color: var(--shop-muted); line-height: 1.45; }
-.serviceFee { font-weight: 700; white-space: nowrap; }
 .notice {
   margin: 0.75rem 0 0; font-size: 0.85rem; line-height: 1.5; padding: 0.6rem 0.8rem; border-radius: var(--shop-radius);
   color: var(--shop-warn-ink); background: var(--shop-warn-bg); border: 1px solid var(--shop-warn-line);
@@ -79,8 +67,6 @@
   .subtitle { font-size: 1.05rem; }
   .price { font-size: 2rem; }
   .cta { font-size: 1.15rem; padding: 1rem; }
-  .service { grid-template-columns: 18px 1fr; }
-  .serviceFee { grid-column: 2; }
 }
 
 .rating { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .45rem; text-decoration: none; }
@@ -96,8 +82,6 @@
 .shipNote { color: #64748b; font-size: .9rem; }
 .row { flex-wrap: wrap; }
 .payLogos { flex-wrap: wrap; }
-.serviceHint { margin: .5rem 0 0; font-size: .85rem; color: #64748b; min-height: 1em; }
-.h3Sub { font-weight: 500; font-size: .85rem; color: #64748b; }
 
 /*
  * A benefit, stated in green and separate from the price.
@@ -109,3 +93,18 @@
  * is a COMPETITOR's price. Green benefit: safe. Fake "was": unlawful.
  */
 .benefit { color: var(--shop-ok); font-weight: 700; }
+
+.options { margin: .7rem 0 0; font-size: .88rem; line-height: 1.5; color: var(--shop-ink-2); }
+.notice + .cta { margin-top: 1rem; }
+
+.set {
+  position: relative; display: block; width: 100%; margin: 0 0 1.1rem; padding: .7rem 2.2rem .75rem .9rem; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: #fff; border: 1.5px solid var(--shop-buy); border-radius: 10px;
+}
+.set:hover { background: #f3faf3; }
+.setTag { display: inline-block; margin-bottom: .4rem; padding: .15rem .5rem; border-radius: 4px; background: var(--shop-buy); color: #fff; font-size: .82rem; font-weight: 800; }
+.setRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem; font-variant-numeric: tabular-nums; }
+.setName { font-weight: 700; }
+.setRow b { font-size: 1.25rem; font-weight: 900; }
+.setSaved { color: var(--shop-buy); font-weight: 700; font-size: .9rem; }
+.setGo { position: absolute; right: .9rem; top: 50%; transform: translateY(-50%); font-size: 1.6rem; color: var(--shop-buy); }

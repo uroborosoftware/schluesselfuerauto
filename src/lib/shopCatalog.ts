@@ -6,6 +6,7 @@ import { publicImage } from '@/lib/publicImage';
 import { withBase } from '@/lib/base';
 import { cache } from 'react';
 import { customerTitle } from '@/lib/keyType';
+import { replacesNumber } from '@/lib/partNumbers';
 import { createClient } from '@supabase/supabase-js';
 import {
   getProducts,
@@ -170,6 +171,8 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
   const tracked = override?.track_stock === true;
   const quantity = tracked ? Number(override!.stock_quantity) : null;
 
+  const original = replacesNumber(product);
+
   /*
    * The office's own title wins; otherwise the composed search words, then the
    * feed's own.
@@ -193,6 +196,14 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
   const copy = (de ? PRODUCT_COPY_DE : PRODUCT_COPY)[product.supplierSlug ?? product.slug];
   const description = de ? scrubSupplier(product, product.descriptionDe ?? '') : product.descriptionNl;
 
+  // A replaced main photo takes the place of the catalogue's main; its other photos stay.
+  const own = override?.image_override
+    ? [override.image_override, ...(product.images ?? []).slice(1)]
+    : product.images ?? [];
+  const added = Array.isArray(override?.images)
+    ? (override.images as unknown[]).filter((u): u is string => typeof u === 'string' && u !== '')
+    : [];
+
   return {
     ...product,
     urlSlug: de ? (product.urlSlugDe ?? product.urlSlug) : product.urlSlug,
@@ -209,19 +220,14 @@ function merge(product: CatalogProduct, override: OverrideRow | undefined): Shop
     metaTitle: text?.meta_title_override ?? title,
     // Shown paths carry the base (/webshop) once the shop lives under the main site.
     image: ((u) => (u ? withBase(u) : null))(publicImage(override?.image_override) ?? product.image),
-    specs: product.specs ?? [],
+    // The Google feed names this number, so the page it links to does too.
+    specs: [...(product.specs ?? []), ...(original ? [[de ? 'Ersetzt Teilenummer' : 'Vervangt onderdeelnummer', original] as [string, string]] : [])],
     /*
-     * The office's photo order wins when it set one; otherwise the supplier's
-     * own gallery. This used to fall back to an empty array, so every product
-     * nobody had touched showed a single photo and no gallery at all.
+     * Gallery photos the office uploads come after the catalogue's own, never
+     * instead of them: the first upload used to hide every catalogue photo.
+     * Main photo first; a Set keeps the order and drops a URL that occurs twice.
      */
-    images: Array.isArray(override?.images) && (override!.images as unknown[]).length
-      ? (override!.images as unknown[]).filter(
-          (u): u is string => typeof u === 'string'
-        ).map((u) => withBase(publicImage(u)!))
-      : override?.image_override
-        ? [withBase(publicImage(override.image_override)!)]
-        : (product.images ?? []).map(withBase),
+    images: [...new Set([...own, ...added].map((u) => withBase(publicImage(u) ?? u)))],
     price,
     priceIsManual: manual,
     // Untracked: whatever the supplier said at the last sync.
@@ -258,3 +264,9 @@ export async function getShopProductBySlug(slug: string, internal = false): Prom
   const product = merge(base, override);
   return product.inStock ? product : null;
 }
+
+/** The fields the basket and the checkout need; the full record stays on the server. */
+export const toCartProduct = (p: ShopProduct) => ({
+  slug: p.slug, titleNl: p.titleNl, price: p.price, image: p.image, category: p.category, inStock: p.inStock, stock: p.stockQuantity,
+});
+export type CartProduct = ReturnType<typeof toCartProduct>;

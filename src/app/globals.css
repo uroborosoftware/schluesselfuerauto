@@ -1282,6 +1282,9 @@ details[open] summary { color: var(--orange-500); }
   .shop-sticky-buy-title { font-size: 0.9rem; }
 }
 
+/* The page behind the buy panel must not scroll with it. */
+body:has(.buy-panel[open]) { overflow: hidden; }
+
 /* ── product page composition ────────────────────────────────────────────
    Three blocks: the photos, the buy box, and everything that supports the
    decision. On a phone they stack photos → buy box → the rest, so the price
@@ -1695,13 +1698,12 @@ details[open] summary { color: var(--orange-500); }
     z-index: 81;
     width: min(86vw, 340px);
     background: #fff;
-    box-shadow: 6px 0 24px rgba(15, 23, 42, .18);
     transform: translateX(-101%);
     transition: transform .22s ease-out;
   }
   /* Driven by the checkbox, so it works before — and without — hydration. */
-  .shop-menu-toggle:checked ~ .shop-menu { transform: translateX(0); }
-  .shop-menu.is-open { transform: translateX(0); }
+  /* The shadow only when open: it reached past the closed menu and greyed the left edge of every page. */
+  .shop-menu-toggle:checked ~ .shop-menu, .shop-menu.is-open { transform: translateX(0); box-shadow: 6px 0 24px rgba(15, 23, 42, .18); }
 
   .shop-menu-head {
     display: flex;

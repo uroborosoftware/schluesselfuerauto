@@ -41,7 +41,7 @@ export default function WebshopHero({ count }: { count: number }) {
             {/* The Google profile is the Dutch key service's; it says nothing about this shop abroad. */}
             {MARKET.id === 'nl' && <li><strong>★ {SITE_CONFIG.rating.replace('.', ',')}</strong> op Google</li>}
             <li>{t('home.inHouse')}</li>
-            <li>{t('hero.freeFrom')} {formatPrice(FREE_SHIPPING_FROM)}</li>
+            <li>{t('hero.freeFromHome')} {formatPrice(FREE_SHIPPING_FROM)}</li>
             <li>{t('home.cooling')}</li>
           </ul>
         </div>

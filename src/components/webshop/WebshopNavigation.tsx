@@ -63,7 +63,7 @@ export default function WebshopNavigation() {
         className="shop-menu-toggle"
         checked={menuOpen}
         onChange={(e) => setMenuOpen(e.target.checked)}
-        aria-label="Menu openen"
+        aria-label={t('nav.openMenu')}
       />
       
       {/* Main White Bar */}
@@ -139,7 +139,7 @@ export default function WebshopNavigation() {
         The panel expands from a checkbox, so it opens with or without
         JavaScript — the same reason the menu does.
       */}
-      <input type="checkbox" id="shop-expert-toggle" className="shop-expert-toggle" aria-label="Contactgegevens tonen" />
+      <input type="checkbox" id="shop-expert-toggle" className="shop-expert-toggle" aria-label={t('nav.showContact')} />
 
       <div className="shop-expert">
         <label className="shop-expert-head" htmlFor="shop-expert-toggle">
@@ -186,7 +186,7 @@ export default function WebshopNavigation() {
           FREE_SHIPPING_FROM. Delivery-time text dropped on request — the
           threshold itself stays. */}
       <div className="shop-shipping-bar">
-        {t('shop.freeShippingFrom')} {formatPrice(FREE_SHIPPING_FROM)}
+        {t('home.freeShipHome')} {formatPrice(FREE_SHIPPING_FROM)}
       </div>
 
       {/*
@@ -201,7 +201,7 @@ export default function WebshopNavigation() {
         tabbing through the bar works — and every heading is itself a link to
         a real page, so a click always goes somewhere.
       */}
-      <nav className="shop-nav" aria-label="Productcategorieën">
+      <nav className="shop-nav" aria-label={t('nav.categories')}>
         <ul className="shop-nav-list">
           {MENU.map((group) => (
             <li key={group.label} className="shop-nav-item">
@@ -277,7 +277,7 @@ export default function WebshopNavigation() {
       <nav className="shop-menu" aria-label={t('nav.menu')}>
         <div className="shop-menu-head">
           <strong>Menu</strong>
-          <label className="shop-menu-close" htmlFor="shop-menu-toggle" aria-label="Menu sluiten">✕</label>
+          <label className="shop-menu-close" htmlFor="shop-menu-toggle" aria-label={t('nav.closeMenu')}>✕</label>
         </div>
 
         <div className="shop-menu-body">
@@ -323,17 +323,17 @@ export default function WebshopNavigation() {
             {t('nav.offers')}
           </Link>
 
-          <p className="shop-menu-label">Mijn gegevens</p>
+          <p className="shop-menu-label">{t('nav.myData')}</p>
           <Link href={`/${slug('winkelmand')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
             {t('nav.cart')}{cartCount > 0 ? ` (${cartCount})` : ''}
           </Link>
           <Link href={`/${slug('account')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
-            Zakelijk account
+            {t('link.businessLogin')}
           </Link>
 
-          <p className="shop-menu-label">Hulp nodig?</p>
+          <p className="shop-menu-label">{t('nav.needHelp')}</p>
           <a href={`tel:${SITE_CONFIG.phoneTel}`} className="shop-menu-link">
-            Bel {SITE_CONFIG.phone}
+            {t('nav.call')} {SITE_CONFIG.phone}
           </a>
           <a
             href={`https://wa.me/${SITE_CONFIG.whatsapp}`}
@@ -341,7 +341,7 @@ export default function WebshopNavigation() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            WhatsApp ons
+            {t('nav.waUs')}
           </a>
           <Link href={`/${slug('verzending-en-retour')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
             {t('link.shipping')}

@@ -1,7 +1,7 @@
 import { PAYMENT_METHODS } from '@/lib/payments';
 import { t } from '@/i18n';
 import { SITE_CONFIG } from '@/config/site.config';
-import { FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
+import { FREE_SHIPPING_FROM, SHIP_COUNTRIES, formatPrice } from '@/lib/money';
 import { MARKET } from '@/config/market';
 import { withBase } from '@/lib/base';
 import styles from './ProductTrustBar.module.css';
@@ -33,7 +33,7 @@ export default function ProductTrustBar() {
         </svg>
         <span>
           <strong className={styles.title}>{t('home.inHouse')}</strong>
-          <span className={styles.sub}>{t('hero.freeFrom')} {formatPrice(FREE_SHIPPING_FROM)} · {t('footer.tracking')}</span>
+          <span className={styles.sub}>{t('hero.freeFrom')} {formatPrice(FREE_SHIPPING_FROM)}{SHIP_COUNTRIES.length > 1 && ' (NL)'} · {t('footer.tracking')}</span>
         </span>
       </div>
       <div className={styles.item}>

@@ -69,6 +69,13 @@ const LEAD_DE = {
 const NOISE_DE = /Abverkauf|solange Vorrat|!!!|\bPreis\b|\bEUR\b|€|Versand|Lieferzeit|lieferbar/i;
 const SUPPLIER_LINE = /^(A[- ]?KEY|Silca|B[öo]rkey|Errebi|JMA|Keyline|Ilco|Orion|Triax|Futura|Ninja)/i;
 
+/** tidyChip() joins two types with Dutch words ("PCF7945A en 7953A"): the German ones back. */
+const chipDe = (value) =>
+  tidyChip(value)?.replace(/\ben\b/g, 'und').replace(/\bof\b/g, 'oder').replace(/\bmodel voor\b/g, 'Modell für') ?? null;
+
+/** The shared fitment list says "3-serie" (it makes the URLs of the model pages); in German text that is a "3er". */
+const modelDe = (entry) => (entry.make === 'BMW' ? entry.model.replace(/^(\d)-serie\b/, '$1er') : entry.model);
+
 /** "Golf Sportsvan ab 2014", "Prius 2010–2011" */
 export const fitmentLabelDe = (entry) => {
   const years =
@@ -77,7 +84,7 @@ export const fitmentLabelDe = (entry) => {
         ? ` ${entry.from}–${entry.to}`
         : ` ab ${entry.from}`
       : '';
-  return `${entry.make}${entry.model ? ` ${entry.model}` : ''}${years}`;
+  return `${entry.make}${entry.model ? ` ${modelDe(entry)}` : ''}${years}`;
 };
 
 export function descriptionHtmlDe(product, classification, { fitment, xrefs, tools }) {
@@ -144,7 +151,7 @@ export function directAnswerDe(product, { category, makes }, fitment) {
 export function metaDescriptionDe(product, classification, fitment) {
   const answer = directAnswerDe(product, classification, fitment);
   const n = buttonCount(product.buttons);
-  const specs = [n ? `${n} ${n === 1 ? 'Taste' : 'Tasten'}` : null, tidyFrequency(product.frequency), tidyChip(product.transponder)]
+  const specs = [n ? `${n} ${n === 1 ? 'Taste' : 'Tasten'}` : null, tidyFrequency(product.frequency), chipDe(product.transponder)]
     .filter(Boolean)
     .join(', ');
   return [answer, specs ? `${specs}.` : null].filter(Boolean).join(' ').slice(0, 155);
@@ -168,6 +175,8 @@ if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}` || proc
   assert.doesNotMatch(html, /Abverkauf/);
   assert.match(html, /Passend für Toyota/);
   assert.equal(directAnswerDe(p, { category: 'afstandsbedieningen', makes: ['VW'] }, [{ make: 'VW', model: 'Golf', from: 2014 }]), 'Funkschlüssel für VW Golf ab 2014.');
+  assert.equal(directAnswerDe(p, { category: 'behuizingen', makes: ['BMW'] }, [{ make: 'BMW', model: '1-serie F20' }]), 'Schlüsselgehäuse für BMW 1er F20.');
+  assert.match(metaDescriptionDe({ transponder: 'PCF7945A und 7953A' }, { category: 'afstandsbedieningen', makes: [] }, []), /PCF7945A und 7953A/);
   assert.equal(germanTitle(p), 'Funkschlüssel');
   assert.equal(germanTitle({ title: 'SR-80 Schlüsselringe &Oslash; 80 mm' }), 'SR-80 Schlüsselringe Ø 80 mm');
   console.log('product-copy-de: OK');

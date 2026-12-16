@@ -1,0 +1,35 @@
+{
+ "_doc": "Our product -> the A-Key page that sells it now, with the blade our page names. Stock and purchase price come from that page (refresh-akey-stock.mjs); the order mail names the new code and the blade (build-catalog.mjs). Each blade was read on A-Key's own page on 16 Dec 2026. Not listed: RNR116-136, because A-Key names no HU136 blade for RNR116.",
+ "products": {
+  "funkschluessel-kompatibel-fuer-renault-rnr101hu136": {
+   "code": "RNR101",
+   "page": "funkschluessel-kompatibel-fuer-renault-rnr101",
+   "blade": "HU136"
+  },
+  "funkschluessel-kompatibel-fuer-renault-rnr101hu179": {
+   "code": "RNR101",
+   "page": "funkschluessel-kompatibel-fuer-renault-rnr101",
+   "blade": "HU179"
+  },
+  "funkschluessel-kompatibel-fuer-renault-rnr101vac102": {
+   "code": "RNR101",
+   "page": "funkschluessel-kompatibel-fuer-renault-rnr101",
+   "blade": "VAC102"
+  },
+  "funkschluessel-kompatibel-fuer-renault-rnr116-hu179": {
+   "code": "RNR116",
+   "page": "funkschluessel-kompatibel-fuer-renault-rnr116",
+   "blade": "HU179"
+  },
+  "funkschluessel-kompatibel-fuer-renault-rnr116-vac102": {
+   "code": "RNR116",
+   "page": "funkschluessel-kompatibel-fuer-renault-rnr116",
+   "blade": "VAC102"
+  },
+  "funkschluessel-kompatibel-fuer-renault-rnr117-hu142": {
+   "code": "RNR117",
+   "page": "funkschluessel-kompatibel-fuer-renault-rnr117",
+   "blade": "HU142"
+  }
+ }
+}

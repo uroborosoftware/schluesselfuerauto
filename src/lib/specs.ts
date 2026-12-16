@@ -20,7 +20,7 @@ const LABEL_DE: Record<string, string> = {
   Printplaat: 'Platine',
 };
 
-// Longest first, so "hoogwaardig kunststof" wins over "kunststof".
+// Longest first, so "hoogwaardig kunststof" wins over "kunststof". Digits bound a word too: XETO00EN is not "XETO00und".
 const VALUE_DE: [RegExp, string][] = ([
   ['hoogwaardig kunststof', 'hochwertiger Kunststoff'],
   ['knoppen voor schuifdeuren', 'Tasten für Schiebetüren'],
@@ -32,7 +32,10 @@ const VALUE_DE: [RegExp, string][] = ([
   ['model voor', 'Modell für'],
   ['zonder', 'ohne'],
   ['zonder emble', 'ohne Emblem'],
+  ['paniekknop zijkant', 'Paniktaste seitlich'],
   ['paniekknop', 'Paniktaste'],
+  ['alarmknop', 'Alarmtaste'],
+  ['noodsleutel', 'Notschlüssel'],
   ['hoogwaardig', 'hochwertig'],
   ['kunststof', 'Kunststoff'],
   ['metaal', 'Metall'],
@@ -42,12 +45,13 @@ const VALUE_DE: [RegExp, string][] = ([
   ['blauw', 'blau'],
   ['oranje', 'orange'],
   ['geel', 'gelb'],
+  ['rood', 'rot'],
   ['messing', 'Messing'],
   ['chroom', 'Chrom'],
   ['incl\\.+', 'inkl.'],
   ['en', 'und'],
   ['met', 'mit'],
-] as const).map(([nl, de]) => [new RegExp(`(?<![\\p{L}])${nl}(?![\\p{L}])`, 'giu'), de]);
+] as const).map(([nl, de]) => [new RegExp(`(?<![\\p{L}\\d])${nl}(?![\\p{L}\\d])`, 'giu'), de]);
 
 /**
  * The supplier notes are stored as the Dutch sentences build-catalog.mjs

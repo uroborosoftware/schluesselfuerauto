@@ -1,13 +1,26 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendMail, orderConfirmation, orderNotification } from '@/lib/email';
 import { notifySlackOrder } from '@/lib/slack';
+import { inCoreArea } from '@/lib/serviceArea';
+import { SERVICE_LABEL, SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
+import { createInvoice } from '@/lib/invoice';
+import { invoiceFile } from '@/lib/invoiceFile';
+import { orderUrl } from '@/lib/reviewToken';
+import { SITE_CONFIG } from '@/config/site.config';
 
 export interface OrderLine {
   slug?: string;
+  /** Key of the stock row; orders from before 16 Dec 2026 do not have it. */
+  stockSlug?: string;
   sku?: string;
   title: string;
   quantity: number;
   lineTotal: number;
+  service?: ServiceOption;
+  unitPrice?: number;
+  discount?: number;
+  coupon?: number;
+  image?: string | null;
 }
 
 /**
@@ -35,7 +48,7 @@ export interface OrderLine {
  */
 export async function finalizeOrder(
   supabase: SupabaseClient,
-  { orderId, paymentId, next }: { orderId: string; paymentId?: string | null; next: string }
+  { orderId, paymentId, next, imageOf }: { orderId: string; paymentId?: string | null; next: string; /** Product photo for the HTML mail, by slug; optional, never stored. */ imageOf?: (slug: string) => Promise<string | null> }
 ): Promise<{ moved: boolean }> {
   const { data: updated, error } = await supabase
     .from('orders')
@@ -47,7 +60,7 @@ export async function finalizeOrder(
     .eq('id', orderId)
     .eq('status', 'pending')
     .select(
-      'order_number, name, email, phone, street, postcode, city, items, total_inc, shipping_cost, needs_technician'
+      'id, order_number, name, email, phone, street, postcode, city, kenteken, internal_note, items, total_inc, shipping_cost, needs_technician, mollie_payment_id, paid_at'
     );
 
   // Thrown, not swallowed: the caller decides whether to ask Mollie to retry.
@@ -60,7 +73,21 @@ export async function finalizeOrder(
   if (!order) return { moved: false };
 
   const items = Array.isArray(order.items) ? (order.items as OrderLine[]) : [];
-  const payload = { ...order, items } as Parameters<typeof orderConfirmation>[0];
+  if (imageOf) await Promise.all(items.map(async (l) => { if (l.slug) l.image = await imageOf(l.slug).catch(() => null); }));
+
+  /*
+   * The factuur, before the mail, so the confirmation can name its number and
+   * link to it. Best effort like everything below: a failed insert is logged
+   * and the office makes one by hand; the customer still gets confirmed. No
+   * invoice (e.g. supabase/0085 has not run yet) also means no link to one.
+   */
+  const invoice = await createInvoice(supabase, { ...order, items }).catch((err) => { console.error('Invoice failed', order.order_number, err); return null; });
+  const statusUrl = orderUrl(orderId, SITE_CONFIG.domain);
+  const payload = {
+    ...order, items, statusUrl,
+    invoiceNumber: invoice?.invoice_number ?? null,
+    invoiceUrl: invoice && statusUrl ? `${statusUrl}/factuur/pdf` : null,
+  } as Parameters<typeof orderConfirmation>[0];
 
   /*
    * Stock first, then the notifications.
@@ -85,17 +112,46 @@ export async function finalizeOrder(
       .filter((l) => l.slug && l.quantity > 0)
       .map((l) =>
         supabase
-          .rpc('decrement_product_stock', { p_slug: l.slug, p_qty: l.quantity })
+          .rpc('decrement_product_stock', { p_slug: l.stockSlug ?? l.slug, p_qty: l.quantity })
           .then(({ error: rpcError }) => {
             if (rpcError) console.error('Stock decrement failed', l.slug, l.quantity, rpcError);
           })
       )
   );
 
+  /*
+   * A technician visit or a posted key is also a job for the service side,
+   * so it goes into the leads table the rest of the site writes to. Here and
+   * not at checkout: an abandoned payment is not a job.
+   */
+  const needsOldKey = items.some((i) => i.service && SERVICE_NEEDS[i.service].oldKey);
+  const lead = order.needs_technician || needsOldKey
+    ? supabase.from('leads').insert([
+        {
+          brand: 'Webshop',
+          model: items.map((i) => i.title).join(', ').slice(0, 80),
+          // Which of the two brought this lead in — a call-out or a parcel.
+          service: order.needs_technician
+            ? `${SERVICE_LABEL.mobile_tech}${inCoreArea(order.postcode) ? '' : ' (op afspraak, buiten werkgebied)'}`
+            : [...new Set(items.filter((i) => i.service && SERVICE_NEEDS[i.service].oldKey).map((i) => SERVICE_LABEL[i.service!]))].join(', '),
+          location: order.postcode,
+          postcode: order.postcode,
+          phone: order.phone,
+          name: order.name,
+          email: order.email,
+          source: 'webshop_service',
+        },
+      ]).then(({ error: leadError }) => { if (leadError) console.error('Lead insert failed', leadError); })
+    : undefined;
+
+  // The pdf goes along with the confirmation; without it the mail still has the download link.
+  const file = invoice ? await invoiceFile(supabase, orderId).catch((err) => { console.error('Invoice pdf failed', order.order_number, err); return null; }) : null;
+
   await Promise.allSettled([
-    sendMail(orderConfirmation(payload)),
-    sendMail(orderNotification({ ...payload, phone: order.phone ?? null })),
-    notifySlackOrder({ ...payload, phone: order.phone ?? null }),
+    sendMail({ ...orderConfirmation(payload), attachments: file ? [{ filename: file.filename, content: file.pdf }] : undefined }),
+    sendMail(orderNotification({ ...payload, phone: order.phone || null })),
+    notifySlackOrder({ ...payload, phone: order.phone || null }),
+    lead,
   ]);
 
   return { moved: true };

@@ -13,7 +13,7 @@ const I = ({ d }: { d: string }) => (
 export function HomeWhyBand() {
   const items = [
     { d: 'M3 7h18v10H3zM7 11h2M11 11h6M7 14h10', title: t('home.plateCheck'), text: t('home.plateCheck.t') },
-    { d: 'M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', title: t('shop.freeShipping'), text: `${t('why.from')} ${formatPrice(FREE_SHIPPING_FROM)} · ${t('why.days')}` },
+    { d: 'M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', title: t('home.freeShip'), text: `${t('why.from')} ${formatPrice(FREE_SHIPPING_FROM)} · ${t('why.days')}` },
     { d: 'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3', title: t('home.cooling'), text: t('home.returnsUnused') },
     // No technician drives out abroad (MARKET.unavailableServices): there the fourth fact is the photo advice.
     MARKET.unavailableServices.includes('mobile_tech')

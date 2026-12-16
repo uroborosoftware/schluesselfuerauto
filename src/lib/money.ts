@@ -19,7 +19,16 @@ import { MARKET } from '@/config/market';
 export const SHIPPING_COST = MARKET.shippingCost;
 export const FREE_SHIPPING_FROM = MARKET.freeShippingFrom;
 
-export function shippingFor(basketTotal: number): number {
+/** Belgium costs more to reach from the supplier, so it has its own rate. */
+export const SHIPPING_COST_BE = 9.99;
+export const FREE_SHIPPING_FROM_BE = 99.99;
+
+export type ShipCountry = 'NL' | 'BE' | 'DE';
+/** Where this market ships; the first one is the default. One country: the checkout shows no choice. */
+export const SHIP_COUNTRIES = MARKET.shipCountries;
+
+export function shippingFor(basketTotal: number, country: ShipCountry = SHIP_COUNTRIES[0]): number {
+  if (country === 'BE') return basketTotal >= FREE_SHIPPING_FROM_BE ? 0 : SHIPPING_COST_BE;
   return basketTotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;
 }
 

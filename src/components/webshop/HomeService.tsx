@@ -43,7 +43,7 @@ const WHY: { img: string; alt: string; title: string; text: string; cta: string;
     img: '/images/brand/bestelling-inpakken.webp',
     alt: t('why.ship.alt'),
     title: t('home.inHouse'),
-    text: `${t('why.ship.text1')} ${formatPrice(FREE_SHIPPING_FROM)}${t('why.ship.text2')}`,
+    text: `${t('why.ship.home')} ${formatPrice(FREE_SHIPPING_FROM)}${t('why.ship.text2')}`,
     cta: t('home.shipCta'),
     href: `/${slug('verzending-en-retour')}`,
   },

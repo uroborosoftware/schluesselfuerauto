@@ -1,0 +1,273 @@
+{
+ "_doc": "Products that stay out of the shop even when A-Key has them in stock (owner's list of 15 Dec 2026). do-not-open: decided; check-first: an open question about fit, price or parts. Remove a line to let the stock data decide again. A stock count typed in the CRM still opens a product.",
+ "products": {
+  "funkschluessel-2-tasten-kompatibel-fuer-peugeot-citroen-cpr120-mit-ask": {
+   "code": "CPR120-ASK",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-hyundai-hyr128-org": {
+   "code": "HYR128",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-chrysler-chyr104": {
+   "code": "CHYR104",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr111k": {
+   "code": "TOYR111K",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr110k": {
+   "code": "TOYR110K",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr102": {
+   "code": "TOYR102",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr111": {
+   "code": "TOYR111",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-kia-kir111": {
+   "code": "KIR111",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-kia-kir108": {
+   "code": "KIR108",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-kia-kir114x": {
+   "code": "KIR114X",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-kia-kir115x": {
+   "code": "KIR115X",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-mit-ford-for117": {
+   "code": "FOR117",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-fuer-hyundai-hyr126": {
+   "code": "HYR126",
+   "decision": "check-first"
+  },
+  "funkschluessel-kompatibel-mit-alfa-alfr101": {
+   "code": "ALFR101",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-mit-alfa-alfr102": {
+   "code": "ALFR102",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-audi-aur115iea": {
+   "code": "AUR115IEA",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-bmw-bmr102iea-433mhz": {
+   "code": "BMR102IEA",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-bmw-bmr104iea-868mhz": {
+   "code": "BMR104IEA",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-mercedes-benz-bzr120": {
+   "code": "BZR120",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-3-tasten-kompatibel-fuer-peugeot-citroen-cpr124-ask": {
+   "code": "CPR124 ASK",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-citroen-ctr101": {
+   "code": "CTR101",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-fiat-fir103e": {
+   "code": "FIR103IEA",
+   "decision": "do-not-open"
+  },
+  "fir104e-ersetzt-durch-fir134": {
+   "code": "FIR104IEA",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-fiat-fir116e": {
+   "code": "FIR116IEA",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-fiat-fir119": {
+   "code": "FIR119IEA",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-ford-for103": {
+   "code": "FOR103",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-ford-for104-or": {
+   "code": "FOR104 Or.",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-ford-for113": {
+   "code": "FOR113",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-ford-for118": {
+   "code": "FOR118",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-ford-for120-or": {
+   "code": "FOR120 Or",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-honda-hon100": {
+   "code": "HON100",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-honda-hor102": {
+   "code": "HOR102",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-honda-hor103": {
+   "code": "HOR103",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-honda-hor105": {
+   "code": "HOR105",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-honda-hor106": {
+   "code": "HOR106",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-honda-hor113e": {
+   "code": "HOR113IEA",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-hyundai-hyr106": {
+   "code": "HYR106",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-geeignet-fuer-hyundai-hyr115-keylessgo": {
+   "code": "HYR115IEA",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-hyundai-hyr119-or": {
+   "code": "HYR119",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-hyundai-hyr122": {
+   "code": "HYR122",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-5-tasten-kompatibel-fuer-jaguar-jag152": {
+   "code": "JAG152",
+   "decision": "do-not-open"
+  },
+  "transpondergehaeuse-universal-keydiy": {
+   "code": "KD3002",
+   "decision": "do-not-open"
+  },
+  "transpondergehaeuse-universal-keydiy_1": {
+   "code": "KD3002-2",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-kia-kir110": {
+   "code": "KIR110",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-kia-kir112": {
+   "code": "KIR112",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-kia-kir113x": {
+   "code": "KIR113X",
+   "decision": "do-not-open"
+  },
+  "lonsdor-mz30-25-3-tasten-smart-key-id4d-id49-einstellbare-frequenz": {
+   "code": "MZ30-25",
+   "decision": "do-not-open"
+  },
+  "lonsdor-mz30-27-2-tasten-smart-key-id49-einstellbare-frequenz": {
+   "code": "MZ30-27",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-mazda-mzr101": {
+   "code": "MZR101",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-opel-opr111": {
+   "code": "OPR111",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-opel-opr122a": {
+   "code": "OPR122A",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-renault-rnr101": {
+   "code": "RNR101",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-renault-rnr117-hu179": {
+   "code": "RNR117-HU179",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-renault-rnr121": {
+   "code": "RNR121",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-suzuki-sur151": {
+   "code": "SUR151",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr103": {
+   "code": "TOYR103",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr106": {
+   "code": "TOYR106",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr108": {
+   "code": "TOYR108",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr110": {
+   "code": "TOYR110",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr118l": {
+   "code": "TOYR118L",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr119l": {
+   "code": "TOYR119L",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr125l": {
+   "code": "TOYR125L",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-toyota-toyr126l": {
+   "code": "TOYR126L",
+   "decision": "do-not-open"
+  },
+  "funkschluessel-kompatibel-fuer-volkswagen-vagr110": {
+   "code": "VAGR110",
+   "decision": "do-not-open"
+  },
+  "xkb521en-b5-style": {
+   "code": "XKB521EN",
+   "decision": "do-not-open"
+  },
+  "xkto20en-toyt-style-flip-3btn": {
+   "code": "XKTO20EN",
+   "decision": "do-not-open"
+  },
+  "xkto21en-toyt-style-flip-2btn": {
+   "code": "XKTO21EN",
+   "decision": "do-not-open"
+  }
+ }
+}

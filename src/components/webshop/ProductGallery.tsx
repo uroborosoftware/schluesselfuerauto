@@ -2,6 +2,7 @@
 import { withBase } from '@/lib/base';
 import React, { useRef, useState } from 'react';
 import { MARKET } from '@/config/market';
+import { t } from '@/i18n';
 import styles from './ProductGallery.module.css';
 
 /*
@@ -30,7 +31,7 @@ export default function ProductGallery({ images, title = '' }: { images?: string
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={photos[active]}
-          alt={photos.length > 1 ? `${title} — foto ${active + 1} van ${photos.length}` : title}
+          alt={photos.length > 1 ? `${title} — ${t('pr.photo')} ${active + 1} ${t('shop.of')} ${photos.length}` : title}
           width={800}
           height={550}
           fetchPriority={active === 0 ? 'high' : undefined}
@@ -38,10 +39,10 @@ export default function ProductGallery({ images, title = '' }: { images?: string
         />
         {photos.length > 1 && (
           <>
-            <button type="button" aria-label="Vorige foto" onClick={() => go(-1)} className={`${styles.arrow} ${styles.prev}`}>
+            <button type="button" aria-label={t('pr.photo.prev')} onClick={() => go(-1)} className={`${styles.arrow} ${styles.prev}`}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
             </button>
-            <button type="button" aria-label="Volgende foto" onClick={() => go(1)} className={`${styles.arrow} ${styles.next}`}>
+            <button type="button" aria-label={t('pr.photo.next')} onClick={() => go(1)} className={`${styles.arrow} ${styles.next}`}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
             </button>
             <span className={styles.counter}>{active + 1} / {photos.length}</span>

@@ -20,6 +20,22 @@ export const SITE_CONFIG = {
   phoneTel: MARKET.phoneTel,
   whatsapp: MARKET.whatsapp,
   email: MARKET.email,
+  /**
+   * One address per job, so the inbox can sort them. All are aliases of the
+   * same mailbox per market. MAIL_FROM overrides `orders` as the sender.
+   */
+  mail: MARKET.id === 'de'
+    ? { orders: 'bestellung@schluesselfuerauto.de', office: MARKET.email, support: MARKET.email, leads: MARKET.email }
+    : {
+        /** Order mail is sent from here. */
+        orders: 'bestellingen@autosleutel24.nl',
+        /** The office's "order paid" alert and withdrawals go here. */
+        office: 'bestellingen@autosleutel24.nl',
+        /** Where a customer's reply to any shop e-mail lands. */
+        support: 'klantenservice@autosleutel24.nl',
+        /** New enquiries from the site, such as price requests. */
+        leads: 'contact@autosleutel24.nl',
+      },
 
   // CarKey24's registered address: seller identity (art. 3:15d BW / §5 DDG) and
   // the returns address. Not a shop. Matches the base city on the real Google
@@ -53,14 +69,8 @@ export const SITE_CONFIG = {
   responseTime: '30-60 minuten',
 
   kvk: '42155437',
-  /*
-   * VERIFY BEFORE INVOICING. This reads as the KvK number with "NL" and "B01"
-   * around it, and that is not how a Dutch btw-identificatienummer is issued —
-   * eenmanszaken get a randomly assigned number, a BV's is built on its RSIN.
-   * A number that belongs to someone else on an invoice is their problem and
-   * ours. Replace it with the number on your own btw-aangifte.
-   */
-  btw: '', // hidden everywhere until CarKey24's real number is known
+  /** Btw-identificatienummer, given by the owner on 2026-11-25. Printed on invoices, footer, contact page and terms (art. 3:15d BW). */
+  btw: 'NL005540539B12',
   /*
    * VERIFY BEFORE INVOICING — same placeholder problem as kvk/btw above. A
    * factuur with someone else's bank account on it is a mistake, not just a

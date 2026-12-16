@@ -3,7 +3,7 @@ import { slug, MARKET } from '@/config/market';
 import Link from 'next/link';
 import { CARRIERS, LOGOS } from '@/components/webshop/PaymentMethods';
 import ConsentPreferencesButton from '@/components/ConsentBanner/ConsentPreferencesButton';
-import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import { SITE_CONFIG, WHATSAPP_URL, isBtwConfigured } from '@/config/site.config';
 import { PAYMENT_METHODS } from '@/lib/payments';
 import { FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
 import { withBase } from '@/lib/base';
@@ -41,8 +41,10 @@ const Logo = ({ id, label }: { id: string; label: string }) => (
  */
 const SERVICE: [string, string][] = [
   [`/${slug('bestellen')}`, t('link.howToOrder')],
+  [`/${slug('reparatie')}`, t('link.repair')],
   [`/${slug('betaalmethoden')}`, t('link.paymentMethods')],
   [`/${slug('verzending-en-retour')}`, t('link.shipping')],
+  [`/${slug('bestelling-volgen')}`, t('link.track')],
   [`/${slug('verzending-en-retour')}#retour`, t('link.returns')],
   [`/${slug('zakelijk-bestellen')}`, t('link.business')],
   ['/offerte', t('link.quote')],
@@ -143,7 +145,7 @@ export default function WebshopFooter() {
           <section>
             <h4 className={styles.head}><Icon d={TRUCK} />{t('footer.fastDelivery')}</h4>
             <ul className={styles.tiles}>{CARRIERS.map((c) => <Logo key={c.id} {...c} />)}</ul>
-            <p className={styles.note}>{t('why.days')} · {t('hero.freeFrom')} {formatPrice(FREE_SHIPPING_FROM)} · {t('footer.tracking')}</p>
+            <p className={styles.note}>{t('why.days')} · {t('hero.freeFromHome')} {formatPrice(FREE_SHIPPING_FROM)} · {t('footer.tracking')}</p>
           </section>
           <section>
             <h4 className={styles.head}><Icon d={INFO} />{t('footer.service')}</h4>
@@ -163,7 +165,7 @@ export default function WebshopFooter() {
         <div className={styles.legal}>
           <p>
             {t('footer.operatedBy')} {SITE_CONFIG.fullName}, {SITE_CONFIG.address.street}, {SITE_CONFIG.address.postal} {SITE_CONFIG.address.city}{MARKET.id === 'nl' ? '' : `, ${t('footer.netherlands')}`} (KvK {SITE_CONFIG.kvk}
-            {SITE_CONFIG.btw ? ` · ${t('footer.vatId')} ${SITE_CONFIG.btw}` : ''}).{MARKET.id === 'nl' && ' De mobiele sleutelservice is van Autosleutel24 (KvK 42123555).'}
+            {isBtwConfigured() ? ` · ${t('footer.vatId')} ${SITE_CONFIG.btw}` : ''}).{MARKET.id === 'nl' && ' De mobiele sleutelservice is van Autosleutel24 (KvK 42123555).'}
           </p>
           <p>{t('footer.pricesInclVat')}{MARKET.id === 'de' && <> {t('dh.plus')} <Link href={`/${slug('verzending-en-retour')}`}>{t('dh.shipping')}</Link></>}{MARKET.id === 'nl' && <> · <a href={SITE_CONFIG.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a> · <a href={SITE_CONFIG.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></>}</p>
         </div>

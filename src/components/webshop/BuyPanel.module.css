@@ -1,0 +1,60 @@
+.dialog {
+  /* The browser centres a dialog and caps it at its content; this one is the whole screen. */
+  position: fixed; inset: 0; margin: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none;
+  border: 0; padding: 0; background: #fff; color: var(--shop-ink); font-family: var(--font-main);
+}
+.dialog[open] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(400px, 1fr); animation: in .2s ease-out; }
+@keyframes in { from { opacity: 0; transform: translateY(12px); } }
+
+.photo { background: #efefef; display: flex; align-items: center; justify-content: center; gap: 2%; padding: 6%; min-height: 0; }
+/* The product photos have a white background; multiply makes it the grey of the panel. */
+.photo img, .thumb img { mix-blend-mode: multiply; object-fit: contain; min-width: 0; }
+.photo .key { height: 72%; flex: 0 1 60%; }
+.photo .extra { height: 24%; flex: 0 1 22%; align-self: flex-end; margin-bottom: 12%; }
+
+.side { position: relative; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; box-shadow: -8px 0 30px rgba(15, 23, 42, .12); }
+.head { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: .35rem .75rem; }
+.back, .close { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; min-height: 44px; min-width: 44px; }
+.back span { color: var(--shop-accent); margin-right: .25rem; }
+.close { font-size: 1.15rem; }
+.body { flex: 1; padding: .25rem 1.25rem 1.5rem; }
+.title { font-size: 1.35rem; font-weight: 800; margin: 0 0 1rem; }
+
+.model { display: flex; align-items: center; gap: .9rem; padding: .8rem; border-radius: 10px; box-shadow: inset 0 0 0 2px #1a1a1a; background: var(--shop-accent-bg); margin-bottom: 1.75rem; }
+.thumb { flex: 0 0 72px; height: 72px; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 8px; overflow: hidden; }
+.thumb .key { height: 64px; flex: 0 1 60px; }
+.thumb .extra { height: 22px; flex: 0 1 22px; align-self: flex-end; }
+.modelName { flex: 1; min-width: 0; font-weight: 700; font-size: .95rem; line-height: 1.35; }
+.modelPrice { font-size: 1.1rem; white-space: nowrap; }
+
+.notice { margin: 0 0 1rem; font-size: .85rem; line-height: 1.5; padding: .6rem .8rem; border-radius: var(--shop-radius); color: var(--shop-warn-ink); background: var(--shop-warn-bg); border: 1px solid var(--shop-warn-line); }
+
+.bar { position: sticky; bottom: 0; z-index: 3; background: #fff; padding: .75rem 1.25rem calc(.75rem + env(safe-area-inset-bottom)); box-shadow: 0 -8px 20px rgba(15, 23, 42, .1); }
+.sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-bottom: .6rem; }
+.sum b { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.sum small { color: var(--shop-muted); }
+.add { width: 100%; min-height: 52px; background: var(--shop-buy); color: #fff; border: 0; border-radius: 999px; font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.add:hover { background: var(--shop-buy-dark); }
+
+/* On a phone the choices get the whole screen; the article is the small card on top. */
+@media (max-width: 900px) {
+  .dialog[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .photo { display: none; }
+  .body { padding: 0 1rem 1.25rem; }
+  .bar { display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); }
+  .sum { flex: 0 0 auto; flex-direction: column; margin: 0; line-height: 1.25; }
+  .sum > span:first-child { font-size: .8rem; color: var(--shop-muted); }
+  .sum b { font-size: 1.2rem; }
+  .sum small { font-size: .7rem; }
+  /* "In den Warenkorb" is longer than the Dutch label: room inside the pill at 375 px. */
+  .add { flex: 1; width: auto; padding: 0 .75rem; font-size: 1rem; line-height: 1.2; }
+}
+@media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }
+
+.saved { color: var(--shop-buy); font-weight: 700; font-size: .82rem; }
+.sum .saved { flex-basis: 100%; text-align: right; }
+@media (max-width: 900px) { .sum .saved { flex-basis: auto; text-align: left; } }
+
+/* PAngV note under the subtotal, on its own line. */
+.sum .priceNote { flex-basis: 100%; text-align: right; }
+@media (max-width: 900px) { .sum .priceNote { flex-basis: auto; max-width: 9.5rem; text-align: left; } }

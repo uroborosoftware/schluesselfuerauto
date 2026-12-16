@@ -32,12 +32,14 @@
 import { MARKET } from '@/config/market';
 import { SITE_CONFIG, isBtwConfigured } from '@/config/site.config';
 import { SHIPPING_COST, FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
+import { SERVICE_SURCHARGE } from '@/lib/services';
+import { CHAT_RETENTION_DAYS } from '@/lib/chat/shared';
 
 /** One heading plus its paragraphs. Every German legal page renders this shape. */
 export type LegalSection = { h: string; p: string[] };
 
 /** Shown at the foot of each page. Bump when the text below changes. */
-export const LEGAL_UPDATED_DE = 'Stand: November 2026';
+export const LEGAL_UPDATED_DE = 'Stand: Dezember 2026';
 
 const ADDRESS_DE = `${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.postal} ${SITE_CONFIG.address.city}, Niederlande`;
 
@@ -65,12 +67,9 @@ const NO_GERMAN_BRANCH_DE =
 // ---------------------------------------------------------------------------
 
 /*
- * Two §-5-DDG fields are deliberately absent rather than filled with a
- * placeholder:
- *
- * - USt-IdNr.: SITE_CONFIG.btw is empty, so isBtwConfigured() is false and the
- *   line is dropped entirely. An invented or copied VAT number on an Impressum
- *   is someone else's number.
+ * The USt-IdNr. is the Dutch btw number the owner gave (SITE_CONFIG.btw). It is
+ * printed only through isBtwConfigured(): a placeholder on an Impressum would
+ * be someone else's number.
  */
 /** The natural person who represents CarKey24, as confirmed by the owner (Nov 2026). */
 const REPRESENTATIVE_DE = 'Berkan Acarol';
@@ -86,7 +85,7 @@ export const IMPRESSUM_DE: LegalSection[] = [
     p: [
       'Eingetragen im Handelsregister der Niederlande (Kamer van Koophandel).',
       `KvK-Nummer: ${SITE_CONFIG.kvk}`,
-      ...(isBtwConfigured() ? [`Umsatzsteuer-Identifikationsnummer: ${SITE_CONFIG.btw}`] : []),
+      ...(isBtwConfigured() ? [`Umsatzsteuer-Identifikationsnummer (USt-IdNr.): ${SITE_CONFIG.btw}`] : []),
     ],
   },
   {
@@ -207,6 +206,7 @@ export const AGB_DE: LegalSection[] = [
     p: [
       SELLER_DE,
       `KvK-Nummer: ${SITE_CONFIG.kvk}`,
+      ...(isBtwConfigured() ? [`USt-IdNr.: ${SITE_CONFIG.btw}`] : []),
       NO_GERMAN_BRANCH_DE,
     ],
   },
@@ -220,6 +220,7 @@ export const AGB_DE: LegalSection[] = [
     h: '3. Vertragsschluss',
     p: [
       'Die Darstellung der Artikel im Shop ist kein bindendes Angebot, sondern eine Aufforderung zur Bestellung. Mit dem Absenden der Bestellung geben Sie ein verbindliches Angebot ab. Der Vertrag kommt zustande, sobald wir Ihre Bestellung per E-Mail bestätigen.',
+      'Bestellen Sie als Unternehmen, geben Sie an der Kasse Ihren Firmennamen und, falls vorhanden, Ihre USt-IdNr. und eine eigene Referenz an. Die Rechnung stellen wir dann auf den Firmennamen aus.',
       'Wir dürfen eine Bestellung ablehnen oder stornieren, wenn ein Artikel nicht mehr lieferbar ist oder ein Preis durch einen offensichtlichen Fehler falsch auf der Website stand. Bereits gezahlte Beträge erstatten wir in diesem Fall innerhalb von 14 Tagen vollständig.',
     ],
   },
@@ -228,6 +229,7 @@ export const AGB_DE: LegalSection[] = [
     p: [
       'Alle Preise sind Endpreise in Euro und verstehen sich inklusive Mehrwertsteuer. Der jeweils berechnete Steuersatz richtet sich nach den europäischen Fernverkaufsregeln und ist auf Ihrer Rechnung ausgewiesen.',
       `Der Versand kostet ${formatPrice(SHIPPING_COST)}. Ab einem Bestellwert von ${formatPrice(FREE_SHIPPING_FROM)} liefern wir versandkostenfrei.`,
+      `Zusatzleistungen wie das Fräsen nach Schlüsselcode (${formatPrice(SERVICE_SURCHARGE.cut_only)}), das Übertragen der Elektronik (${formatPrice(SERVICE_SURCHARGE.send_in)}) oder die Reparatur eines Schlüssels mit neuem Gehäuse (${formatPrice(SERVICE_SURCHARGE.repair)}, Übertragen inbegriffen) wählen Sie beim Artikel selbst aus; der Preis gilt je Schlüssel. Das Porto für die Einsendung Ihres Schlüssels an unsere Anschrift in den Niederlanden tragen Sie.`,
       'Der Betrag, den Sie im letzten Schritt der Bestellung sehen, ist der Gesamtbetrag, der abgebucht wird. Weitere Kosten kommen nicht hinzu.',
     ],
   },
@@ -242,6 +244,7 @@ export const AGB_DE: LegalSection[] = [
     h: '6. Lieferung',
     p: [
       'Wir versenden aus den Niederlanden und liefern innerhalb von 3 bis 5 Werktagen, in jedem Fall innerhalb von 30 Tagen. Gelingt uns das nicht, können Sie vom Vertrag kostenfrei zurücktreten.',
+      'Den Stand Ihrer Bestellung und, nach Zahlungseingang, Ihre Rechnung als PDF können Sie über den persönlichen Link in Ihrer Bestellbestätigung oder mit Bestellnummer und Postleitzahl auf der Seite „Bestellung verfolgen“ abrufen.',
       'Bis zur Übergabe an Sie oder an eine von Ihnen benannte Person tragen wir das Risiko für Beschädigung und Verlust der Ware.',
     ],
   },
@@ -298,6 +301,7 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
     p: [
       'Bestellung und Lieferung: Name, Liefer- und Rechnungsanschrift, E-Mail-Adresse, Telefonnummer, Bestell- und Zahlungsdaten.',
       'Fahrzeugdaten: Marke, Modell, Baujahr und — sofern Sie sie angeben — Schlüsselcode oder Fahrgestellnummer, damit wir den passenden Schlüssel bestimmen können.',
+      'Bestellung als Unternehmen: zusätzlich Firmenname sowie, sofern Sie sie angeben, USt-IdNr. und Ihre eigene Referenz. Diese Angaben erscheinen auf der Rechnung.',
       'Kontaktaufnahme: Inhalt Ihrer Nachricht samt der Fotos, die Sie uns schicken, und Ihrer Kontaktdaten.',
       'Website-Nutzung: IP-Adresse, Zeitpunkt, aufgerufene Seite, Browser- und Gerätetyp. Besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO verarbeiten wir nicht.',
     ],
@@ -316,10 +320,10 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
     p: [
       'Wir geben Daten nur an die Stellen weiter, die zur Ausführung Ihrer Bestellung nötig sind, jeweils auf Grundlage eines Auftragsverarbeitungsvertrags nach Art. 28 DSGVO:',
       'Mollie B.V. (Niederlande) wickelt die Zahlung ab. Ihre Zahlungsdaten geben Sie direkt bei Mollie beziehungsweise bei Ihrem Zahlungsdienst ein; vollständige Karten- oder Kontodaten erreichen uns nicht.',
-      'Supabase (Datenbank und Datei-Speicher) speichert Bestellungen, Kundendaten und hochgeladene Fotos.',
+      'Supabase (Datenbank und Datei-Speicher) speichert Bestellungen, Rechnungen, Kundendaten und hochgeladene Fotos.',
       'Cloudflare, Inc. hostet die Website und verarbeitet dabei Server-Logdaten (IP-Adresse, Zeitpunkt, aufgerufene Seite).',
-      'Resend versendet unsere Bestell- und Service-E-Mails.',
-      'Upstash, Inc. verarbeitet kurzzeitig Ihre IP-Adresse, um missbräuchlich viele Bestellversuche zu begrenzen.',
+      'Resend versendet unsere E-Mails (Bestell- und Service-E-Mails sowie, mit Ihrer Einwilligung, Werbung) und meldet uns, ob sie zugestellt werden konnten.',
+      'Upstash, Inc. verarbeitet kurzzeitig Ihre IP-Adresse, um missbräuchlich viele Bestellversuche und Abfragen des Bestellstatus zu begrenzen. Damit an eine E-Mail-Adresse nicht beliebig viele Bestätigungs-E-Mails gehen, zählen wir dort außerdem bis zu 24 Stunden unter einem Hashwert der Adresse mit.',
       'Slack Technologies benachrichtigt unser Team intern über neue Bestellungen (Bestellnummer, Name, E-Mail-Adresse, Telefonnummer und Artikel).',
       'Das beauftragte Transportunternehmen erhält Name und Lieferanschrift, um das Paket zuzustellen.',
       'Einzelne dieser Dienstleister können Daten außerhalb der EU verarbeiten. Das geschieht dann auf Grundlage eines Angemessenheitsbeschlusses der Europäischen Kommission oder der EU-Standardvertragsklauseln. Wir verkaufen Ihre Daten nicht.',
@@ -350,15 +354,36 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
     ],
   },
   {
-    h: '8. Speicherdauer',
+    h: '8. Bestellstatus und Rechnung',
     p: [
-      'Rechnungs- und Buchhaltungsdaten bewahren wir sieben Jahre auf, solange die gesetzliche Aufbewahrungspflicht läuft.',
-      'Übrige Kundendaten löschen wir spätestens zwei Jahre nach dem letzten Kontakt.',
-      'Server-Logdaten werden kurzfristig gelöscht. Daten, die auf Ihrer Einwilligung beruhen, löschen wir, sobald Sie diese widerrufen.',
+      'In der Bestellbestätigung erhalten Sie einen persönlichen Link zu Ihrer Bestellung. Die Seite zeigt Ihren Namen, Ihre Lieferanschrift, die bestellten Artikel, den Bearbeitungsstand und, nach Zahlungseingang, Ihre Rechnung als PDF. Ein Kundenkonto ist dafür nicht nötig: Wer den Link kennt, kann die Seite öffnen. Geben Sie ihn deshalb nicht an Unbefugte weiter.',
+      'Auf der Seite „Bestellung verfolgen“ finden Sie Ihre Bestellung auch mit Bestellnummer und Postleitzahl. Diese Eingaben verwenden wir nur, um die Bestellung zu finden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.',
+    ],
+  },
+  // What src/lib/marketing does. Change one, check the other. "8a" keeps the numbers other sections refer to.
+  {
+    h: '8a. Werbung per E-Mail und Rabattcode',
+    p: [
+      'Werbung per E-Mail senden wir nur mit Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 7 Abs. 2 UWG). Sie können sie an zwei Stellen geben: wenn Sie einen Rabattcode anfordern und, freiwillig, über ein Kästchen an der Kasse, das nicht vorausgewählt ist. Eine Bestellung hängt nicht davon ab. Den Rabattcode erhalten Sie als Gegenleistung für Ihre Einwilligung.',
+      'Double-Opt-in: Nach Ihrer Anforderung senden wir Ihnen eine Bestätigungs-E-Mail. Erst wenn Sie auf der darin verlinkten Seite die Schaltfläche drücken, ist Ihre Einwilligung wirksam. Ohne Bestätigung senden wir keine Werbung. Nicht bestätigte Anforderungen eines Rabattcodes und nicht bestätigte Angaben von der Kasse löschen wir nach 14 Tagen mit dem nächsten Löschlauf; die Bestellung selbst bleibt davon unberührt.',
+      'Wir senden Ihnen den Rabattcode, eine Erinnerung an einen nicht eingelösten Code, eine Erinnerung an eine nicht abgeschlossene Bestellung, Tipps zum Anlernen und zum Gehäusewechsel, zu Ersatzschlüssel und Schlüsselbatterie sowie eine Bitte um Bewertung. Abgesehen von der E-Mail mit dem angeforderten Code ist das höchstens eine Werbe-E-Mail in 14 Tagen. Dafür verwenden wir Ihre E-Mail-Adresse und, bei einer Bestellung, Ihren Namen, die Artikel und den Stand der Bestellung und der Zahlung.',
+      'Um Ihre Einwilligung nachweisen zu können (Art. 7 Abs. 1 DSGVO), speichern wir die Fassung des Einwilligungstextes sowie Zeitpunkt und IP-Adresse der Anforderung und der Bestätigung. Außerdem speichern wir, welche Werbe-E-Mail wir wann an welche Adresse gesendet haben und ob sie zugestellt, verzögert, unzustellbar oder als Spam gemeldet wurde. Ob Sie eine E-Mail öffnen oder auf einen Link darin klicken, speichern wir dabei nicht. Die Links zu unserem Shop enthalten nur einen Hinweis auf die Art der E-Mail (Kampagnenkennung); Google Analytics wertet ihn auf unserer Website nur aus, wenn Sie dort im Cookie-Banner eingewilligt haben.',
+      `Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen: über den Abmeldelink in jeder Werbe-E-Mail oder formlos per E-Mail an ${SITE_CONFIG.email}. Ihr Rabattcode bleibt gültig.`,
+      'Nach einem Widerruf, einer dauerhaften Unzustellbarkeit oder einer Spam-Meldung nehmen wir Ihre Adresse in eine Sperrliste auf, damit Sie keine Werbung mehr erhalten (Art. 6 Abs. 1 lit. f DSGVO). Dort bleibt sie gespeichert, solange wir Werbung per E-Mail versenden. Den Nachweis der Einwilligung und die Versanddaten löschen oder anonymisieren wir spätestens zwei Jahre nach Ihrer Bestellung, Ihrer letzten Einwilligung beziehungsweise dem Versand (Art. 6 Abs. 1 lit. f DSGVO).',
+      'Wenn Sie einen Rabattcode anfordern, merkt sich Ihr Browser die eingegebene E-Mail-Adresse im lokalen Speicher, damit sie an der Kasse bereits eingetragen ist. Sie bleibt dort, bis Sie die Websitedaten in Ihrem Browser löschen.',
     ],
   },
   {
-    h: '9. Ihre Rechte',
+    h: '9. Speicherdauer',
+    p: [
+      'Rechnungs- und Buchhaltungsdaten bewahren wir sieben Jahre auf, solange die gesetzliche Aufbewahrungspflicht läuft.',
+      'Übrige Kundendaten löschen oder anonymisieren wir spätestens zwei Jahre nach dem letzten Kontakt.',
+      'Verlangen Sie die Löschung Ihrer Daten, anonymisieren wir Ihre Angaben in unseren Bestellungen und Anfragen; nur die Rechnungsdaten bewahren wir noch bis zum Ablauf der gesetzlichen Frist von sieben Jahren auf.',
+      'Server-Logdaten werden kurzfristig gelöscht. Daten, die auf Ihrer Einwilligung beruhen, löschen wir, sobald Sie diese widerrufen. Für Werbung per E-Mail gelten die in Abschnitt 8a genannten Ausnahmen.',
+    ],
+  },
+  {
+    h: '10. Ihre Rechte',
     p: [
       'Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen, die auf unserem berechtigten Interesse beruhen (Art. 21).',
       `Eine formlose E-Mail an ${SITE_CONFIG.email} genügt.`,
@@ -366,7 +391,7 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
     ],
   },
   {
-    h: '10. Sicherheit',
+    h: '11. Sicherheit',
     p: [
       'Die Website wird ausschließlich über eine verschlüsselte Verbindung (TLS) ausgeliefert. Der Zugriff auf Bestell- und Kundendaten ist auf die Personen beschränkt, die ihn für ihre Arbeit brauchen.',
     ],
@@ -375,7 +400,7 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
   ...(process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID
     ? [
         {
-          h: '11. Chat-Assistent',
+          h: '12. Chat-Assistent',
           p: [
             'Auf unserer Website können Sie über die Schaltfläche „Chat" einen textbasierten Chat-Assistenten nutzen. Erst wenn Sie darauf klicken, laden wir das Chat-Widget von unpkg.com und stellen die Verbindung zu ElevenLabs, Inc., USA, her; vorher werden keine Daten übertragen. Dabei werden Ihre IP-Adresse, technische Verbindungsdaten und alles, was Sie in den Chat schreiben, an diese Anbieter übermittelt und dort verarbeitet, auch in den USA.',
             'Der Assistent ist ein KI-System; Antworten können Fehler enthalten. Bitte geben Sie im Chat keine sensiblen Daten ein. Rechtsgrundlage ist Ihre Einwilligung durch das Öffnen des Chats (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Sie können den Chat jederzeit schließen; alternativ erreichen Sie uns per Telefon, WhatsApp oder E-Mail.',
@@ -384,6 +409,29 @@ export const DATENSCHUTZ_DE: LegalSection[] = [
       ]
     : []),
 ];
+
+/**
+ * The shop's own chat assistant (src/lib/chat). Describes what that code does:
+ * the number and name from the call-back form never go to the model
+ * (api/chat/contact), card numbers and IBANs are removed before a conversation
+ * is stored (lib/chat/store.ts), and delete_old_chats() keeps the term.
+ */
+const CHAT_DE: LegalSection = {
+  h: '12. Chat-Assistent (KI)',
+  p: [
+    'Auf unserer Website können Sie mit einem Chat-Assistenten schreiben. Er ist ein KI-System, kein Mensch; Antworten können Fehler enthalten. Daten verarbeiten wir erst, wenn Sie eine Nachricht absenden.',
+    'Ihre Nachrichten und der bisherige Gesprächsverlauf werden zusammen mit Produkt- und Shopinformationen an unseren Auftragsverarbeiter Anthropic, PBC, USA, übermittelt, dessen Sprachmodell die Antwort erzeugt. Dabei werden Daten in den USA verarbeitet. Ihre IP-Adresse geben wir nicht an Anthropic weiter.',
+    'Zweck ist, Ihre Frage zu beantworten und das passende Teil für Ihr Fahrzeug zu finden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit es um eine Bestellung oder deren Anbahnung geht, im Übrigen Art. 6 Abs. 1 lit. f DSGVO (unser Interesse, Kundenfragen schnell zu beantworten und die Antworten zu prüfen).',
+    `Das Gespräch speichern wir mit der Seite, auf der Sie geschrieben haben, dem genannten Fahrzeug und den gezeigten Produkten bei Supabase und löschen es nach ${CHAT_RETENTION_DAYS} Tagen. Damit das Gespräch beim Seitenwechsel erhalten bleibt, liegt es außerdem im Sitzungsspeicher Ihres Browsers, bis Sie den Tab schließen. Ihre IP-Adresse speichern wir nicht zum Gespräch; Upstash verarbeitet sie kurzzeitig, um die Zahl der Nachrichten zu begrenzen.`,
+    'Bitte geben Sie im Chat keine Zahlungsdaten ein; bezahlt wird nur an der Kasse. Erkannte Kartennummern und IBAN entfernen wir vor dem Speichern.',
+    'Fordern Sie im Chat einen Rückruf an, geht Ihre Angabe aus dem Formular (Telefonnummer und, sofern angegeben, Name und Postleitzahl) mit Fahrzeug und Anliegen an unser Team, nicht an Anthropic. Wir behandeln sie wie jede andere Anfrage (Abschnitt 9); die Telefonnummer steht bis zur Löschung auch beim gespeicherten Gespräch.',
+    'Sie müssen den Chat nicht nutzen: Sie erreichen uns auch per Telefon, WhatsApp oder E-Mail.',
+  ],
+};
+
+/** The privacy policy as shown: with the shop's own chat on, its section replaces the one about the ElevenLabs button. */
+export const datenschutzDe = (chatOn: boolean): LegalSection[] =>
+  chatOn ? [...DATENSCHUTZ_DE.filter((s) => !s.h.startsWith('12. ')), CHAT_DE] : DATENSCHUTZ_DE;
 
 // ---------------------------------------------------------------------------
 // Hinweise zur Batterieentsorgung (BattDG, VO (EU) 2023/1542)

@@ -1,8 +1,11 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { mollieKey as getMollieKey } from '@/lib/mollieKey';
 import { createClient } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/config/site.config';
 import { shippingFor, VAT_RATE } from '@/lib/catalog';
+import { COUPON_AMOUNT, COUPON_TERMS, couponApplies } from '@/lib/coupon';
+import { COUPON_REFUSAL, couponRefusal } from '@/lib/couponCode';
+import { SHIP_COUNTRIES, type ShipCountry } from '@/lib/money';
 import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
 /*
  * From lib/services, not lib/cart: cart.ts is a client module, and a server
@@ -10,6 +13,7 @@ import { getShopProductBySlug, overridesHealthy } from '@/lib/shopCatalog';
  * SERVICE_OPTIONS.includes() threw and every order 500'd.
  */
 import {
+  secondKeyDiscount,
   serviceTotal,
   SERVICE_LABEL,
   SERVICE_NEEDS,
@@ -21,7 +25,10 @@ import { inCoreArea } from '@/lib/serviceArea';
 import { MARKET } from '@/config/market';
 import { t } from '@/i18n';
 import { isB2B } from '@/lib/b2b';
-import { rateLimit, rateLimitConfigured, getClientIp, tooManyRequests } from '@/lib/rateLimit';
+import { companyNote, parseCompany } from '@/lib/company';
+import { marketingConsentGiven, proofIp } from '@/lib/marketing/consent';
+import { requestOrderConsent } from '@/lib/marketing/doubleOptIn';
+import { rateLimit, rateLimitConfigured, getClientIp } from '@/lib/rateLimit';
 
 /**
  * Creates an order and starts a Mollie payment.
@@ -59,7 +66,8 @@ const SERVICES = SERVICE_OPTIONS;
 
 const clean = (v: unknown, max: number): string | null => {
   if (typeof v !== 'string') return null;
-  const t = v.trim();
+  // No line breaks: a key code could otherwise add its own "Zakelijk:" line to the order note.
+  const t = v.replace(/\p{Cc}+/gu, ' ').trim();
   return t ? t.slice(0, max) : null;
 };
 
@@ -76,26 +84,39 @@ function orderNumber(): string {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const POSTCODE_NL = /^[1-9]\d{3}\s?[A-Za-z]{2}$/;
 const POSTCODE_BE = /^[1-9]\d{3}$/;
 
+/** For the failures a customer cannot fix: what to do now, never a technical reason. */
+const callUs = () => `${t('api.unreachable')} ${SITE_CONFIG.phone}`;
+
+/**
+ * A refusal the customer sees. Until this existed only a Mollie or database
+ * failure reached the log; a basket the shop would not sell, or a postcode it
+ * would not accept, left no trace, so "why did five checkouts fail yesterday"
+ * could not be answered. `code` and `detail` carry no customer data: field
+ * names and product slugs only.
+ */
+function refuse(status: number, code: string, error: string, detail?: unknown, extra?: Record<string, unknown>) {
+  console.warn('Checkout refused', JSON.stringify({ status, code, detail }));
+  return NextResponse.json({ error, code, ...extra }, { status });
+}
 
 export async function POST(request: Request) {
   // An unthrottled order endpoint in production is a config error, not a
   // degraded mode. A transient Upstash failure still lets orders through.
   if (!rateLimitConfigured && process.env.NODE_ENV === 'production') {
     console.error('Rate limiting not configured — refusing checkout');
-    return NextResponse.json({ error: 'Server configuration error' }, { status: 503 });
+    return refuse(503, 'not_configured', callUs());
   }
   const ip = getClientIp(request);
   const limit = await rateLimit(`checkout:${ip}`, RATE_LIMIT, RATE_WINDOW);
-  if (!limit.ok) return tooManyRequests(RATE_WINDOW);
+  if (!limit.ok) return refuse(429, 'rate_limited', t('api.tooMany'));
 
   let body: Record<string, unknown>;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Ongeldige aanvraag' }, { status: 400 });
+    return refuse(400, 'bad_request', t('api.badRequest'));
   }
 
   // Honeypot — answer 200 so a bot learns nothing, but create nothing.
@@ -108,20 +129,19 @@ export async function POST(request: Request) {
   // Without the office's overrides the feed would sell unpublished products at
   // prices nobody set. Refuse rather than guess.
   if (!(await overridesHealthy())) {
-    return NextResponse.json(
-      { error: `${t('api.unreachable')} ${SITE_CONFIG.phone}` },
-      { status: 503 }
-    );
+    return refuse(503, 'overrides_unreadable', callUs());
   }
 
   const incoming = Array.isArray(body.lines) ? (body.lines as IncomingLine[]) : [];
   if (!incoming.length) {
-    return NextResponse.json({ error: 'Winkelmand is leeg' }, { status: 400 });
+    return refuse(400, 'empty_basket', t('shop.cartEmpty'));
   }
 
   const items: {
-    slug: string; sku: string; supplierCode: string | null; title: string; quantity: number;
-    service: ServiceOption; unitPrice: number; surcharge: number; lineTotal: number;
+    slug: string; stockSlug: string; sku: string; supplierCode: string | null; title: string; quantity: number;
+    service: ServiceOption; unitPrice: number; surcharge: number; discount: number; lineTotal: number;
+    /** €5 welcome code, already taken off lineTotal. */
+    coupon?: number;
   }[] = [];
 
   // What the customer had in the basket but cannot buy now — said out loud,
@@ -157,15 +177,21 @@ export async function POST(request: Request) {
       continue;
     }
 
+    // A paid service this article is not sold with: say so, never quietly deliver the bare article instead.
+    if (SERVICES.includes(raw.service as ServiceOption) && !servicesFor(product.category).includes(raw.service as ServiceOption)) {
+      return refuse(400, 'service_not_offered', `${t('api.notOffered')} ${SERVICE_LABEL[raw.service as ServiceOption]} – ${product.titleNl}. ${t('api.adjustCart')}`, { slug, service: raw.service });
+    }
     const service =
-      SERVICES.includes(raw.service as ServiceOption) &&
-      servicesFor(product.category).includes(raw.service as ServiceOption)
+      SERVICES.includes(raw.service as ServiceOption)
         ? (raw.service as ServiceOption)
         : 'product_only';
     const surcharge = serviceTotal(service, quantity);
+    const discount = secondKeyDiscount(product.category, unitPrice, quantity);
 
     items.push({
       slug,
+      // product_overrides, where the counted stock lives, is keyed by the supplier's slug, not by the one in our address.
+      stockSlug: product.supplierSlug ?? product.slug,
       sku: product.id,
       // What the office orders at the supplier; stays in the order record, never shown to the customer.
       supplierCode: product.supplierCode ?? null,
@@ -174,27 +200,20 @@ export async function POST(request: Request) {
       service,
       unitPrice,
       surcharge,
-      lineTotal: Math.round((unitPrice * quantity + surcharge) * 100) / 100,
+      discount,
+      lineTotal: Math.round((unitPrice * quantity - discount + surcharge) * 100) / 100,
     });
   }
 
   if (unavailable.length) {
-    return NextResponse.json(
-      {
-        error: `Niet (meer) leverbaar: ${unavailable.join(', ')}. Pas uw winkelmand aan.`,
-        unavailable,
-      },
-      { status: 409 }
-    );
+    return refuse(409, 'unavailable', `${t('api.unavailable')} ${unavailable.join(', ')}. ${t('api.adjustCart')}`, unavailable, { unavailable });
   }
   if (!items.length) {
-    return NextResponse.json({ error: 'Geen geldige producten' }, { status: 400 });
+    return refuse(400, 'no_valid_products', t('api.noProducts'));
   }
 
-  const subtotal = Math.round(items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100;
-  const shipping = shippingFor(subtotal);
-  const totalInc = Math.round((subtotal + shipping) * 100) / 100;
-  const totalExVat = Math.round((totalInc / (1 + VAT_RATE)) * 100) / 100;
+  const articles = Math.round(items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100;
+  const country: ShipCountry = SHIP_COUNTRIES.find((c) => c === body.country) ?? SHIP_COUNTRIES[0];
 
   /* ── customer details ── */
 
@@ -206,31 +225,48 @@ export async function POST(request: Request) {
   const city = clean(body.city, 80);
 
   if (!email || !name || !street || !postcode || !city) {
-    return NextResponse.json({ error: 'Vul alle verplichte velden in' }, { status: 400 });
+    return refuse(400, 'missing_fields', t('api.required'));
   }
   if (!EMAIL.test(email)) {
-    return NextResponse.json({ error: 'Controleer uw e-mailadres' }, { status: 400 });
+    return refuse(400, 'bad_email', t('api.email'));
   }
+  const company = parseCompany(body.business, country);
+  if (typeof company === 'string') return refuse(400, 'bad_company', company);
+
+  /* ── the discount code, then the totals ── */
+
+  // The browser only sends a code it has shown as applied, so a code that does not hold stops the order: never charge more than was on screen.
+  const code = clean(body.coupon, 40);
+  if (code) {
+    if (!couponApplies(articles)) return refuse(400, 'coupon_minimum', `${COUPON_TERMS} ${t('coupon.err.remove')}`);
+    const why = await couponRefusal(email, code);
+    if (why) return refuse(why === 'unavailable' ? 503 : 400, `coupon_${why}`, `${COUPON_REFUSAL[why]} ${t('coupon.err.remove')}`);
+    // Booked on the line worth most, so the confirmation, the invoice and the order in the CRM all add up without a negative line.
+    const on = items.reduce((m, i) => (i.unitPrice * i.quantity > m.unitPrice * m.quantity ? i : m));
+    on.coupon = COUPON_AMOUNT;
+    on.lineTotal = Math.round((on.lineTotal - COUPON_AMOUNT) * 100) / 100;
+  }
+  const subtotal = Math.round((articles - (code ? COUPON_AMOUNT : 0)) * 100) / 100;
+  // On the amount before the code: €5 off must not cost somebody the free shipping.
+  const shipping = shippingFor(articles, country);
+  const totalInc = Math.round((subtotal + shipping) * 100) / 100;
+  const totalExVat = Math.round((totalInc / (1 + VAT_RATE)) * 100) / 100;
+
   /*
    * The postcode decides whether we can actually deliver, so it is checked
-   * against the market this build serves — not against the Netherlands by
+   * against the country the order goes to — not against the Netherlands by
    * default. Before this was market-aware the German shop rejected every
-   * German order here: a 5-digit postcode failed POSTCODE_NL and the customer
-   * was told to check a postcode that was perfectly correct.
+   * German order here: a 5-digit postcode failed the Dutch pattern and the
+   * customer was told to check a postcode that was perfectly correct.
+   *
+   * The country is the customer's choice, never guessed from the postcode:
+   * "1011" may be a Dutch one that is not finished.
    */
-  if (MARKET.id === 'nl') {
-    // Netherlands only for now (Belgium follows); a Belgian postcode gets a clear answer, not a parcel we cannot send for €4,99.
-    if (POSTCODE_BE.test(postcode)) {
-      return NextResponse.json({ error: 'Wij verzenden op dit moment alleen binnen Nederland. België volgt binnenkort.' }, { status: 400 });
-    }
-    if (!POSTCODE_NL.test(postcode)) {
-      return NextResponse.json({ error: 'Controleer uw postcode (bijv. 1234 AB)' }, { status: 400 });
-    }
+  if (country === 'BE') {
+    if (!POSTCODE_BE.test(postcode)) return refuse(400, 'bad_postcode', t('api.postcodeBe'));
+    if (items.some((i) => i.service === 'mobile_tech')) return refuse(400, 'no_technician_be', t('api.noTechBe'));
   } else if (!MARKET.postcodePattern.test(postcode)) {
-    return NextResponse.json(
-      { error: `Bitte prüfen Sie Ihre Postleitzahl (z. B. ${MARKET.postcodeExample})` },
-      { status: 400 },
-    );
+    return refuse(400, 'bad_postcode', `${t('api.postcode')} ${MARKET.postcodeExample}`);
   }
 
   const needsTechnician = items.some((i) => i.service === 'mobile_tech');
@@ -250,29 +286,24 @@ export async function POST(request: Request) {
    * the technician option, so a new service cannot slip past it.
    */
   const needsKenteken = items.some((i) => SERVICE_NEEDS[i.service].kenteken);
-  const needsOldKey = items.some((i) => SERVICE_NEEDS[i.service].oldKey);
 
-  const kenteken = clean(body.kenteken, 12);
+  // Germany asks for the 17-character FIN in this field, not a plate.
+  const kenteken = clean(body.kenteken, 20);
   if (needsKenteken && !kenteken) {
-    return NextResponse.json(
-      { error: 'Voor frezen, overzetten of programmeren hebben wij uw kenteken nodig' },
-      { status: 400 }
-    );
+    return refuse(400, 'kenteken_required', t('api.vehicle'));
   }
+  // The confirmation promises a call within one working day.
+  if (needsTechnician && !phone) return refuse(400, 'phone_required', t('api.phoneTech'));
+  const keyCode = clean(body.keyCode, 40);
+  // A blade is cut on a code, never on a plate: without one the order cannot be made (owner's rule, src/lib/services.ts).
+  if (items.some((i) => SERVICE_NEEDS[i.service].cut) && !keyCode) return refuse(400, 'keycode_required', t('api.keyCode'));
 
   /* ── fail closed without a payment provider ── */
 
   const mollieKey = getMollieKey();
   if (!mollieKey) {
     console.error('MOLLIE_API_KEY is not configured — refusing to create an order');
-    return NextResponse.json(
-      {
-        error:
-          'Online betalen is nog niet beschikbaar. Bel ons op ' +
-          `${SITE_CONFIG.phone} en wij ronden uw bestelling telefonisch af.`,
-      },
-      { status: 503 }
-    );
+    return refuse(503, 'no_payment_provider', `${t('api.payOffline')} ${SITE_CONFIG.phone}`);
   }
 
   const supabaseUrl =
@@ -281,7 +312,8 @@ export async function POST(request: Request) {
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.storage_SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !supabaseKey) {
-    return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
+    console.error('Supabase is not configured — refusing checkout');
+    return refuse(503, 'not_configured', callUs());
   }
 
   const supabase = createClient(supabaseUrl, supabaseKey);
@@ -300,10 +332,12 @@ export async function POST(request: Request) {
           status: 'pending',
           email,
           name,
-          phone,
+          phone: phone ?? '', // the German table has no null here, and the field is optional
           street,
           postcode: postcode.toUpperCase().replace(/\s+/g, ''),
           city,
+          // Only a shop with a choice of country has the column.
+          ...(SHIP_COUNTRIES.length > 1 ? { country } : {}),
           kenteken,
           items,
           subtotal_inc: subtotal,
@@ -321,7 +355,12 @@ export async function POST(request: Request) {
           market: MARKET.id,
           vat_rate: VAT_RATE,
           needs_technician: needsTechnician,
-          ...(byAppointment ? { internal_note: 'Monteur buiten vast werkgebied: op afspraak. Klant bellen om een datum te plannen.' } : {}),
+          // A key code can cut a key for this car, so it stays in the CRM: never in mail, Slack or the logs.
+          internal_note: [
+            company && companyNote(company),
+            byAppointment && 'Monteur buiten vast werkgebied: op afspraak. Klant bellen om een datum te plannen.',
+            keyCode && `Sleutelcode: ${keyCode}`,
+          ].filter(Boolean).join('\n') || null,
         },
       ])
       .select('id, order_number')
@@ -331,7 +370,7 @@ export async function POST(request: Request) {
 
     if (error || !order) {
       console.error('Order insert failed:', error);
-      return NextResponse.json({ error: 'Bestelling kon niet worden aangemaakt' }, { status: 500 });
+      return refuse(500, 'order_insert_failed', t('api.orderFailed'));
     }
     createdId = order.id;
 
@@ -360,8 +399,8 @@ export async function POST(request: Request) {
       console.error('Mollie rejected the payment', reason);
       await supabase.from('orders').update({ status: 'cancelled' }).eq('id', order.id);
       // Mollie's own title (e.g. "Unauthorized request") helps whoever reads the error; no key or customer data in it.
-      const title = (() => { try { const j = JSON.parse(reason); return [j.title, j.detail, j.field && `veld: ${j.field}`].filter(Boolean).join(' — '); } catch { return ''; } })();
-      return NextResponse.json({ error: 'Betaling kon niet worden gestart', mollie: title || undefined }, { status: 502 });
+      const title = (() => { try { const j = JSON.parse(reason); return [j.title, j.detail, j.field].filter(Boolean).join(' — '); } catch { return ''; } })();
+      return refuse(502, 'payment_rejected', t('co.err.noPayment'), undefined, { mollie: title || undefined });
     }
 
     createdId = null; // a payment exists now: never cancel this order from here on
@@ -373,27 +412,12 @@ export async function POST(request: Request) {
       .eq('id', order.id);
     if (idError) console.error('Could not store Mollie payment id', order.id, idError);
 
-    // A mobile-technician order is also a job for the service side, so it goes
-    // into the same leads table the rest of the site writes to.
-    if (needsTechnician || needsOldKey) {
-      await supabase.from('leads').insert([
-        {
-          brand: 'Webshop',
-          model: items.map((i) => i.title).join(', ').slice(0, 80),
-          // Which of the two brought this lead in — a call-out or a parcel.
-          service: needsTechnician
-            ? `${SERVICE_LABEL.mobile_tech}${byAppointment ? ' (op afspraak, buiten werkgebied)' : ''}`
-            : SERVICE_LABEL.send_in,
-          location: postcode,
-          postcode,
-          phone,
-          name,
-          email,
-          source: 'webshop_service',
-        },
-      ]).then(undefined, (e) => console.error('Lead insert failed', e));
+    // The optional box: only a request, confirmed by mail. After the answer has gone out, and it never throws, so it cannot hold up or break an order.
+    if (marketingConsentGiven(body.marketingConsent)) {
+      const orderId = order.id;
+      const from = proofIp(request.headers);
+      after(() => requestOrderConsent(orderId, email, from));
     }
-
 
     return NextResponse.json({
       orderNumber: order.order_number,
@@ -403,6 +427,6 @@ export async function POST(request: Request) {
     console.error('Checkout failed:', err);
     // No payment was started (or we never heard back): don't leave a pending order behind.
     if (createdId) await supabase.from('orders').update({ status: 'cancelled' }).eq('id', createdId).eq('status', 'pending').then(undefined, () => {});
-    return NextResponse.json({ error: 'Er ging iets mis' }, { status: 500 });
+    return refuse(500, 'failed', t('co.err.generic'));
   }
 }
