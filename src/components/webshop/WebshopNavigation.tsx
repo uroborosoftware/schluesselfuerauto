@@ -1,7 +1,7 @@
 'use client';
 import { t } from '@/i18n';
 import { slug, MARKET } from '@/config/market';
-import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
+import { formatPrice, FREE_SHIPPING_FROM, FREE_SHIPPING_FROM_BE, SHIP_COUNTRIES } from '@/lib/money';
 import { withBase } from '@/lib/base';
 import Link from 'next/link';
 import { readCart, CART_EVENT } from '@/lib/cart';
@@ -13,6 +13,11 @@ import { SITE_CONFIG } from '@/config/site.config';
 import { MENU, TOP_BRANDS } from '@/components/webshop/shopMenu';
 import { slugify } from '@/lib/utils';
 
+
+const Icon = ({ d }: { d: string }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+const PHONE = 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z';
 
 export default function WebshopNavigation() {
   const [cartCount, setCartCount] = useState(0);
@@ -66,6 +71,34 @@ export default function WebshopNavigation() {
         aria-label={t('nav.openMenu')}
       />
       
+      {/*
+        Why to trust us, above everything else. Every line is a fact the shop
+        keeps: the delivery time, the shipping rules from lib/money.ts, the legal 14
+        days and the Mollie methods we accept.
+      */}
+      <ul className="shop-usp" aria-label={t('nav.usp')}>
+        {/* The Google score belongs to the Dutch service business, so Germany shows the delivery time instead. */}
+        {MARKET.id === 'nl' ? (
+          <li>
+            <Link href="/#reviews">
+              <span className="shop-usp-stars" aria-hidden="true">★★★★★</span>
+              <span><strong>{SITE_CONFIG.rating.replace('.', ',')}</strong> <span className="shop-usp-op">op </span>Google</span>
+            </Link>
+          </li>
+        ) : (
+          <li><Icon d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2" /> <span><strong>3–5 {t('nav.usp.workdays')}</strong> {t('nav.usp.delivery')}</span></li>
+        )}
+        <li>
+          <Icon d="M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+          <span>
+            <strong>{t('nav.usp.freeShip')}</strong> {t('nav.usp.from')} {formatPrice(FREE_SHIPPING_FROM)}
+            {SHIP_COUNTRIES.includes('BE') && <span className="shop-usp-be"> · BE {t('nav.usp.from')} {formatPrice(FREE_SHIPPING_FROM_BE)}</span>}
+          </span>
+        </li>
+        <li className="shop-usp-return"><Icon d="M3 7v6h6M3 13a9 9 0 1 0 3-7.7L3 8" /> <span><strong>{t('nav.usp.days')}</strong> {t('nav.usp.withdraw')}</span></li>
+        <li className="shop-usp-pay"><Icon d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" /> <span>{t('nav.usp.payPre')} <strong>{t('nav.usp.pay')}</strong></span></li>
+      </ul>
+
       {/* Main White Bar */}
       <div className="shop-header-bar">
         
@@ -101,92 +134,33 @@ export default function WebshopNavigation() {
             placeholder={t('nav.search')} 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            /* 16px minimum: any smaller and iOS Safari zooms the page in when
-               the field takes focus, and it never zooms back out. */
-            style={{ width: '100%', minWidth: 0, padding: '0.7rem 0.9rem', border: '2px solid #94a3b8', borderRadius: '4px 0 0 4px', fontSize: '16px', outline: 'none' }}
+            aria-label={t('nav.search')}
           />
-          <button type="submit" aria-label={t('nav.searchBtn')} style={{ background: 'var(--shop-accent)', color: '#fff', border: 'none', padding: '0 1.5rem', borderRadius: '0 4px 4px 0', cursor: 'pointer' }}>
+          <button type="submit" aria-label={t('nav.searchBtn')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </button>
         </form>
 
-        {/* Right Icons */}
+        {/* Help, account, basket. On a phone the help block is its own row: a customer who sees who picks up, calls. */}
         <div className="shop-header-actions">
-          <Link href={`/${slug('account')}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', textDecoration: 'none', color: 'inherit' }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{t('nav.account')}</span>
+          <a href={`tel:${SITE_CONFIG.phoneTel}`} className="shop-help" aria-label={`${t('nav.helpCall')} ${SITE_CONFIG.phone}`}>
+            <span className="shop-help-face">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={withBase("/images/team/berkan-acarol-autosleutelspecialist-utrecht.webp")} alt="" width={1125} height={1525} />
+            </span>
+            <span className="shop-help-text"><strong>{t('nav.helpCall')}</strong>{SITE_CONFIG.phone}</span>
+            <span className="shop-help-icon"><Icon d={PHONE} /></span>
+          </a>
+          <Link href={`/${slug('account')}`} className="shop-action shop-action-account" aria-label={t('nav.account')}>
+            <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
+            <span>{t('nav.account')}</span>
           </Link>
-          <Link href={`/${slug('winkelmand')}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', textDecoration: 'none', color: 'var(--shop-accent)' }}>
-            <div style={{ position: 'relative' }}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-              {cartCount > 0 && (
-                <span style={{ position: 'absolute', top: '-6px', right: '-8px', background: 'var(--shop-accent)', color: '#fff', fontSize: '0.7rem', fontWeight: 800, borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{cartCount}</span>
-              )}
-            </div>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{t('nav.cart')}</span>
+          <Link href={`/${slug('winkelmand')}`} className="shop-action shop-action-cart" aria-label={`${t('nav.cart')}, ${cartCount} ${t('nav.items')}`}>
+            <Icon d="M9 22a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM20 22a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            <span>{t('nav.cart')}</span>
+            {cartCount > 0 && <b>{cartCount}</b>}
           </Link>
         </div>
-      </div>
-
-      {/*
-        Two bars under the search, in the order a customer needs them: who to
-        ask, then what it costs to get it here.
-
-        The phone number used to sit in a pill in an orange bar above the logo,
-        where it read as decoration. Here it is a person with a name, which is
-        what it actually is: Berkan picks up.
-
-        The panel expands from a checkbox, so it opens with or without
-        JavaScript — the same reason the menu does.
-      */}
-      <input type="checkbox" id="shop-expert-toggle" className="shop-expert-toggle" aria-label={t('nav.showContact')} />
-
-      <div className="shop-expert">
-        <label className="shop-expert-head" htmlFor="shop-expert-toggle">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={withBase("/images/team/berkan-acarol-autosleutelspecialist-utrecht.webp")}
-            alt=""
-            className="shop-expert-photo"
-          />
-          <span className="shop-expert-text">
-            <strong>{t('nav.callUs')}</strong>
-            <span>{t('nav.expert')}</span>
-          </span>
-          <svg className="shop-expert-caret" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </label>
-
-        <div className="shop-expert-panel">
-          {/*
-            One wrapper, deliberately: the collapse animates grid-template-rows
-            from 0fr, and with two children the second one lands in an implicit
-            auto row and stays visible — which is exactly what it did.
-          */}
-          <div className="shop-expert-panel-inner">
-          <a href={`tel:${SITE_CONFIG.phoneTel}`} className="shop-expert-action">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-            <span><strong>{SITE_CONFIG.phone}</strong> · {t('nav.reachable')}</span>
-          </a>
-          <a
-            href={`https://wa.me/${SITE_CONFIG.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shop-expert-action"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-            <span>{t('nav.waHelp')}</span>
-          </a>
-          </div>
-        </div>
-      </div>
-
-      {/* The real rule, from lib/money.ts: €4,99 shipping, free above
-          FREE_SHIPPING_FROM. Delivery-time text dropped on request — the
-          threshold itself stays. */}
-      <div className="shop-shipping-bar">
-        {t('home.freeShipHome')} {formatPrice(FREE_SHIPPING_FROM)}
       </div>
 
       {/*
@@ -236,15 +210,17 @@ export default function WebshopNavigation() {
                     <>
                       <div className="shop-nav-columns">
                         {group.columns.map((column) => (
-                          <div key={column.title ?? 'links'}>
+                          <div key={column.title ?? 'links'} className={column.look && `shop-nav-${column.look}`}>
                             {column.title && <p className="shop-nav-column-title">{column.title}</p>}
                             <ul>
                               {column.links.map((link) => (
                                 <li key={link.href}>
                                   <Link href={link.href} className="shop-nav-entry">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    {link.image && <img src={withBase(link.image)} alt="" width={48} height={48} loading="lazy" />}
                                     <span className="shop-nav-entry-label">
                                       {link.label}
-                                      <span className="shop-nav-count">{link.count}</span>
+                                      {link.count && <span className="shop-nav-count">{link.count}</span>}
                                     </span>
                                     {link.note && <span className="shop-nav-note">{link.note}</span>}
                                   </Link>
@@ -264,6 +240,11 @@ export default function WebshopNavigation() {
             </li>
           ))}
 
+          <li className="shop-nav-item">
+            <Link href={`/${slug('reparatie')}`} className="shop-nav-link">
+              {t('nav.repair')}
+            </Link>
+          </li>
           <li className="shop-nav-item">
             <Link href={`/${slug('aanbiedingen')}`} className="shop-nav-link shop-nav-link-accent">
               {t('nav.offers')}
@@ -304,21 +285,27 @@ export default function WebshopNavigation() {
                   {t('link.brands')}
                 </Link>
               ) : (
-                group.columns.flatMap((column) => column.links).map((link) => (
+                // The long brand lists go last, so the short links stay within reach of the thumb.
+                [...group.columns].sort((a, b) => Number(a.look === 'wide') - Number(b.look === 'wide')).flatMap((column) => column.links).map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     className="shop-menu-link"
                     onClick={() => setMenuOpen(false)}
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {link.image && <img src={withBase(link.image)} alt="" width={36} height={36} loading="lazy" style={{ objectFit: 'contain', marginRight: '.7rem' }} />}
                     {link.label}
-                    <span className="shop-menu-count">{link.count}</span>
+                    {link.count && <span className="shop-menu-count">{link.count}</span>}
                   </Link>
                 ))
               )}
             </details>
           ))}
 
+          <Link href={`/${slug('reparatie')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
+            {t('link.repair')}
+          </Link>
           <Link href={`/${slug('aanbiedingen')}`} className="shop-menu-link" onClick={() => setMenuOpen(false)}>
             {t('nav.offers')}
           </Link>

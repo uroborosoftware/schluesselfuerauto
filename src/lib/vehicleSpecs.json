@@ -383,11 +383,11 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 10,
+  "count": 9,
   "categories": {
    "accessoires": 1,
    "afstandsbedieningen": 3,
-   "behuizingen": 6
+   "behuizingen": 5
   }
  },
  "Dodge Ram ProMaster": {
@@ -633,10 +633,10 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 17,
+  "count": 16,
   "categories": {
    "afstandsbedieningen": 5,
-   "behuizingen": 12
+   "behuizingen": 11
   }
  },
  "Renault Symbol": {
@@ -1108,9 +1108,9 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 11,
+  "count": 10,
   "categories": {
-   "behuizingen": 8,
+   "behuizingen": 7,
    "afstandsbedieningen": 2,
    "accessoires": 1
   }
@@ -1133,9 +1133,9 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 10,
+  "count": 9,
   "categories": {
-   "behuizingen": 6,
+   "behuizingen": 5,
    "afstandsbedieningen": 4
   }
  },
@@ -1632,9 +1632,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 8,
+  "count": 7,
   "categories": {
-   "afstandsbedieningen": 5,
+   "afstandsbedieningen": 4,
    "behuizingen": 2,
    "smart-keys": 1
   }
@@ -1681,9 +1681,9 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 8,
+  "count": 7,
   "categories": {
-   "afstandsbedieningen": 5,
+   "afstandsbedieningen": 4,
    "behuizingen": 2,
    "smart-keys": 1
   }
@@ -2553,171 +2553,6 @@
    "afstandsbedieningen": 1
   }
  },
- "Fiat Fiorino": {
-  "make": "Fiat",
-  "model": "Fiorino",
-  "from": 2007,
-  "to": 9999,
-  "chips": [
-   "PCF7945A / PCF7953A",
-   "ID46",
-   "Delphi PCF7946",
-   "48",
-   "PCF7947 Delphi"
-  ],
-  "blades": [
-   "CY16 / CY24",
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 9,
-  "categories": {
-   "afstandsbedieningen": 5,
-   "behuizingen": 4
-  }
- },
- "Fiat Doblo": {
-  "make": "Fiat",
-  "model": "Doblo",
-  "from": 2009,
-  "to": 9999,
-  "chips": [
-   "PCF7945A / PCF7953A",
-   "ID46",
-   "48",
-   "ID48",
-   "PCF7947 Delphi"
-  ],
-  "blades": [
-   "CY16 / CY24",
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 13,
-  "categories": {
-   "afstandsbedieningen": 7,
-   "behuizingen": 6
-  }
- },
- "Fiat Grande Punto": {
-  "make": "Fiat",
-  "model": "Grande Punto",
-  "from": 2005,
-  "to": 9999,
-  "chips": [
-   "PCF7945A / PCF7953A",
-   "ID46",
-   "48",
-   "PCF7947 Delphi"
-  ],
-  "blades": [
-   "CY16 / CY24",
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 10,
-  "categories": {
-   "afstandsbedieningen": 5,
-   "behuizingen": 4,
-   "accessoires": 1
-  }
- },
- "Fiat Punto Evo": {
-  "make": "Fiat",
-  "model": "Punto Evo",
-  "from": 2009,
-  "to": 2012,
-  "chips": [
-   "PCF7945A / PCF7953A",
-   "48"
-  ],
-  "blades": [
-   "CY16 / CY24",
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 6,
-  "categories": {
-   "afstandsbedieningen": 2,
-   "behuizingen": 4
-  }
- },
- "Fiat Punto": {
-  "make": "Fiat",
-  "model": "Punto",
-  "from": 1999,
-  "to": 9999,
-  "chips": [
-   "PCF7945A / PCF7953A",
-   "ID46",
-   "48",
-   "ID48"
-  ],
-  "blades": [
-   "CY16 / CY24",
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 13,
-  "categories": {
-   "afstandsbedieningen": 6,
-   "behuizingen": 7
-  }
- },
- "Fiat Qubo": {
-  "make": "Fiat",
-  "model": "Qubo",
-  "from": 2008,
-  "to": 2020,
-  "chips": [
-   "PCF7945A / PCF7953A",
-   "48"
-  ],
-  "blades": [
-   "CY16 / CY24",
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 6,
-  "categories": {
-   "afstandsbedieningen": 2,
-   "behuizingen": 4
-  }
- },
- "Fiat 500": {
-  "make": "Fiat",
-  "model": "500",
-  "from": 2007,
-  "to": 2021,
-  "chips": [
-   "PCF7945A / PCF7953A",
-   "48"
-  ],
-  "blades": [
-   "CY16 / CY24",
-   "SIP22"
-  ],
-  "frequencies": [
-   "433 MHz"
-  ],
-  "count": 6,
-  "categories": {
-   "afstandsbedieningen": 2,
-   "behuizingen": 4
-  }
- },
  "Citroën C3": {
   "make": "Citroën",
   "model": "C3",
@@ -3221,10 +3056,10 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 15,
+  "count": 14,
   "categories": {
    "afstandsbedieningen": 4,
-   "behuizingen": 11
+   "behuizingen": 10
   }
  },
  "Nissan Kubistar": {
@@ -3241,10 +3076,10 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 6,
+  "count": 5,
   "categories": {
    "afstandsbedieningen": 1,
-   "behuizingen": 5
+   "behuizingen": 4
   }
  },
  "Volkswagen Golf VI": {
@@ -3264,10 +3099,10 @@
    "434 MHz",
    "433 MHz"
   ],
-  "count": 6,
+  "count": 5,
   "categories": {
    "behuizingen": 2,
-   "afstandsbedieningen": 3,
+   "afstandsbedieningen": 2,
    "smart-keys": 1
   }
  },
@@ -5652,10 +5487,10 @@
   "frequencies": [
    "433 MHz"
   ],
-  "count": 3,
+  "count": 2,
   "categories": {
    "afstandsbedieningen": 1,
-   "behuizingen": 2
+   "behuizingen": 1
   }
  },
  "Chrysler 300": {
@@ -5988,6 +5823,75 @@
    "accessoires": 1
   }
  },
+ "Fiat Doblo": {
+  "make": "Fiat",
+  "model": "Doblo",
+  "from": 2009,
+  "to": 9999,
+  "chips": [
+   "ID46",
+   "48",
+   "ID48",
+   "PCF7947 Delphi"
+  ],
+  "blades": [
+   "SIP22"
+  ],
+  "frequencies": [
+   "433 MHz"
+  ],
+  "count": 12,
+  "categories": {
+   "afstandsbedieningen": 6,
+   "behuizingen": 6
+  }
+ },
+ "Fiat Fiorino": {
+  "make": "Fiat",
+  "model": "Fiorino",
+  "from": 2007,
+  "to": 9999,
+  "chips": [
+   "ID46",
+   "Delphi PCF7946",
+   "48",
+   "PCF7947 Delphi"
+  ],
+  "blades": [
+   "SIP22"
+  ],
+  "frequencies": [
+   "433 MHz"
+  ],
+  "count": 8,
+  "categories": {
+   "afstandsbedieningen": 4,
+   "behuizingen": 4
+  }
+ },
+ "Fiat Grande Punto": {
+  "make": "Fiat",
+  "model": "Grande Punto",
+  "from": 2005,
+  "to": 9999,
+  "chips": [
+   "ID46",
+   "48",
+   "PCF7947 Delphi"
+  ],
+  "blades": [
+   "SIP22"
+  ],
+  "frequencies": [
+   "433 MHz"
+  ],
+  "count": 9,
+  "categories": {
+   "afstandsbedieningen": 4,
+   "behuizingen": 4,
+   "accessoires": 1
+  }
+ },
  "Alfa Romeo MiTo": {
   "make": "Alfa Romeo",
   "model": "MiTo",
@@ -6075,6 +5979,28 @@
   "categories": {
    "afstandsbedieningen": 3,
    "behuizingen": 4
+  }
+ },
+ "Fiat Punto": {
+  "make": "Fiat",
+  "model": "Punto",
+  "from": 1999,
+  "to": 9999,
+  "chips": [
+   "ID46",
+   "48",
+   "ID48"
+  ],
+  "blades": [
+   "SIP22"
+  ],
+  "frequencies": [
+   "433 MHz"
+  ],
+  "count": 12,
+  "categories": {
+   "afstandsbedieningen": 5,
+   "behuizingen": 7
   }
  },
  "Peugeot Boxer": {
@@ -7581,6 +7507,26 @@
    "behuizingen": 3
   }
  },
+ "Fiat 500": {
+  "make": "Fiat",
+  "model": "500",
+  "from": 2007,
+  "to": 2021,
+  "chips": [
+   "48"
+  ],
+  "blades": [
+   "SIP22"
+  ],
+  "frequencies": [
+   "433 MHz"
+  ],
+  "count": 6,
+  "categories": {
+   "behuizingen": 4,
+   "afstandsbedieningen": 2
+  }
+ },
  "Fiat 500L": {
   "make": "Fiat",
   "model": "500L",
@@ -7616,6 +7562,46 @@
   "make": "Fiat",
   "model": "Panda",
   "from": 2011,
+  "to": 2020,
+  "chips": [
+   "48"
+  ],
+  "blades": [
+   "SIP22"
+  ],
+  "frequencies": [
+   "433 MHz"
+  ],
+  "count": 5,
+  "categories": {
+   "behuizingen": 4,
+   "afstandsbedieningen": 1
+  }
+ },
+ "Fiat Punto Evo": {
+  "make": "Fiat",
+  "model": "Punto Evo",
+  "from": 2009,
+  "to": 2012,
+  "chips": [
+   "48"
+  ],
+  "blades": [
+   "SIP22"
+  ],
+  "frequencies": [
+   "433 MHz"
+  ],
+  "count": 5,
+  "categories": {
+   "behuizingen": 4,
+   "afstandsbedieningen": 1
+  }
+ },
+ "Fiat Qubo": {
+  "make": "Fiat",
+  "model": "Qubo",
+  "from": 2008,
   "to": 2020,
   "chips": [
    "48"
@@ -8242,19 +8228,6 @@
   "count": 1,
   "categories": {
    "afstandsbedieningen": 1
-  }
- },
- "Nissan Interstar": {
-  "make": "Nissan",
-  "model": "Interstar",
-  "from": 2000,
-  "to": 2010,
-  "chips": [],
-  "blades": [],
-  "frequencies": [],
-  "count": 5,
-  "categories": {
-   "behuizingen": 5
   }
  },
  "Smart Roadster": {
@@ -9013,6 +8986,19 @@
   "count": 1,
   "categories": {
    "behuizingen": 1
+  }
+ },
+ "Nissan Interstar": {
+  "make": "Nissan",
+  "model": "Interstar",
+  "from": 2000,
+  "to": 2010,
+  "chips": [],
+  "blades": [],
+  "frequencies": [],
+  "count": 4,
+  "categories": {
+   "behuizingen": 4
   }
  },
  "Nissan Primastar": {

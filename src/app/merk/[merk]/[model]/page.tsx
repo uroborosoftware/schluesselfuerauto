@@ -13,12 +13,17 @@ import { modelPage } from '@/lib/models';
 import { isConsumerProduct } from '@/lib/focus';
 import { withBase } from '@/lib/base';
 import { SITE_CONFIG } from '@/config/site.config';
+import ContentBlocks from '@/components/webshop/ContentBlocks';
+import { MODEL_TEXTS } from '@/content/modelTexts';
+import { MODEL_TEXTS_DE } from '@/content/de/modelTexts';
+import advies from '../../../advies/Advies.module.css';
 import s from './ModelPage.module.css';
 
 export const revalidate = 3600;
 
 // The German page is its own text, not a translation: no plate search and no technician in Germany.
 const DE = MARKET.id === 'de';
+const TEXTS = DE ? MODEL_TEXTS_DE : MODEL_TEXTS;
 
 type Props = { params: Promise<{ merk: string; model: string }> };
 
@@ -30,11 +35,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return {};
   const from = Math.min(...page.products.map((p) => p.price!).filter(Boolean));
   const name = `${page.make} ${page.model}`;
+  const text = TEXTS[`${page.makeSlug}/${page.modelSlug}`];
   return {
-    title: DE ? `Autoschlüssel für ${name} kaufen` : `Sleutel voor ${name} kopen`,
-    description: DE
+    title: text?.title ?? (DE ? `Autoschlüssel für ${name} kaufen` : `Sleutel voor ${name} kopen`),
+    description: text?.description ?? (DE
       ? `${page.products.length} Autoschlüssel, Gehäuse und Funkschlüssel für ${name}, ab ${formatPrice(from)}. Versandkostenfrei ab ${formatPrice(FREE_SHIPPING_FROM)}.`
-      : `${page.products.length} autosleutels, behuizingen en afstandsbedieningen voor de ${name}, vanaf ${formatPrice(from)}. Zoek op kenteken, gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)}.`,
+      : `${page.products.length} autosleutels, behuizingen en afstandsbedieningen voor de ${name}, vanaf ${formatPrice(from)}. Zoek op kenteken, gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)}.`),
     alternates: {
       canonical: `${SITE_CONFIG.domain}/${slug('merk')}/${page.makeSlug}/${page.modelSlug}`,
       languages: alternatesFor(['merk', page.makeSlug, page.modelSlug]),
@@ -44,8 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ModelPage({ params }: Props) {
   const { merk, model } = await params;
-  const page = modelPage((await getShopProducts()).filter(isConsumerProduct), merk, model);
+  const all = (await getShopProducts()).filter(isConsumerProduct);
+  const page = modelPage(all, merk, model);
   if (!page) notFound();
+  const text = TEXTS[`${page.makeSlug}/${page.modelSlug}`];
+  const alsoFits = (text?.alsoFits ?? []).flatMap((slug) => all.find((p) => p.urlSlug === slug) ?? [])
+    .filter((p) => !page.products.includes(p));
 
   const name = `${page.make} ${page.model}`;
   const prices = page.products.map((p) => p.price!).filter(Boolean);
@@ -74,7 +84,7 @@ export default async function ModelPage({ params }: Props) {
     ? `Für ${name} haben wir ${page.products.length} Artikel: ${typeText}. Alle Preise inkl. MwSt., zzgl. Versand, Lieferung in 3–5 Werktagen.`
     : `Voor de ${name} hebben wij ${page.products.length} artikelen: ${typeText}. Alle prijzen inclusief btw, levering in 3–5 werkdagen.`;
 
-  const faq = DE ? [
+  const generatedFaq = DE ? [
     { q: `Welche Schlüssel und Teile gibt es für ${name}?`, a: answer },
     ...(blades.length ? [{ q: `Welchen Schlüsselbart hat ${name}?`, a: `Die Schlüssel für ${name} in unserem Sortiment haben den Bart ${blades.join(', ')}. Welchen Ihr Fahrzeug hat, hängt von Baujahr und Ausführung ab; vergleichen Sie mit Ihrem jetzigen Schlüssel.` }] : []),
     ...(freqs.length ? [{ q: `Auf welcher Frequenz funkt der Schlüssel für ${name}?`, a: `${freqs.join(' oder ')}, je nach Baujahr und Ausführung. Wählen Sie einen Schlüssel mit derselben Frequenz wie Ihr jetziger.` }] : []),
@@ -97,6 +107,8 @@ export default async function ModelPage({ params }: Props) {
     { q: 'Kunnen jullie de sleutel ook frezen en de elektronica overzetten?', a: `Ja. Frezen op uw sleutelcode kost ${formatPrice(SERVICE_SURCHARGE.cut_only)}, de elektronica uit uw oude sleutel overzetten ${formatPrice(SERVICE_SURCHARGE.send_in)}. Liever alles in één keer bij u aan huis? Onze monteur komt voor ${formatPrice(SERVICE_SURCHARGE.mobile_tech)}.` },
     { q: 'Hoe snel heb ik hem?', a: `Binnen 3–5 werkdagen in huis, met track & trace. Gratis verzending vanaf ${formatPrice(FREE_SHIPPING_FROM)} en 14 dagen bedenktijd.` },
   ];
+  const ownFaq = text?.faq ?? [];
+  const faq = [...ownFaq, ...generatedFaq.filter((g) => !ownFaq.some((f) => f.q === g.q))];
 
   const base = SITE_CONFIG.domain;
   const jsonLd = [
@@ -133,7 +145,7 @@ export default async function ModelPage({ params }: Props) {
           </nav>
           <div className={s.heroGrid}>
             <div>
-              <h1>{DE ? <>Schlüssel &amp; Gehäuse für {name}</> : <>Sleutels &amp; behuizingen voor de {name}</>}</h1>
+              <h1>{text?.h1 ?? (DE ? `Schlüssel & Gehäuse für ${name}` : `Sleutels & behuizingen voor de ${name}`)}</h1>
               <p className={s.lead}>
                 {DE
                   ? <>{page.products.length} Artikel für {name}, ab <b>{formatPrice(from)}</b>: {typeText}. Vergleichen Sie mit Ihrem jetzigen Schlüssel oder wählen Sie unten.</>
@@ -154,6 +166,7 @@ export default async function ModelPage({ params }: Props) {
 
       <div className={s.wrap}>
         <nav className={s.jump} aria-label={DE ? 'Arten' : 'Soorten'}>
+          {text && <a href="#uitleg">{DE ? 'Welchen brauchen Sie?' : 'Welke heeft u nodig?'}</a>}
           {ordered.map(([cat, list]) => (
             <a key={cat} href={`#${cat}`}>{facetLabel('category', cat)} <span>{list.length}</span></a>
           ))}
@@ -180,6 +193,40 @@ export default async function ModelPage({ params }: Props) {
             </div>
           </section>
         ))}
+
+        {alsoFits.length > 0 && (
+          <section className={s.group}>
+            <h2>{DE ? 'Passt auch für' : 'Ook voor de'} {name}</h2>
+            <div className={s.grid}>
+              {alsoFits.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  slug={p.slug}
+                  urlSlug={p.urlSlug}
+                  title={p.titleNl}
+                  category={facetLabel('category', p.category ?? 'overig')}
+                  categorySlug={p.category}
+                  price={formatPrice(p.price)}
+                  amount={p.price}
+                  img={p.image ?? withBase('/images/product-placeholder.svg')}
+                  inStock={p.inStock}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {text && (
+          <article id="uitleg" className={`${advies.body} ${s.text}`}>
+            <p>{text.intro}</p>
+            {text.sections.map((sec) => (
+              <section key={sec.h2}>
+                <h2>{sec.h2}</h2>
+                <ContentBlocks blocks={sec.blocks} />
+              </section>
+            ))}
+          </article>
+        )}
 
         <section className={s.faq}>
           <h2>{DE ? `Häufige Fragen zu Schlüsseln für ${name}` : `Veelgestelde vragen over sleutels voor de ${name}`}</h2>

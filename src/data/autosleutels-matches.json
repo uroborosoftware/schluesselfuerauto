@@ -38,20 +38,6 @@
   ],
   "verified": "visual side-by-side, 2026-10-11"
  },
- "funkschluessel-gehaeuse-kompatibel-fuer-opel-oprc108": {
-  "code": "OPE104C",
-  "source": "https://www.autosleutels.info/automerken/opel-sleutels-en-behuizingen/sleutelbehuizingen-340691573?product_id=5973",
-  "fitment": [
-   {
-    "make": "Opel",
-    "model": "Astra K",
-    "from": 2017,
-    "to": null
-   }
-  ],
-  "verified": "visual side-by-side, 2026-10-11",
-  "image": "/images/products/asi_ope104c.webp"
- },
  "funkschluessel-gehaeuse-kompatibel-fuer-mitsubishi-mitrc101": {
   "code": "MIT118",
   "source": "https://www.autosleutels.info/automerken/mitsubishi-nl/sleutelbehuizingen-1280894092?product_id=5727",
@@ -1769,31 +1755,6 @@
     "model": "Toledo",
     "from": 2001,
     "to": 2003
-   }
-  ],
-  "verified": "visual side-by-side, 2026-10-11"
- },
- "funkschluessel-kompatibel-fuer-volkswagen-vvr115": {
-  "code": "VX133-202AJ",
-  "source": "https://www.autosleutels.info/automerken/volkswagen-sleutels-en-behuizingen/sleutels-met-electronica-1918190022?product_id=3579",
-  "fitment": [
-   {
-    "make": "Volkswagen",
-    "model": "Golf VI",
-    "from": null,
-    "to": null
-   },
-   {
-    "make": "Škoda",
-    "model": "Superb",
-    "from": 2011,
-    "to": 2015
-   },
-   {
-    "make": "Škoda",
-    "model": "Yeti",
-    "from": 2013,
-    "to": 2017
    }
   ],
   "verified": "visual side-by-side, 2026-10-11"
@@ -4945,56 +4906,6 @@
    }
   ],
   "verified": "visual side-by-side, 2026-10-11"
- },
- "funkschluessel-gehaeuse-kompatibel-fuer-renault-rnrc110": {
-  "code": "AF1129",
-  "source": "accessfobs: Remote Key Case for Renault Megane Clio Kangoo 1 Button",
-  "fitment": [
-   {
-    "make": "Renault",
-    "model": "Megane",
-    "from": 1998,
-    "to": 2002
-   },
-   {
-    "make": "Renault",
-    "model": "Clio",
-    "from": 1998,
-    "to": 2007
-   },
-   {
-    "make": "Renault",
-    "model": "Kangoo",
-    "from": 1998,
-    "to": 2007
-   },
-   {
-    "make": "Opel",
-    "model": "Movano",
-    "from": 1997,
-    "to": 2010
-   },
-   {
-    "make": "Opel",
-    "model": "Vivaro",
-    "from": 2002,
-    "to": 2014
-   },
-   {
-    "make": "Nissan",
-    "model": "Interstar",
-    "from": 2000,
-    "to": 2004
-   },
-   {
-    "make": "Nissan",
-    "model": "Kubistar",
-    "from": 2000,
-    "to": 2003
-   }
-  ],
-  "verified": "visual side-by-side, 2026-10-11",
-  "image": "/images/products/key-cases_242650087451.jpg"
  },
  "funkschluessel-5-tasten-kompatibel-fuer-jaguar-jag151": {
   "battery": "CR2032",

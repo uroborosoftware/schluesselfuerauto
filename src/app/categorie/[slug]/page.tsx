@@ -4,6 +4,8 @@ import CatalogPage from '../../catalogus/page';
 import { catalogMetadata } from '../../catalogus/meta';
 import { permanentRedirect } from 'next/navigation';
 import { isProCategory } from '@/lib/focus';
+import { isMakeCategory } from '@/lib/makeCategory';
+import MakeTiles from '@/components/webshop/MakeTiles';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -35,5 +37,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     const qs = rest.toString();
     permanentRedirect(`/${marketSlug('categorie')}/${encodeURIComponent(categorySlug(asked))}${qs ? `?${qs}` : ''}`);
   }
-  return CatalogPage({ searchParams: Promise.resolve({ ...sp, category: slug }) });
+  const catalog = await CatalogPage({ searchParams: Promise.resolve({ ...sp, category: slug }) });
+  // First the make, as long as the visitor has not narrowed anything down yet.
+  return isMakeCategory(slug) && Object.values(sp).every((v) => !v) ? <><MakeTiles category={slug} />{catalog}</> : catalog;
 }

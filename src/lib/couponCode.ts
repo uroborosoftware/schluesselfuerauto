@@ -1,8 +1,8 @@
 import 'server-only';
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import { MARKET } from '@/config/market';
 import { t } from '@/i18n';
-import { couponEmail } from '@/lib/coupon';
+import { couponEmail, isPersonalCode } from '@/lib/coupon';
 import { consentReady } from '@/lib/marketing/store';
 import { reviewsDb } from '@/lib/reviews';
 
@@ -45,7 +45,28 @@ const belongsTo = (email: string, code: string): boolean => {
   return want !== '' && want.length === given.length && timingSafeEqual(Buffer.from(want), Buffer.from(given));
 };
 
+/**
+ * SHA-256 of each KUNDE code without the dash. One line per code; each works for one paid order.
+ * Empty on purpose: the codes of the Dutch shop stay there, or each would work once in both.
+ */
+const PERSONAL_CODES = new Set<string>([]);
+
+async function personalRefusal(code: string): Promise<keyof typeof COUPON_REFUSAL | null> {
+  if (!PERSONAL_CODES.has(createHash('sha256').update(bare(code)).digest('hex'))) return 'wrong';
+  const db = reviewsDb();
+  if (!db) return 'unavailable';
+  const { data, error } = await db.from('orders').select('id')
+    .contains('items', JSON.stringify([{ couponCode: bare(code) }]))
+    .not('status', 'in', '(pending,cancelled)').limit(1);
+  if (error) { console.error('Coupon check failed', error.code); return 'unavailable'; }
+  return data?.length ? 'used' : null;
+}
+
+/** What is kept on the order line for a personal code, so it cannot be used twice. */
+export const personalCodeMark = (code: string) => (isPersonalCode(code) ? { couponCode: bare(code) } : {});
+
 export const COUPON_REFUSAL = {
+  wrong: t('coupon.err.wrong'),
   unknown: t('coupon.err.unknown'),
   used: t('coupon.err.used'),
   unavailable: t('coupon.err.unavailable'),
@@ -53,6 +74,7 @@ export const COUPON_REFUSAL = {
 
 /** Null when the code may be used; otherwise why not. An unpaid or cancelled order does not use it up. */
 export async function couponRefusal(email: string, code: string): Promise<keyof typeof COUPON_REFUSAL | null> {
+  if (isPersonalCode(code)) return personalRefusal(code);
   const db = reviewsDb();
   if (!db || !couponCode(email)) return 'unavailable';
   if (!belongsTo(email, code)) return 'unknown';

@@ -11,7 +11,7 @@ import { REST } from './products/rest';
 
 const CORE: Record<string, string> = {
   'funkschluessel-kompatibel-fuer-volkswagen-vvr104':
-    'Voor de Volkswagen Transporter (2011–2016) en Amarok: een complete klapsleutel met drie knoppen op 434 MHz, met 48-transponder en HU66-baard. Is uw huidige sleutel kwijt of reageert hij niet meer, dan is dit de vervanger. De baard wordt op uw slot gefreesd en de sleutel op uw bus ingeleerd.',
+    'Voor de Volkswagen Transporter (2011–2016) en Amarok: een complete klapsleutel met twee knoppen op 434 MHz, met 48-transponder en HU66-baard. Is uw huidige sleutel kwijt of reageert hij niet meer, dan is dit de vervanger. De baard wordt op uw slot gefreesd en de sleutel op uw bus ingeleerd.',
   'funkschluessel-gehaeuse-kompatibel-fuer-volkswagen-vvrc111':
     'Een nieuwe behuizing met twee knoppen voor de klapsleutel van onder meer de Golf, Tiguan en Touareg. Versleten knoppen of een gebroken kast? Zet uw eigen printplaat en baard over — de auto herkent de sleutel daarna gewoon, zonder opnieuw programmeren.',
   'funkschluessel-kompatibel-fuer-volkswagen-vagr110':

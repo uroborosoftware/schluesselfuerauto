@@ -11,6 +11,7 @@
 
 import {
   isFitmentLine,
+  comesWithoutChip,
   isEmptyShell,
   tidyFrequency,
   tidyChip,
@@ -99,7 +100,9 @@ export function descriptionHtmlDe(product, classification, { fitment, xrefs, too
 
   const lead = isEmptyShell(product)
     ? 'Leerschlüssel ohne Transponderchip. Sie setzen den Chip aus Ihrem jetzigen Schlüssel um – das Fahrzeug muss danach nicht neu angelernt werden.'
-    : LEAD_DE[category] ?? null;
+    : category === 'afstandsbedieningen' && comesWithoutChip(product)
+      ? 'Funkschlüssel mit Gehäuse, Elektronik und Schlüsselbart, ohne Transponderchip. Achtung: Ohne Chip startet das Fahrzeug nicht. Sie setzen den Chip aus Ihrem alten Schlüssel um oder lassen einen neuen anlernen. Er wird an Ihrem Fahrzeug angelernt.'
+      : LEAD_DE[category] ?? null;
   if (lead) parts.push(`<p>${escape(lead)}</p>`);
 
   // The supplier writes German already: their own lines, minus fitment (printed as its own block) and noise.

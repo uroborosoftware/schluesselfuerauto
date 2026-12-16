@@ -353,6 +353,29 @@ check('REAL: no price is zero or negative and every link points at the shop', ()
   }
 });
 
+check('REAL: highlights come in twos or more and at most six, details are short, and no supplier code or price is in them', () => {
+  for (const i of items) {
+    assert.ok(i.highlights.length !== 1 && i.highlights.length <= 6, i.id);
+    assert.equal(new Set(i.details.map(([n]) => n)).size, i.details.length, i.id);
+    for (const t of [...i.highlights, ...i.details.map(([, v]) => v)]) {
+      assert.ok(t.length > 0 && t.length <= 150, `${i.id}: ${t}`);
+      assert.ok(!/€|gratis|korting|[<>]|undefined|9999/i.test(t), `${i.id}: ${t}`);
+    }
+  }
+  for (const p of shop) {
+    const i = items.find((x) => x.link === `${SITE_CONFIG.domain}/product/${p.urlSlug}`);
+    if (i && p.supplierCode && p.supplierCode.length >= 5) assert.ok(!i.highlights.join(' ').includes(p.supplierCode), i.id);
+  }
+});
+
+if (process.env.SAMPLE) {
+  const of = (c: string) => items.filter((i) => i.customLabel0 === c);
+  for (const c of new Set(items.map((i) => i.customLabel0!))) {
+    console.log(c, of(c).length, 'with highlights', of(c).filter((i) => i.highlights.length).length, 'with details', of(c).filter((i) => i.details.length).length);
+    for (const i of [of(c)[3], of(c)[20]]) if (i) console.log('  ', i.title, JSON.stringify(i.highlights), JSON.stringify(i.details));
+  }
+}
+
 const withBrand = items.filter((i) => i.brand).length;
 console.log(
   `feed: ${items.length} items (${withBrand} with a brand, ${items.length - withBrand} without), ` +

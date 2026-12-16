@@ -2,8 +2,10 @@ import { MARKET, slug } from '@/config/market';
 import { SITE_CONFIG } from '@/config/site.config';
 import { categoryLabel, getProducts, type CatalogProduct } from '@/lib/catalog';
 import { isConsumerProduct } from '@/lib/focus';
+import { byDemand, demandRank } from '@/lib/modelDemand';
 import { SHIP_COUNTRIES, shippingFor } from '@/lib/money';
 import { bladeProfile, makerPartNumber, replacesNumber } from '@/lib/partNumbers';
+import { specLabel, specValue } from '@/lib/specs';
 import type { ShopProduct } from '@/lib/shopCatalog';
 
 /*
@@ -38,7 +40,7 @@ export type ShopFeedProduct = Pick<
   ShopProduct,
   | 'id' | 'slug' | 'urlSlug' | 'titleNl' | 'descriptionNl' | 'category' | 'makes' | 'manufacturer'
   | 'price' | 'image' | 'images' | 'cleanPhoto' | 'articleCode' | 'supplierCode' | 'blade'
->;
+> & Partial<Pick<ShopProduct, 'specs' | 'fitment'>>;
 
 export interface FeedItem {
   id: string;
@@ -51,11 +53,16 @@ export interface FeedItem {
   brand: string | null;
   mpn: string | null;
   identifierExists: 'no' | null;
+  multipack: string | null;
   productType: string | null;
   customLabel0: string | null;
   customLabel1: string | null;
+  customLabel2: string | null;
+  customLabel3: string | null;
   /** One price per country the shop ships to. */
   shipping: { country: string; price: string }[];
+  highlights: string[];
+  details: [string, string][];
 }
 
 /** Why a product is not in the feed. Counted by the check script. */
@@ -172,9 +179,66 @@ function feedDescription(p: ShopFeedProduct): string {
   ].filter(Boolean).join(' ').slice(0, 5000);
 }
 
+/** Specification rows a buyer searches or filters on; the rest (article number, material) says nothing to Google. */
+const DETAIL_NAME: Record<string, string> = {
+  'Aantal knoppen': 'Aantal knoppen',
+  Frequentie: 'Frequentie',
+  Transponder: 'Transponder',
+  Sleutelbaard: 'Sleutelbaard',
+  Sleutelrohling: 'Sleutelbaard',
+  Kleur: 'Kleur',
+};
+
+function feedDetails(p: ShopFeedProduct): [string, string][] {
+  const rows = new Map<string, string>();
+  for (const [label, value] of p.specs ?? []) {
+    const name = DETAIL_NAME[label];
+    const text = plain(value ?? '');
+    if (name && text && !/^zonder$/i.test(text) && text.length <= 150 && !rows.has(name)) rows.set(name, text);
+  }
+  return [...rows].map(([name, value]) => [specLabel(name), specValue(value)]);
+}
+
+/** "Fiat 500, Panda, Ford Ka": the models it fits, most searched first, whole names up to Google's 100 characters. */
+function modelLabel(p: ShopFeedProduct): string | null {
+  let label = '';
+  let make = '';
+  const seen = new Set<string>();
+  for (const f of byDemand((p.fitment ?? []).filter((x) => x.model))) {
+    const name = `${f.make} ${f.model}`;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const next = `${label}${label && ', '}${f.make === make ? f.model : name}`;
+    if (next.length > 100) break;
+    label = next;
+    make = f.make;
+  }
+  // The supplier names no model for about half the parts: then the makes, never a guessed model.
+  return label || p.makes.join(', ').slice(0, 100).replace(/, [^,]*$/, (t) => (p.makes.join(', ').length > 100 ? '' : t)) || null;
+}
+
+/** Short facts under the product on Google. At least two or none at all (Google's rule); no price, delivery or sales talk. */
+function feedHighlights(p: ShopFeedProduct, details: [string, string][]): string[] {
+  const d = new Map(details);
+  const fits = byDemand((p.fitment ?? []).filter((f) => f.model)).map((f) =>
+    `${DE ? 'Passend für' : 'Geschikt voor'} ${f.make} ${f.model}${f.from ? (f.to && f.to < 9999 ? ` (${f.from}–${f.to})` : ` (${DE ? 'ab' : 'vanaf'} ${f.from})`) : ''}`);
+  const buttons = d.get(specLabel('Aantal knoppen'));
+  const needsLearning = ['afstandsbedieningen', 'smart-keys', 'transpondersleutels'].includes(p.category ?? '') && !/zonder chip|lege behuizing|ohne (Transponder)?chip|Leergehäuse/i.test(p.titleNl);
+  const all = [
+    ...(fits.length ? [...new Set(fits)].slice(0, 3) : p.makes.length ? [`${DE ? 'Passend für' : 'Geschikt voor'} ${p.makes.slice(0, 5).join(', ')}`] : []),
+    buttons && (buttons === '1' ? (DE ? '1 Taste' : '1 knop') : `${buttons} ${DE ? 'Tasten' : 'knoppen'}`),
+    d.has(specLabel('Frequentie')) && `${specLabel('Frequentie')} ${d.get(specLabel('Frequentie'))}`,
+    d.has('Transponder') && `Transponder ${d.get('Transponder')}`,
+    p.category === 'behuizingen' && /behuizing|gehäuse/i.test(p.titleNl) && (DE ? 'Leeres Gehäuse: Die Elektronik aus Ihrem alten Schlüssel wird umgesetzt' : 'Lege behuizing: de elektronica uit uw oude sleutel gaat erin over'),
+    needsLearning && (DE ? 'Muss am Fahrzeug angelernt werden, bevor der Schlüssel funktioniert' : 'Moet op uw auto worden ingeleerd voordat de sleutel werkt'),
+  ].filter((t): t is string => typeof t === 'string' && t.length <= 150);
+  return all.length >= 2 ? all.slice(0, 6) : [];
+}
+
 export function feedItem(p: ShopFeedProduct, ambiguous: Set<string>): FeedItem {
   const price = p.price!;
   const brand = p.manufacturer?.trim() || null;
+  const details = feedDetails(p);
   return {
     id: feedId(p, ambiguous),
     title: feedTitle(p),
@@ -186,10 +250,16 @@ export function feedItem(p: ShopFeedProduct, ambiguous: Set<string>): FeedItem {
     brand,
     mpn: makerPartNumber(p),
     identifierExists: brand ? null : 'no',
+    // We make the packs ourselves; Google wants the number said.
+    multipack: p.category === 'batterijen' ? p.titleNl.match(/, (\d+) (?:stuks|verpakkingen|Stück|Packungen)$/)?.[1] ?? null : null,
     productType: p.category ? (DE ? categoryLabel(p.category) : CATEGORY_NAME[p.category] ?? p.category) : null,
     customLabel0: p.category,
     customLabel1: p.makes[0] ?? null,
+    customLabel2: modelLabel(p),
+    customLabel3: (p.fitment ?? []).some((f) => demandRank(f.make, f.model) < Infinity) ? (DE ? 'viel-gesucht' : 'veel-gezocht') : null,
     shipping: SHIP_COUNTRIES.map((country) => ({ country, price: `${shippingFor(price, country).toFixed(2)} EUR` })),
+    highlights: feedHighlights(p, details),
+    details,
   };
 }
 
@@ -227,12 +297,17 @@ export function renderItem(i: FeedItem): string {
     tag('availability', 'in_stock'),
     tag('price', i.price),
     tag('condition', 'new'),
+    tag('multipack', i.multipack),
     tag('brand', i.brand),
     tag('mpn', i.mpn),
     tag('identifier_exists', i.identifierExists),
     tag('product_type', i.productType),
     tag('custom_label_0', i.customLabel0),
     tag('custom_label_1', i.customLabel1),
+    tag('custom_label_2', i.customLabel2),
+    tag('custom_label_3', i.customLabel3),
+    ...i.highlights.map((t) => tag('product_highlight', t)),
+    ...i.details.map(([name, value]) => `<g:product_detail>${tag('attribute_name', name)}${tag('attribute_value', value)}</g:product_detail>`),
     ...i.shipping.map((c) => `<g:shipping><g:country>${c.country}</g:country><g:price>${c.price}</g:price></g:shipping>`),
     '</item>',
   ].join('');

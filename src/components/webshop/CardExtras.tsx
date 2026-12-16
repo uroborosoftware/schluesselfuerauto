@@ -3,7 +3,7 @@ import PriceNote from './PriceNote';
 import { ratingSummaries } from '@/lib/reviews';
 import { FREE_SHIPPING_FROM, SHIP_COUNTRIES, formatPrice } from '@/lib/money';
 import { PAYMENT_METHODS } from '@/lib/payments';
-import { SECOND_KEY_PERCENT, SERVICE_LABEL, SERVICE_SURCHARGE, offersSecondKey, secondKeyDiscount, servicesFor, type ServiceOption } from '@/lib/services';
+import { SECOND_KEY_PERCENT, SERVICE_LABEL, SERVICE_SURCHARGE, offersSecondKey, secondKeyDiscount, secondNoun, servicesFor, type ServiceOption } from '@/lib/services';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { WHATSAPP_URL } from '@/config/site.config';
 import { withBase } from '@/lib/base';
@@ -67,9 +67,9 @@ export async function CardBuyBlock({
 
       {price != null && stock !== undefined && offersSecondKey(category, title, stock) && (
         <div>
-          <div className={s.second}>−{SECOND_KEY_PERCENT}{t('pr.second.off')}</div>
+          <div className={s.second}>−{SECOND_KEY_PERCENT}{secondNoun(category).off}</div>
           {/* A percentage alone is half a price claim: say what two cost and what that saves. */}
-          <div className={s.secondSum}>{t('pr.second.two')}: <b>{formatPrice(price * 2 - secondKeyDiscount(category, price, 2))}</b> · {t('pr.saved')} {formatPrice(secondKeyDiscount(category, price, 2))}</div>
+          <div className={s.secondSum}>{secondNoun(category).two}: <b>{formatPrice(price * 2 - secondKeyDiscount(category, price, 2))}</b> · {t('pr.saved')} {formatPrice(secondKeyDiscount(category, price, 2))}</div>
         </div>
       )}
 

@@ -192,7 +192,7 @@ export const REST: Record<string, string> = {
   'funkschluessel-gehaeuse-kompatibel-fuer-volvo-volrc107': `Behuizing met drie knoppen voor Volvo, met HU101-baard. ${SHELL}`,
   'funkschluessel-gehaeuse-kompatibel-fuer-volvo-volrc102': `Behuizing met vijf knoppen voor Volvo, met HU101-baard. ${SHELL}`,
   'funkschluessel-gehaeuse-kompatibel-fuer-volvo-volrc104': `Behuizing met drie knoppen voor Volvo. ${SHELL}`,
-  'funkschluessel-gehaeuse-kompatibel-fuer-volvo-volrc105': `Behuizing met drie knoppen voor Volvo, in een andere vorm dan de VOLRC104. ${SHELL}`,
+  'funkschluessel-gehaeuse-kompatibel-fuer-volvo-volrc105': `Behuizing met twee knoppen voor Volvo, in een andere vorm dan de VOLRC104. ${SHELL}`,
   'funkschluessel-gehaeuse-kompatibel-fuer-volvo-volrc106': `Behuizing met drie knoppen voor Volvo. Vergelijk de knopindeling met uw sleutel. ${SHELL}`,
   'funkschluessel-gehaeuse-kompatibel-fuer-volvo-volrc101': `Behuizing met zes knoppen voor de Volvo smart key, met HU101-noodsleutel. ${SHELL}`,
   'funkschluessel-kompatibel-fuer-volvo-vlvr103vol101': 'Afstandsbediening op 433 MHz voor Volvo, met PCF7945A-transponder.',

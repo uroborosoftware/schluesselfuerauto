@@ -136,19 +136,32 @@ const SERVICES_BY_CATEGORY: Record<string, ServiceOption[]> = {
 export const serviceTotal = (s: ServiceOption, quantity: number) =>
   s === 'mobile_tech' ? SERVICE_SURCHARGE[s] : SERVICE_SURCHARGE[s] * quantity;
 
-/** Keys people carry: the ones a second copy makes sense for. */
-const SECOND_KEY = new Set(['afstandsbedieningen', 'smart-keys', 'transpondersleutels']);
+/** Keys people carry and their housings: the ones a second copy makes sense for. */
+const SECOND_KEY = new Set(['afstandsbedieningen', 'smart-keys', 'transpondersleutels', 'noodsleutels', 'behuizingen']);
+/** The words of the "take a second one" offer: a housing is not a key. */
+export const secondNoun = (category: string | null | undefined) => (category === 'behuizingen'
+  ? { title: t('pr.second.amount'), one: t('pr.second.oneShell'), two: t('pr.second.twoShells'), off: t('pr.second.offShell') }
+  : { title: t('pr.second'), one: t('pr.second.one'), two: t('pr.second.two'), off: t('pr.second.off') });
 export const sellsSecondKey = (category: string | null | undefined) => SECOND_KEY.has(category ?? '');
 
 /**
  * 10% off every second key on a line (the same article with the same service).
  * Both travel in one parcel, so the postage of the second order pays for it.
  * Checked on 16 December 2026 against the purchase prices: at 10% no key is
- * sold at a loss, at 15% the first one is.
+ * sold at a loss, at 15% the first one is. Housings and emergency keys checked
+ * the same day: two on one order always leave at least 5 euro.
  */
 export const SECOND_KEY_PERCENT = 10;
 
 /** What comes off a line, incl. btw. Used by the basket and by the order API, so both charge the same. */
+/**
+ * One loose cell out of a pack of ten (`<slug>--los`), offered beside a key.
+ * Alone it does not pay for its own parcel, so a basket needs something else in it.
+ */
+export const LOOSE = '--los';
+export const onlyLoose = (lines: { slug: string }[]) => lines.length > 0 && lines.every((l) => l.slug.endsWith(LOOSE));
+export const LOOSE_REFUSAL = t('cart.looseAlone');
+
 export const secondKeyDiscount = (category: string | null | undefined, unitPrice: number, quantity: number) =>
   sellsSecondKey(category) ? (Math.round(unitPrice * SECOND_KEY_PERCENT) / 100) * Math.floor(quantity / 2) : 0;
 

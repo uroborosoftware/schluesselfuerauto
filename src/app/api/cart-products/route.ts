@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getShopProducts, toCartProduct } from '@/lib/shopCatalog';
+import { getCartProducts } from '@/lib/shopCatalog';
 import { isB2B } from '@/lib/b2b';
 
 /**
@@ -9,8 +9,8 @@ import { isB2B } from '@/lib/b2b';
  */
 export async function GET(req: Request) {
   const slugs = new Set((new URL(req.url).searchParams.get('slugs') ?? '').split(',').slice(0, 50));
-  const products = await getShopProducts((await isB2B()) ? 'all' : 'public');
-  return NextResponse.json(products.filter((p) => slugs.has(p.slug)).map(toCartProduct), {
+  const products = await getCartProducts((await isB2B()) ? 'all' : 'public');
+  return NextResponse.json(products.filter((p) => slugs.has(p.slug)), {
     headers: { 'Cache-Control': 'private, no-store' },
   });
 }

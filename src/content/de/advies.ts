@@ -31,7 +31,7 @@ import { SECOND_KEY_PERCENT, SERVICE_SURCHARGE } from '@/lib/services';
  * "Monteur vor Ort" is never offered: the technicians drive out of Bussum and
  * that service is not on sale in Germany (market.unavailableServices).
  */
-import type { AdviceArticle } from '../adviceTypes';
+import type { AdviceArticle } from '../advies';
 
 export const ADVIES_DE: AdviceArticle[] = [
   {
@@ -482,6 +482,238 @@ export const ADVIES_DE: AdviceArticle[] = [
     links: [
       { href: categoryPath('batterijen'), label: 'Schlüsselbatterien' },
       { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
+    ],
+  },
+
+  {
+    slug: 'mercedes-schluessel-batterie-wechseln',
+    title: 'Batterie im Mercedes-Schlüssel wechseln',
+    seoTitle: 'Mercedes-Schlüssel Batterie: CR2025 oder CR2032?',
+    description:
+      'Batterie im Mercedes-Schlüssel leer? So öffnen Sie den Schlüssel mit dem Notschlüssel und erkennen, ob eine CR2025 oder eine CR2032 hineingehört.',
+    intro:
+      'Ihr Mercedes reagiert erst, wenn Sie direkt neben der Tür stehen? Dann ist die Batterie im Schlüssel wahrscheinlich fast leer. Wechseln können Sie sie selbst und ohne Werkzeug: Der Notschlüssel aus Metall, der im Schlüssel steckt, ist Ihr Werkzeug.',
+    updated: '2026-12-16',
+    sections: [
+      {
+        h2: 'Welche Batterie brauchen Sie?',
+        blocks: [
+          { type: 'p', text: 'Das ist von Schlüssel zu Schlüssel verschieden. In Betriebsanleitungen von Mercedes-Benz finden wir zwei Typen:' },
+          {
+            type: 'list',
+            items: [
+              '**CR2025**, zum Beispiel in der Anleitung des C 240 von 2004, des SLK 350 von 2007 und des Vito 111 CDI/BlueTEC;',
+              '**CR2032**, zum Beispiel in der Anleitung des EQS SUV von 2025.',
+            ],
+          },
+          { type: 'p', text: 'Beide haben 3 Volt und denselben Durchmesser, die CR2032 ist aber dicker. Sie lassen sich also nicht einfach gegeneinander tauschen. Öffnen Sie deshalb zuerst den Schlüssel und lesen Sie die Nummer auf der alten Batterie ab. In manchen älteren Schlüsseln stecken **zwei** Batterien. Wechseln Sie diese immer gleichzeitig.' },
+        ],
+      },
+      {
+        h2: 'So gehen Sie vor',
+        blocks: [
+          {
+            type: 'steps',
+            items: [
+              { text: 'Schieben Sie den kleinen Riegel am Schlüssel zur Seite und ziehen Sie den Notschlüssel aus Metall heraus.' },
+              { text: 'Drücken Sie den Notschlüssel in die Öffnung, die jetzt frei ist. Beim einen Schlüssel springt der Deckel auf, beim anderen löst sich ein Batteriehalter, den Sie aus dem Schlüssel ziehen. Halten Sie den Deckel dabei nicht mit den Fingern zu.' },
+              { text: 'Sehen Sie sich an, wie die Batterie liegt, und nehmen Sie sie heraus. Sitzt sie fest, klopfen Sie den Schlüssel leicht gegen die Handfläche.' },
+              { text: 'Legen Sie die neue Batterie mit dem Pluspol nach oben ein. Fassen Sie sie mit einem sauberen, fusselfreien Tuch an.' },
+              { text: 'Schließen Sie den Deckel oder schieben Sie den Halter zurück, bis er einrastet. Stecken Sie den Notschlüssel wieder ein.' },
+              { text: 'Probieren Sie alle Tasten am Fahrzeug aus.' },
+            ],
+          },
+          { type: 'p', text: 'Geht der Deckel nicht auf, wenden Sie keine Gewalt an. Manche Schlüssel öffnen sich etwas anders; die Betriebsanleitung Ihres Fahrzeugs zeigt, wie es geht.' },
+        ],
+      },
+      {
+        h2: 'Neue Batterie, aber der Schlüssel funktioniert immer noch nicht richtig',
+        blocks: [
+          { type: 'p', text: 'Prüfen Sie zuerst, ob die Batterie richtig liegt und der Typ stimmt. Danach gibt es zwei Möglichkeiten:' },
+          {
+            type: 'list',
+            items: [
+              '**Die Tasten sind abgenutzt oder das Gehäuse ist gerissen.** Dann hilft ein neues Gehäuse. Ihre eigene Elektronik wird übernommen, das Fahrzeug erkennt den Schlüssel also weiterhin.',
+              '**Der Schlüssel reagiert gar nicht mehr.** Dann ist wahrscheinlich die Elektronik defekt. Senden Sie uns ein Foto des Schlüssels mit Modell und Baujahr, dann suchen wir heraus, welchen Schlüssel Sie brauchen.',
+            ],
+          },
+        ],
+      },
+      {
+        h2: 'Sicherheit',
+        blocks: [
+          { type: 'p', text: 'Bewahren Sie Knopfzellen außerhalb der Reichweite von Kindern auf. Hat jemand eine verschluckt, suchen Sie sofort ärztliche Hilfe. Leere Batterien gehören nicht in den Hausmüll, sondern in die Sammelbox im Handel oder zu einer Sammelstelle.' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Muss ein Mercedes-Schlüssel nach dem Batteriewechsel neu angelernt werden?', a: 'Bei fast allen Fahrzeugen nicht. Die Daten Ihres Fahrzeugs bleiben im Schlüssel gespeichert, auch ohne Batterie.' },
+      { q: 'Kann ich eine CR2032 statt einer CR2025 verwenden?', a: 'Nein, nehmen Sie den Typ, der eingebaut war. Die CR2032 ist dicker, dadurch können Deckel oder Halter klemmen.' },
+    ],
+    links: [
+      { href: categoryPath('batterijen'), label: 'Schlüsselbatterien' },
+      { href: `/${slug('merk')}/mercedes-benz`, label: 'Schlüssel und Gehäuse für Mercedes-Benz' },
+    ],
+    products: [
+      'cr2025-2520cr',
+      'cr2032-3220cr',
+      'funkschluessel-gehaeuse-kompatibel-fuer-mercedes-benz-10rc1bz-10rc1bz',
+      'funkschluessel-gehaeuse-kompatibel-fuer-mercedes-benz-15rc1bz-15rc1bz',
+    ],
+  },
+
+  {
+    slug: 'bmw-schluessel-batterie-wechseln',
+    title: 'Batterie im BMW-Schlüssel wechseln',
+    seoTitle: 'BMW-Schlüssel Batterie wechseln: welche?',
+    description:
+      'BMW-Schlüssel leer? Erkennen Sie, ob eine CR2032, eine CR2450 oder ein Akku darin steckt, und wechseln Sie die Batterie selbst in 6 Schritten.',
+    intro:
+      'BMW hat im Lauf der Jahre sehr unterschiedliche Schlüssel gebaut, mit unterschiedlichen Batterien. Gehen Sie deshalb nicht nur nach dem Modell Ihres Fahrzeugs, sondern sehen Sie sich den Schlüssel in Ihrer Hand an.',
+    updated: '2026-12-16',
+    sections: [
+      {
+        h2: 'Zuerst: Lässt sich die Batterie überhaupt herausnehmen?',
+        blocks: [
+          { type: 'p', text: 'Nicht bei jedem BMW-Schlüssel. Manche älteren Schlüssel haben einen **Akku**. Er lädt während der Fahrt, wenn der Schlüssel im Schlüsselschacht des Fahrzeugs steckt. Ist so ein Akku nach Jahren verbraucht, hat der Schlüssel keinen Batteriedeckel und der Wechsel ist Feinarbeit. Kaufen Sie in diesem Fall keine einzelne Knopfzelle, sondern senden Sie uns ein Foto des Schlüssels.' },
+        ],
+      },
+      {
+        h2: 'Welche Batterie gehört hinein?',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              '**CR2032:** Diese nennt die Betriebsanleitung des BMW X1 (F48).',
+              '**CR2450:** Diese gehört in den Smart Key mit vier Tasten, den wir unter anderem für den 1er F20 und den 3er F30 anbieten. Sie ist größer und dicker als eine CR2032.',
+            ],
+          },
+          { type: 'p', text: 'Sie sehen: Zwei BMW von ungefähr gleichem Alter können verschiedene Batterien haben. Entscheidend ist die Nummer auf der alten Batterie. Bestellen Sie erst, wenn Sie diese Nummer abgelesen haben.' },
+        ],
+      },
+      {
+        h2: 'Batterie beim Smart Key wechseln',
+        blocks: [
+          {
+            type: 'steps',
+            items: [
+              { text: 'Nehmen Sie den Notschlüssel aus Metall aus dem Schlüssel.' },
+              { text: 'Setzen Sie die Spitze des Notschlüssels unter den Rand des Batteriedeckels.' },
+              { text: 'Hebeln Sie den Deckel vorsichtig nach oben.' },
+              { text: 'Drücken Sie die alte Batterie mit einem spitzen Gegenstand zur Seite und heben Sie sie heraus.' },
+              { text: 'Legen Sie die neue Batterie mit dem Pluspol nach oben ein.' },
+              { text: 'Drücken Sie den Deckel zu und schieben Sie den Notschlüssel zurück, bis er einrastet.' },
+            ],
+          },
+          { type: 'p', text: 'Diese Reihenfolge stammt aus der Betriebsanleitung des X1. Sieht Ihr Schlüssel anders aus, folgen Sie der Anleitung Ihres eigenen BMW.' },
+        ],
+      },
+      {
+        h2: 'Deckel verloren, Tasten abgenutzt oder Gehäuse gebrochen?',
+        blocks: [
+          { type: 'p', text: 'Dann müssen Sie nicht gleich einen ganzen Schlüssel kaufen. Für den Smart Key mit vier Tasten des 5er und des X3 (2010–2013) haben wir ein einzelnes Gehäuse. Sie setzen Ihre eigene Platine um und müssen nichts anlernen. Für ältere BMW mit zwei Tasten gibt es ein eigenes Gehäuse.' },
+          { type: 'p', text: 'Ist der Schlüssel verloren oder die Elektronik defekt, gibt es für viele Modelle der F-Baureihen einen kompletten Smart Key mit vier Tasten. Er muss an Ihrem Fahrzeug angelernt werden.' },
+        ],
+      },
+      {
+        h2: 'Vorsicht bei kleinen Kindern',
+        blocks: [
+          { type: 'p', text: 'Eine Knopfzelle ist lebensgefährlich, wenn ein Kind sie verschluckt. Räumen Sie die alte Batterie sofort weg und geben Sie sie bei einer Sammelstelle ab. Rufen Sie nach dem Verschlucken sofort einen Arzt.' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Mein BMW meldet, dass die Schlüsselbatterie fast leer ist. Wie lange kann ich noch fahren?', a: 'Das lässt sich nicht genau sagen. Wechseln Sie die Batterie, sobald die Meldung erscheint, dann stehen Sie nicht unerwartet vor einem verschlossenen Fahrzeug.' },
+      { q: 'Vergisst ein BMW-Schlüssel ohne Batterie das Fahrzeug?', a: 'Normalerweise nicht. Die Zuordnung ist im Schlüssel selbst gespeichert und bleibt erhalten, wenn die Batterie kurz herausgenommen wird.' },
+    ],
+    links: [
+      { href: categoryPath('batterijen'), label: 'Schlüsselbatterien' },
+      { href: `/${slug('merk')}/bmw`, label: 'Schlüssel und Gehäuse für BMW' },
+    ],
+    products: [
+      'cr2032-3220cr',
+      'cr2450-5024cr',
+      'funkschluessel-gehaeuse-kompatibel-fuer-bmw-07rc1bm-07rc1bm',
+      'funkschluessel-gehaeuse-kompatibel-fuer-bmw-06rc1bm-06rc1bm',
+      'funkschluessel-kompatibel-fuer-bmw-ear109ibm-868mhz-ear109ibm',
+    ],
+  },
+
+  {
+    slug: 'kia-schluessel-batterie-wechseln',
+    title: 'Batterie im Kia-Schlüssel wechseln',
+    seoTitle: 'Kia-Schlüssel Batterie: CR2032 oder CR2450',
+    description:
+      'Welche Batterie steckt in Ihrem Kia-Schlüssel? Oft eine CR2032, in manchen neueren Smart Keys eine CR2450. So prüfen und wechseln Sie sie selbst.',
+    intro:
+      'Kia beschreibt den Batteriewechsel Schritt für Schritt in der Betriebsanleitung. Sie brauchen dafür nur ein dünnes, flaches Werkzeug. Achten Sie vor allem auf den Batterietyp, denn der ist von Schlüssel zu Schlüssel verschieden.',
+    updated: '2026-12-16',
+    sections: [
+      {
+        h2: 'CR2032 oder CR2450?',
+        blocks: [
+          { type: 'p', text: 'In den Betriebsanleitungen von Kia stehen zwei Typen:' },
+          {
+            type: 'list',
+            items: [
+              '**CR2032 (3 Volt):** in normalen Funkschlüsseln und Klappschlüsseln und auch in einem Teil der Smart Keys.',
+              '**CR2450:** in einem Teil der neueren Smart Keys.',
+            ],
+          },
+          { type: 'p', text: 'Die CR2450 ist deutlich größer: 24,5 statt 20 Millimeter im Durchmesser. Eine CR2032 liegt in so einem Schlüssel lose und hat keinen guten Kontakt. Laut Kia kann eine falsche Batterie dazu führen, dass der Smart Key nicht funktioniert. Lesen Sie also die Nummer auf Ihrer alten Batterie ab oder schlagen Sie in der Betriebsanleitung Ihres Modells nach.' },
+        ],
+      },
+      {
+        h2: 'Smart Key öffnen',
+        blocks: [
+          {
+            type: 'steps',
+            items: [
+              { text: 'Nehmen Sie den mechanischen Notschlüssel heraus, falls Ihr Smart Key einen hat.' },
+              { text: 'Stecken Sie ein dünnes, flaches Werkzeug in den Schlitz am Rand.' },
+              { text: 'Hebeln Sie den Deckel vorsichtig ab. Geht es schwer, machen Sie nicht mit Gewalt weiter, sondern versuchen Sie es an einer anderen Stelle des Randes.' },
+              { text: 'Nehmen Sie die alte Batterie heraus und merken Sie sich, welche Seite oben lag.' },
+              { text: 'Setzen Sie die neue Batterie genauso ein. Liegt sie verkehrt herum, funktioniert der Schlüssel nicht.' },
+              { text: 'Drücken Sie den Deckel ringsum zu, bis kein Spalt mehr zu sehen ist.' },
+            ],
+          },
+        ],
+      },
+      {
+        h2: 'Klappschlüssel öffnen',
+        blocks: [
+          { type: 'p', text: 'Klappen Sie den Bart aus. Der Batteriedeckel sitzt im Gehäuse und lässt sich mit demselben flachen Werkzeug öffnen. Danach gehen Sie vor wie beim Smart Key.' },
+        ],
+      },
+      {
+        h2: 'Feuchtigkeit und Stürze: zwei andere Ursachen',
+        blocks: [
+          { type: 'p', text: 'Kia weist darauf hin, dass Feuchtigkeit oder statische Elektrizität einen Smart Key stören können. War Ihr Schlüssel in der Waschmaschine oder ist er in eine Pfütze gefallen, hilft eine neue Batterie oft nicht weiter.' },
+          { type: 'p', text: 'Ist nur die Hülle kaputt, zum Beispiel nach einem Sturz, können Sie das Gehäuse tauschen. Für den Smart Key mit drei Tasten von Sportage und Sorento von 2012 bis 2015 haben wir ein passendes Gehäuse. Fahren Sie einen anderen Kia, senden Sie uns ein Foto Ihres Schlüssels. Dann sehen wir nach, welches Gehäuse dieselbe Form hat.' },
+          { type: 'p', text: 'Für den Sportage von 2016 bis 2019 haben wir auch komplette Schlüssel. Sie müssen am Fahrzeug angelernt werden.' },
+        ],
+      },
+      {
+        h2: 'Knopfzelle verschluckt? Sofort Hilfe holen',
+        blocks: [
+          { type: 'p', text: 'Kia warnt in der Betriebsanleitung, dass eine verschluckte Knopfzelle schon innerhalb von zwei Stunden schwere Verletzungen verursachen kann. Warten Sie nicht ab und rufen Sie sofort einen Arzt oder den Notruf.' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Kann ich die Batterie für meinen Kia-Schlüssel bei Ihnen bestellen?', a: 'Ja, CR2032 und CR2450 sind beide im Shop erhältlich. Die Lieferzeit beträgt 3 – 5 Werktage. Ist Ihr Schlüssel jetzt ganz leer, hilft Ihnen eine Batterie aus einem Geschäft in der Nähe schneller.' },
+      { q: 'Muss ich nach dem Wechsel der Schlüsselbatterie zum Kia-Händler?', a: 'Meistens nicht. Meldet das Fahrzeug weiterhin, dass es den Schlüssel nicht findet, obwohl die neue Batterie richtig liegt, steckt wahrscheinlich etwas anderes dahinter.' },
+    ],
+    links: [
+      { href: categoryPath('batterijen'), label: 'Schlüsselbatterien' },
+      { href: `/${slug('merk')}/kia`, label: 'Schlüssel und Gehäuse für Kia' },
+    ],
+    products: [
+      'cr2032-3220cr',
+      'cr2450-5024cr',
+      'funkschluessel-gehaeuse-kompatibel-fuer-kia-05rc1ki-05rc1ki',
+      'funkschluessel-kompatibel-fuer-kia-06r1ki-06r1ki',
+      'funkschluessel-kompatibel-fuer-kia-05r1ki-05r1ki',
     ],
   },
 

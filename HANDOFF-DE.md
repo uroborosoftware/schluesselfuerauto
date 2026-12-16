@@ -23,7 +23,11 @@ Checks that must stay green:
 
 ## Sync with the Dutch shop (16 Dec 2026)
 
-Brought level with the Dutch shop at `46b0f16c` (fork point: `53edb3cd`). For the next sync, merge three-way from `46b0f16c`.
+Brought level with the Dutch shop at `cec0026f` (16 Dec, 23:15; fork point: `53edb3cd`). For the next sync, merge three-way from `cec0026f`.
+
+- Second round (`46b0f16c` → `cec0026f`): new header and picture menus, a page per make for housings and remotes (`/marke/<marke>/schluesselgehaeuse`, `/marke/<marke>/funkschluessel`), model page texts, three battery guides, 10 % off the second housing too, loose battery cells, remotes without a transponder chip, more feed data, about 300 photos, the new chat window (`public/embed/`, talks to this shop only).
+- Dutch only, left out: Microsoft Ads, Google Customer Reviews, the Google rating in the header, personal KLANT codes, the licence plate field.
+- Not checked: whether 10 % off the second item leaves enough margin on every German price (the Dutch check used Dutch prices).
 
 - In: catalogue, stock and photos of 15/16 Dec, buy panel, 10 % off the second key, repair service with the new ordering steps (`/schluessel-reparatur`), company orders, key code required for cutting, invoice as PDF, order status (`/sendungsverfolgung`), branded mails, Google product feed with its check.
 - In, rebuilt for Germany:
@@ -52,6 +56,7 @@ Extra checks (no network, no real mail):
     node scripts/check-marketing.mts
     node scripts/check-chat-agent.mts
     node scripts/check-google-feed.mts
+    node scripts/check-second-item.mts
 
 ## Status (24 Nov 2026) — all four launch branches merged into `launch/de-cloudflare`
 

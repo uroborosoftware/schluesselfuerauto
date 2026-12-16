@@ -62,6 +62,11 @@ function productAnswerDe(p: ShopProduct, batteryTitle?: string | null): ProductA
       programming = 'Sie setzen Platine, Batterie und Transponder aus Ihrem alten Schlüssel um. Weil Sie Ihre eigene Elektronik behalten, muss das Fahrzeug den Schlüssel nicht neu anlernen.';
       break;
     case 'afstandsbedieningen':
+      if (spec(p, 'Transponder') === 'niet meegeleverd') {
+        what = `Funkschlüssel${tasten}${forCar}${freq ? `, ${freq}` : ''}, ohne Transponderchip.`;
+        programming = 'In diesem Schlüssel steckt kein Transponderchip. Ohne Chip startet das Fahrzeug nicht: Setzen Sie den Chip aus Ihrem alten Schlüssel um oder lassen Sie einen neuen anlernen. Der Funkschlüssel selbst muss ebenfalls gefräst und angelernt werden.';
+        break;
+      }
       what = `Kompletter Funkschlüssel${tasten}${forCar}${freq ? `, ${freq}` : ''}${chip ? `, Transponder ${chip}` : ''}.`;
       programming = 'Ein neuer Funkschlüssel muss gefräst und mit einem Diagnosegerät am Fahrzeug angelernt werden. Ohne Anlernen öffnet und startet er das Fahrzeug nicht.';
       break;
@@ -130,7 +135,7 @@ function productAnswerDe(p: ShopProduct, batteryTitle?: string | null): ProductA
       a: `Ja. Wählen Sie „Reparieren und übertragen" (${formatPrice(SERVICE_SURCHARGE.repair)}). Sie senden uns Ihren alten Schlüssel, wir setzen Platine und Transponder in das neue Gehäuse um und reparieren lose oder defekte Tasten. Reagiert der Schlüssel gar nicht oder liegt ein Wasserschaden vor? Dann senden Sie uns bitte zuerst ein Foto per WhatsApp.`,
     });
   }
-  if (batteryTitle) faq.push({ q: 'Welche Batterie ist eingebaut?', a: `${batteryTitle}. Sie können sie zu diesem Schlüssel mitbestellen.` });
+  if (batteryTitle) faq.push({ q: 'Welche Batterie ist eingebaut?', a: `${batteryTitle.replace(/, 10 Stück$/, '')}. Sie können sie zu diesem Schlüssel mitbestellen${/, 10 Stück$/.test(batteryTitle) ? ', einzeln oder als 10er-Packung' : ''}.` });
   if (freq) faq.push({ q: 'Auf welcher Frequenz funkt dieser Schlüssel?', a: `${freq}. Die Frequenz muss zu Ihrem Fahrzeug passen; die Ihres jetzigen Schlüssels steht oft auf der Platine.` });
   if (price) {
     faq.push({
@@ -162,6 +167,11 @@ export function productAnswer(p: ShopProduct, batteryTitle?: string | null): Pro
       programming = 'U zet de printplaat, de batterij en de transponder van uw oude sleutel over. Omdat u uw eigen elektronica houdt, hoeft de auto de sleutel niet opnieuw te leren.';
       break;
     case 'afstandsbedieningen':
+      if (spec(p, 'Transponder') === 'niet meegeleverd') {
+        what = `Afstandsbediening${knoppen}${forCar}${freq ? `, ${freq}` : ''}, zonder transponderchip.`;
+        programming = 'Er zit geen transponderchip in deze sleutel. Zonder chip start de auto niet: zet de chip uit uw oude sleutel over of laat een nieuwe aanleren. De afstandsbediening zelf moet ook worden gefreesd en ingeleerd.';
+        break;
+      }
       what = `Complete afstandsbediening${knoppen}${forCar}${freq ? `, ${freq}` : ''}${chip ? `, transponder ${chip}` : ''}.`;
       programming = 'Een nieuwe afstandsbediening moet worden gefreesd en met diagnoseapparatuur aan de auto worden ingeleerd. Zonder inleren opent en start hij de auto niet.';
       break;
@@ -236,7 +246,7 @@ export function productAnswer(p: ShopProduct, batteryTitle?: string | null): Pro
       a: `Ja. Met "Monteur aan huis" (${formatPrice(SERVICE_SURCHARGE.mobile_tech)}) komt een monteur langs om de sleutel te frezen en in te leren.`,
     });
   }
-  if (batteryTitle) faq.push({ q: 'Welke batterij zit erin?', a: `${batteryTitle}. U kunt hem bij deze sleutel meebestellen.` });
+  if (batteryTitle) faq.push({ q: 'Welke batterij zit erin?', a: `${batteryTitle.replace(/, 10 stuks$/, '')}. U kunt er 1 of 10 bij deze sleutel meebestellen.` });
   if (freq) faq.push({ q: 'Op welke frequentie werkt deze sleutel?', a: `${freq}. De frequentie moet overeenkomen met die van uw auto; die van uw huidige sleutel staat vaak op de printplaat.` });
   if (price) {
     faq.push({

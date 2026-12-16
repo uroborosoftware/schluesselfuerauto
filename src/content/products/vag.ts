@@ -7,7 +7,7 @@ export const VAG: Record<string, string> = {
   'funkschluessel-kompatibel-fuer-volkswagen-vvr119':
     'Klapsleutel met drie knoppen op 434 MHz met MQB Megamos AES-transponder en HU66-baard, voor Volkswagens van de MQB-generatie. De baard wordt op uw slot gefreesd; aanleren gaat via de diagnose-aansluiting.',
   'funkschluessel-kompatibel-fuer-volkswagen-vvr118':
-    'Volkswagen-klapsleutel met drie knoppen, 434 MHz, MQB Megamos AES-chip en HU66-baard. De AES-chip hoort bij de nieuwere MQB-modellen; heeft uw sleutel een ID48-chip, kies dan een van de ID48-uitvoeringen.',
+    'Volkswagen-klapsleutel met twee knoppen, 434 MHz, MQB Megamos AES-chip en HU66-baard. De AES-chip hoort bij de nieuwere MQB-modellen; heeft uw sleutel een ID48-chip, kies dan een van de ID48-uitvoeringen.',
   'funkschluessel-gehaeuse-kompatibel-fuer-volkswagen-vvrc119':
     'Behuizing met vier knoppen voor de Volkswagen-klapsleutel, inclusief ongefreesde HU66-baard. Voor sleutels met een vierde knop, bijvoorbeeld voor de achterklep of standkachel. U zet de printplaat over en laat de baard frezen.',
   'funkschluessel-gehaeuse-kompatibel-fuer-volkswagen-vvrc115':
@@ -21,7 +21,7 @@ export const VAG: Record<string, string> = {
   'funkschluessel-kompatibel-fuer-volkswagen-vvr112':
     'Klapsleutel met drie knoppen op 434 MHz voor Volkswagen, Škoda en Seat, onder meer de Škoda Fabia, met ID48-transponder en HU66-baard. Te frezen en in te leren.',
   'funkschluessel-kompatibel-fuer-volkswagen-vvr115':
-    'Klapsleutel met drie knoppen op 434 MHz met ID48-transponder en HU66-baard, voor Volkswagens van vóór het MQB-platform. Wordt gefreesd en op uw auto ingeleerd.',
+    'Klapsleutel met twee knoppen op 434 MHz met ID48-transponder en HU66-baard, voor Volkswagens van vóór het MQB-platform. Wordt gefreesd en op uw auto ingeleerd.',
   'funkschluessel-kompatibel-fuer-volkswagen-vvr113':
     'De klassieke Volkswagen-klapsleutel met drie knoppen op 434 MHz, voor de Golf IV (1999–2004), Bora, Passat (2000–2005), Polo (2002–2008) en New Beetle. ID48-transponder en HU66-baard.',
   'funkschluessel-gehaeuse-kompatibel-fuer-audi-aurc104':
@@ -75,7 +75,7 @@ export const VAG: Record<string, string> = {
   'funkschluessel-gehaeuse-kompatibel-fuer-volkswagen-vvrc105':
     'Behuizing met vier knoppen voor de Volkswagen-klapsleutel, met HU66-baard. Voor sleutels met een extra knop; vergelijk de indeling met uw huidige sleutel.',
   'funkschluessel-gehaeuse-kompatibel-fuer-audi-aurc153':
-    'Behuizing met drie knoppen voor de Audi-klapsleutel, met ongefreesde HU66-baard. De printplaat uit uw oude sleutel past erin; programmeren is niet nodig.',
+    'Behuizing met twee knoppen voor de Audi-klapsleutel, met ongefreesde HU66-baard. De printplaat uit uw oude sleutel past erin; programmeren is niet nodig.',
   'funkschluessel-gehaeuse-kompatibel-fuer-audi-aurc152':
     'Behuizing met drie knoppen voor Audi. Is de kast versleten of gebroken, dan maakt deze behuizing uw sleutel weer als nieuw.',
   'funkschluessel-gehaeuse-kompatibel-fuer-audi-aurc150':

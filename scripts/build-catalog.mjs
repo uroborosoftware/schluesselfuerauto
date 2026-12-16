@@ -28,6 +28,7 @@ import {
   crossReferences,
   cuttingTools,
   dutchTitle,
+  comesWithoutChip,
   descriptionHtml,
   directAnswer,
   metaDescription,
@@ -158,6 +159,9 @@ for (const file of [RAW, CLASSIFIED]) {
 
 const raw = JSON.parse(readFileSync(RAW, 'utf8')).products;
 const classification = JSON.parse(readFileSync(CLASSIFIED, 'utf8'));
+// The supplier's button field is wrong here: their own photo and text show this number (looked at 16 Dec 2026).
+const BUTTON_FIXES = { VVR115: '2', VVR104: '2', 'VVR118 AES': '2', VOLRC105: '2', AURC153: '2', B32: '4' };
+for (const p of Object.values(raw)) p.buttons = BUTTON_FIXES[p.articleNumber] ?? p.buttons;
 
 /* ── photos ──────────────────────────────────────────────────────────────
  *
@@ -240,7 +244,8 @@ const costOf = (price) => {
 
 const SPEC_LABELS = [
   ['Frequentie', (p) => tidyFrequency(p.frequency)],
-  ['Transponder', (p) => chipOf(p)],
+  // "Transponder: ohne" on a remote has to be said: without a chip the car does not start.
+  ['Transponder', (p) => chipOf(p) ?? (comesWithoutChip(p) && ['afstandsbedieningen', 'smart-keys'].includes(classification.filed[p.slug]?.category) ? 'niet meegeleverd' : null)],
   ['Aantal knoppen', (p) => buttonLabel(p.buttons) ?? buttonsOf(p)?.toString() ?? null],
   ['Sleutelbaard', (p) => tidyBlade(p.blade)],
   ['Sleutelrohling', (p) => p.blank],
@@ -975,9 +980,30 @@ writeFileSync(
 );
 writeFileSync(path.join(process.cwd(), 'reports/photo-sources.json'), `${JSON.stringify(PHOTO_SOURCES)}\n`);
 writeFileSync(BRANDS_OUT, `${JSON.stringify(brands, null, 1)}\n`);
+// The makes and button counts behind the two big ranges: the menu links straight to those filters.
+const tally = (category, values) => {
+  const out = {};
+  for (const p of products) if (p.category === category) for (const v of values(p)) out[v] = (out[v] ?? 0) + 1;
+  return out;
+};
+// One of our own photos per make, so the menu shows the key the customer is holding.
+const photoPerMake = (category) => {
+  const out = {};
+  // Whole keys with buttons only; the make's own article first, one that also fits it second.
+  const usable = products.filter((p) => p.category === category && p.inStock && p.cleanPhoto && p.image && p.buttons >= 2);
+  for (const p of usable) if (p.makes?.[0]) out[p.makes[0]] ??= p.image;
+  for (const p of usable) for (const make of p.makes ?? []) out[make] ??= p.image;
+  return out;
+};
 writeFileSync(
   NAV_OUT,
-  `${JSON.stringify({ categories: facetCount('category'), subcategories: facetCount('subcategory') }, null, 1)}\n`
+  `${JSON.stringify({
+    categories: facetCount('category'),
+    subcategories: facetCount('subcategory'),
+    makes: Object.fromEntries(['afstandsbedieningen', 'behuizingen'].map((c) => [c, tally(c, (p) => p.makes ?? [])])),
+    photos: Object.fromEntries(['afstandsbedieningen', 'behuizingen'].map((c) => [c, photoPerMake(c)])),
+    buttons: { behuizingen: tally('behuizingen', (p) => (p.buttons ? [p.buttons] : [])) },
+  }, null, 1)}\n`
 );
 writeFileSync(VEHICLES_OUT, `${JSON.stringify(vehicles, null, 1)}\n`);
 

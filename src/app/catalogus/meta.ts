@@ -44,7 +44,7 @@ export function catalogMetadata(sp: Params, path?: string): Metadata {
   const title = onlyCategory
     ? `${facetLabel('category', f.category!)} ${t('meta.cat.buy')}`
     : onlyMake
-      ? `${t('meta.cat.forMake')} ${f.make}`
+      ? `${f.make} ${t('meta.cat.forMake')}`
       : f.make && f.category
         ? `${facetLabel('category', f.category)} ${t('meta.for')} ${f.make}`
         : t('meta.cat.default');

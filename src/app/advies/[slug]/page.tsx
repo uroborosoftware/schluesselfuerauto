@@ -4,7 +4,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ProductCard from '@/components/webshop/ProductCard';
-import { ADVIES, adviceBySlug, type Block } from '@/content/advies';
+import ContentBlocks from '@/components/webshop/ContentBlocks';
+import { ADVIES, adviceBySlug } from '@/content/advies';
 import { facetLabel } from '@/lib/catalog';
 import { formatPrice } from '@/lib/money';
 import { getShopProducts } from '@/lib/shopCatalog';
@@ -31,18 +32,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const de = MARKET.id === 'de';
 
-function Blocks({ blocks }: { blocks: Block[] }) {
-  return blocks.map((b, i) => {
-    if (b.type === 'p') return <p key={i}>{b.text}</p>;
-    if (b.type === 'list') return <ul key={i}>{b.items.map((t) => <li key={t}>{t}</li>)}</ul>;
-    if (b.type === 'tip') return <p key={i} className={s.tip}><strong>{de ? 'Tipp: ' : 'Tip: '}</strong>{b.text}</p>;
-    return (
-      <ol key={i} className={s.steps}>
-        {b.items.map((st) => <li key={st.title}><b>{st.title}</b>{st.text}</li>)}
-      </ol>
-    );
-  });
-}
+/* The families whose price range the "what does it cost" table shows. */
+const PRICED_CATEGORIES = [
+  'sleutels-zonder-chip',
+  'transpondersleutels',
+  'afstandsbedieningen',
+  'smart-keys',
+  'behuizingen',
+  'batterijen',
+] as const;
+
+/*
+ * A range, not a floor.
+ *
+ * The cheapest live article in "transpondersleutels" is EUR 4,95 — a bare
+ * blank — and printing that alone under the heading "wat kost een nieuwe
+ * autosleutel" is technically true and practically a bait price: the reader
+ * who wants a key that works is looking at the other end of the row. Google's
+ * own AI Overview for this family quotes ranges for the same reason.
+ */
 
 export default async function AdviesArticle({ params }: { params: Promise<{ slug: string }> }) {
   const a = adviceBySlug((await params).slug);
@@ -52,7 +60,28 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
   // Matched on the path, because the German href carries the German category slug and not the id.
   const all = await getShopProducts();
   const cat = all.find((p) => p.category && categoryPath(p.category) === a.links[0]?.href)?.category;
-  const products = all.filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
+  const products = a.products
+    ? a.products.flatMap((slug) => all.find((p) => p.urlSlug === slug) ?? [])
+    : all.filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
+
+  /*
+   * The cheapest live, buyable price per category — the same products the
+   * listings show, so the article cannot quote a price the shop does not have.
+   */
+  const consumer = all.filter(isConsumerProduct);
+  const prices = PRICED_CATEGORIES.flatMap((c) => {
+    const cheapest = consumer
+      .filter((p) => p.category === c)
+      .map((p) => p.price)
+      .filter((v): v is number => v != null);
+    if (!cheapest.length) return [];
+    const lo = Math.min(...cheapest);
+    const hi = Math.max(...cheapest);
+    return [{
+      label: facetLabel('category', c),
+      from: lo === hi ? formatPrice(lo) : `${formatPrice(lo)} – ${formatPrice(hi)}`,
+    }];
+  });
 
   const video = videoForAdvice(a.slug);
   const base = SITE_CONFIG.domain;
@@ -105,7 +134,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
           {a.sections.map((sec) => (
             <section key={sec.h2}>
               <h2>{sec.h2}</h2>
-              <Blocks blocks={sec.blocks} />
+              <ContentBlocks blocks={sec.blocks} prices={prices} />
             </section>
           ))}
         </article>
@@ -122,7 +151,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
 
       {products.length > 0 && cat && (
         <div className={`${s.wrap} ${s.products}`}>
-          <h2>{de ? 'Beliebt in' : 'Populair in'} {facetLabel('category', cat)}</h2>
+          <h2>{a.products ? (de ? 'Passende Produkte' : 'Producten bij dit advies') : `${de ? 'Beliebt in' : 'Populair in'} ${facetLabel('category', cat)}`}</h2>
           <div className={s.grid}>
             {products.map((p) => (
               <ProductCard
@@ -130,7 +159,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
                 slug={p.slug}
                 urlSlug={p.urlSlug}
                 title={p.titleNl}
-                category={facetLabel('category', cat)}
+                category={facetLabel('category', p.category ?? cat)}
                 categorySlug={p.category} stock={p.stockQuantity}
                 price={formatPrice(p.price)}
                 amount={p.price}
