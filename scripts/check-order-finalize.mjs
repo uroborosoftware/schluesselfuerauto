@@ -13,6 +13,7 @@
 // SLACK_ORDERS_WEBHOOK_URL (src/lib/slack.ts:33), so with neither set they make
 // no network calls at all. The assert below refuses to run if either is set.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 
 assert.ok(
@@ -29,15 +30,19 @@ assert.ok(
  * missing .ts extension. Doing it here keeps the alias convention intact in the
  * source instead of bending production code to suit a test.
  */
+const HAS_EXT = /\.(ts|tsx|mts|js|mjs|jsx|json)$/;
+/** "x" is x.ts or x/index.ts ("@/i18n" is a directory); same as scripts/check-market.mjs. */
+const source = (path, from) => {
+  if (HAS_EXT.test(path)) return new URL(path, from).href;
+  const file = new URL(`${path}.ts`, from);
+  return existsSync(file) ? file.href : new URL(`${path}/index.ts`, from).href;
+};
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('@/')) {
-      const rest = specifier.slice(2);
-      // An explicit list, not /\.[a-z]+$/ — that matched the ".config" in
-      // "@/config/site.config" as an extension and never appended .ts.
-      const target = /\.(ts|tsx|mts|js|mjs|jsx|json)$/.test(rest) ? rest : `${rest}.ts`;
-      return nextResolve(new URL(`../src/${target}`, import.meta.url).href, context);
-    }
+    // reviewToken.ts guards itself with 'server-only', which throws outside Next; here it is a no-op.
+    if (specifier === 'server-only') return { url: 'data:text/javascript,', shortCircuit: true };
+    if (specifier.startsWith('@/')) return nextResolve(source(`../src/${specifier.slice(2)}`, import.meta.url), context);
+    if (/^\.\.?\//.test(specifier) && context.parentURL?.includes('/src/')) return nextResolve(source(specifier, context.parentURL), context);
     return nextResolve(specifier, context);
   },
 });
@@ -63,7 +68,7 @@ const ORDER_ROW = {
 };
 
 /** Fake Supabase. `rowsMatched` decides whether this caller won the transition. */
-function fakeSupabase(rowsMatched) {
+function fakeSupabase(rowsMatched, { invoiceTable = true } = {}) {
   const calls = [];
   return {
     calls,
@@ -80,6 +85,20 @@ function fakeSupabase(rowsMatched) {
           return chain;
         },
         select: () => Promise.resolve({ data: rowsMatched ? [ORDER_ROW] : [], error: null }),
+        // The invoice: insert(...).select(...).single() for the header, a bare insert([...]) for the lines.
+        insert(values) {
+          call.args = values;
+          calls.push(call);
+          return {
+            select: () => ({
+              single: () => Promise.resolve(invoiceTable
+                ? { data: { id: 'inv-1', invoice_number: 'DE-10001' }, error: null }
+                : { data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.sales_invoices'" } }),
+            }),
+            then: (resolve) => resolve({ error: null }),
+          };
+        },
+        then: (resolve) => resolve({ error: null }),
       };
       return chain;
     },
@@ -111,6 +130,18 @@ function fakeSupabase(rowsMatched) {
   const rpcs = db.calls.filter((c) => c.fn === 'decrement_product_stock');
   assert.equal(rpcs.length, 1, 'only the line carrying a slug may be decremented');
   assert.deepEqual(rpcs[0].args, { p_slug: 'sleutelbehuizing-vw-3-knops', p_qty: 2 });
+
+  // The factuur: one header in the CRM's table, ending on exactly what was paid, linked to the order.
+  const header = db.calls.find((c) => c.table === 'sales_invoices');
+  assert.ok(header, 'a paid order must get an invoice');
+  assert.equal(header.args.total, ORDER_ROW.total_inc, 'the invoice total is the amount Mollie collected');
+  assert.equal(Math.round((header.args.subtotal + header.args.vat_total) * 100) / 100, ORDER_ROW.total_inc, 'subtotal + btw must equal the total');
+  assert.equal(header.args.status, 'betaald');
+  const lines = db.calls.find((c) => c.table === 'sales_invoice_lines');
+  assert.equal(lines.args.length, 2, 'one line per item, no shipping line on a free-shipping order');
+  assert.equal(lines.args[0].unit_price, 16.49, 'unit price stored excl. btw (19,95 / 1,21)');
+  const link = db.calls.find((c) => c.table === 'orders' && c.args.invoice_id);
+  assert.equal(link?.args.invoice_id, 'inv-1', 'the order must point at its invoice');
 }
 
 // 2. The loser does nothing. This is what makes the thank-you page and the
@@ -145,4 +176,13 @@ function fakeSupabase(rowsMatched) {
   assert.ok(!('mollie_payment_id' in update.args), 'a null paymentId must not overwrite a stored one');
 }
 
-console.log('order-finalize ok — transition guarded, idempotent, stock once, cancellations inert');
+// 5. supabase/0085 has not run: no invoice table. The order is paid all the same.
+{
+  const db = fakeSupabase(true, { invoiceTable: false });
+  const { moved } = await finalizeOrder(db, { orderId: ORDER_ID, paymentId: 'tr_TESTPAYMENT', next: 'paid' });
+  assert.equal(moved, true, 'a missing invoice table must not stop the order');
+  assert.equal(db.calls.filter((c) => c.fn === 'decrement_product_stock').length, 1, 'stock still moves');
+  assert.ok(!db.calls.some((c) => c.args?.invoice_id), 'nothing may be linked');
+}
+
+console.log('order-finalize ok — transition guarded, idempotent, stock once, invoice once, cancellations inert');

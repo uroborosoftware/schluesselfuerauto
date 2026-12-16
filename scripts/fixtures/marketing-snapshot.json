@@ -1,0 +1,510 @@
+{
+ "_about": "Erfundene Daten in der Form von public.orders / public.leads (supabase/schema-de.sql, 0085, 0086). Nur example.com-Adressen. now = der Tag, für den geplant wird.",
+ "now": "2026-11-12T09:00:00.000Z",
+ "orders": [
+  {
+   "_note": "Bewertung fällig, bestätigt: SEND review_request",
+   "id": "00000000-0000-4000-8000-000000000001",
+   "order_number": "SF-26-FIX001",
+   "status": "delivered",
+   "email": "anna@example.com",
+   "name": "Anna Schmidt",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": "2026-11-01T10:00:00Z"
+  },
+  {
+   "_note": "gestern angekommen, Schlüssel ohne Anlernen: SEND program_help",
+   "id": "00000000-0000-4000-8000-000000000002",
+   "order_number": "SF-26-FIX002",
+   "status": "delivered",
+   "email": "bernd@example.com",
+   "name": "Bernd Weber",
+   "items": [
+    {
+     "slug": "xhorse-afstandsbediening-voor-mercedes-benz-433-mhz-cgr120bz",
+     "title": "Funkschlüssel geeignet für Mercedes-Benz",
+     "quantity": 1,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-04T09:00:00Z",
+   "paid_at": "2026-11-04T09:00:00Z",
+   "shipped_at": "2026-11-05T14:00:00Z",
+   "delivered_at": "2026-11-08T09:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-04T09:00:00Z",
+   "consent_at": "2026-11-04T09:00:00Z"
+  },
+  {
+   "_note": "Kästchen angekreuzt, nie bestätigt: skip no_consent",
+   "id": "00000000-0000-4000-8000-000000000003",
+   "order_number": "SF-26-FIX003",
+   "status": "delivered",
+   "email": "carla@example.com",
+   "name": "Carla Fischer",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": false,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": null
+  },
+  {
+   "_note": "Kästchen nicht angekreuzt: skip no_consent",
+   "id": "00000000-0000-4000-8000-000000000004",
+   "order_number": "SF-26-FIX004",
+   "status": "delivered",
+   "email": "dirk@example.com",
+   "name": "Dirk Wagner",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": false,
+   "consent_requested_at": null,
+   "consent_at": null
+  },
+  {
+   "_note": "hat schon bewertet: skip already_reviewed",
+   "id": "00000000-0000-4000-8000-000000000005",
+   "order_number": "SF-26-FIX005",
+   "status": "delivered",
+   "email": "eva@example.com",
+   "name": "Eva Becker",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": "2026-11-01T10:00:00Z"
+  },
+  {
+   "_note": "Schlüssel vor einem Monat: SEND spare_key",
+   "id": "00000000-0000-4000-8000-000000000006",
+   "order_number": "SF-26-FIX006",
+   "status": "delivered",
+   "email": "frank@example.com",
+   "name": "Frank Hoffmann",
+   "items": [
+    {
+     "slug": "xhorse-afstandsbediening-voor-mercedes-benz-433-mhz-cgr120bz",
+     "title": "Funkschlüssel geeignet für Mercedes-Benz",
+     "quantity": 1,
+     "service": "product_only"
+    },
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-10-06T10:00:00Z",
+   "paid_at": "2026-10-06T10:00:00Z",
+   "shipped_at": "2026-10-08T15:00:00Z",
+   "delivered_at": "2026-10-10T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-10-06T10:00:00Z",
+   "consent_at": "2026-10-06T10:00:00Z"
+  },
+  {
+   "_note": "seitdem wieder gekauft: skip bought_again",
+   "id": "00000000-0000-4000-8000-000000000007",
+   "order_number": "SF-26-FIX007",
+   "status": "delivered",
+   "email": "greta@example.com",
+   "name": "Greta Koch",
+   "items": [
+    {
+     "slug": "xhorse-afstandsbediening-voor-mercedes-benz-433-mhz-cgr120bz",
+     "title": "Funkschlüssel geeignet für Mercedes-Benz",
+     "quantity": 1,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-10-06T10:00:00Z",
+   "paid_at": "2026-10-06T10:00:00Z",
+   "shipped_at": "2026-10-08T15:00:00Z",
+   "delivered_at": "2026-10-10T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-10-06T10:00:00Z",
+   "consent_at": "2026-10-06T10:00:00Z"
+  },
+  {
+   "_note": "die zweite Bestellung dazu",
+   "id": "00000000-0000-4000-8000-000000000008",
+   "order_number": "SF-26-FIX008",
+   "status": "paid",
+   "email": "Greta@Example.com",
+   "name": "Greta Koch",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-10-20T10:00:00Z",
+   "paid_at": "2026-10-20T10:00:00Z",
+   "shipped_at": null,
+   "delivered_at": null,
+   "return_requested_at": null,
+   "consent_marketing": false,
+   "consent_requested_at": null,
+   "consent_at": null
+  },
+  {
+   "_note": "abgemeldet: skip unsubscribed",
+   "id": "00000000-0000-4000-8000-000000000009",
+   "order_number": "SF-26-FIX009",
+   "status": "delivered",
+   "email": "hans@example.com",
+   "name": "Hans Bauer",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": "2026-11-01T10:00:00Z"
+  },
+  {
+   "_note": "Spam-Meldung: skip complained",
+   "id": "00000000-0000-4000-8000-000000000010",
+   "order_number": "SF-26-FIX010",
+   "status": "delivered",
+   "email": "ines@example.com",
+   "name": "Ines Richter",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": "2026-11-01T10:00:00Z"
+  },
+  {
+   "_note": "Rücksendung: skip return_or_refund",
+   "id": "00000000-0000-4000-8000-000000000011",
+   "order_number": "SF-26-FIX011",
+   "status": "delivered",
+   "email": "jonas@example.com",
+   "name": "Jonas Klein",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": "2026-11-07T09:00:00Z",
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": "2026-11-01T10:00:00Z"
+  },
+  {
+   "_note": "Gehäuse vor elf Monaten: SEND battery",
+   "id": "00000000-0000-4000-8000-000000000012",
+   "order_number": "SF-26-FIX012",
+   "status": "delivered",
+   "email": "karin@example.com",
+   "name": "Karin Wolf",
+   "items": [
+    {
+     "slug": "sleutelbehuizing-voor-mazda-3-knoppen-03rc1ma",
+     "title": "Funkschlüssel-Gehäuse kompatibel für Mazda",
+     "quantity": 1,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2025-12-10T10:00:00Z",
+   "paid_at": "2025-12-10T10:00:00Z",
+   "shipped_at": "2025-12-12T15:00:00Z",
+   "delivered_at": "2025-12-15T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2025-12-10T10:00:00Z",
+   "consent_at": "2025-12-10T10:00:00Z"
+  },
+  {
+   "_note": "vor 7 Tagen eine andere Werbe-E-Mail: skip mailed_recently",
+   "id": "00000000-0000-4000-8000-000000000013",
+   "order_number": "SF-26-FIX013",
+   "status": "delivered",
+   "email": "lars@example.com",
+   "name": "Lars Neumann",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": "2026-11-01T10:00:00Z"
+  },
+  {
+   "_note": "Bewertung schon angefragt: already_sent",
+   "id": "00000000-0000-4000-8000-000000000014",
+   "order_number": "SF-26-FIX014",
+   "status": "delivered",
+   "email": "mila@example.com",
+   "name": "Mila Schwarz",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": "2026-11-01T10:00:00Z"
+  },
+  {
+   "_note": "erstattet: skip order_refunded",
+   "id": "00000000-0000-4000-8000-000000000015",
+   "order_number": "SF-26-FIX015",
+   "status": "refunded",
+   "email": "nora@example.com",
+   "name": "Nora Zimmermann",
+   "items": [
+    {
+     "slug": "varta-v397-knoopcelbatterij-269706v3",
+     "title": "Knopfzelle V397",
+     "quantity": 2,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-01T10:00:00Z",
+   "paid_at": "2026-11-01T10:00:00Z",
+   "shipped_at": "2026-11-03T15:00:00Z",
+   "delivered_at": "2026-11-05T12:00:00Z",
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-01T10:00:00Z",
+   "consent_at": "2026-11-01T10:00:00Z"
+  },
+  {
+   "_note": "Zahlung offen, kein Zahlungsweg gewählt: SEND abandoned_checkout",
+   "id": "00000000-0000-4000-8000-000000000016",
+   "order_number": "SF-26-FIX016",
+   "status": "pending",
+   "email": "otto@example.com",
+   "name": "Otto Braun",
+   "items": [
+    {
+     "slug": "xhorse-afstandsbediening-voor-mercedes-benz-433-mhz-cgr120bz",
+     "title": "Funkschlüssel geeignet für Mercedes-Benz",
+     "quantity": 1,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-12T05:00:00Z",
+   "paid_at": null,
+   "shipped_at": null,
+   "delivered_at": null,
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-12T05:00:00Z",
+   "consent_at": "2026-11-12T05:00:00Z",
+   "payment": {
+    "status": "open",
+    "method": null
+   }
+  },
+  {
+   "_note": "Überweisung unterwegs: skip awaiting_transfer",
+   "id": "00000000-0000-4000-8000-000000000017",
+   "order_number": "SF-26-FIX017",
+   "status": "pending",
+   "email": "paula@example.com",
+   "name": "Paula Krüger",
+   "items": [
+    {
+     "slug": "xhorse-afstandsbediening-voor-mercedes-benz-433-mhz-cgr120bz",
+     "title": "Funkschlüssel geeignet für Mercedes-Benz",
+     "quantity": 1,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-12T05:00:00Z",
+   "paid_at": null,
+   "shipped_at": null,
+   "delivered_at": null,
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-12T05:00:00Z",
+   "consent_at": "2026-11-12T05:00:00Z",
+   "payment": {
+    "status": "open",
+    "method": "banktransfer"
+   }
+  },
+  {
+   "_note": "Mollie nicht erreichbar: skip payment_unknown",
+   "id": "00000000-0000-4000-8000-000000000018",
+   "order_number": "SF-26-FIX018",
+   "status": "pending",
+   "email": "rolf@example.com",
+   "name": "Rolf Hartmann",
+   "items": [
+    {
+     "slug": "xhorse-afstandsbediening-voor-mercedes-benz-433-mhz-cgr120bz",
+     "title": "Funkschlüssel geeignet für Mercedes-Benz",
+     "quantity": 1,
+     "service": "product_only"
+    }
+   ],
+   "created_at": "2026-11-12T05:00:00Z",
+   "paid_at": null,
+   "shipped_at": null,
+   "delivered_at": null,
+   "return_requested_at": null,
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-12T05:00:00Z",
+   "consent_at": "2026-11-12T05:00:00Z"
+  }
+ ],
+ "leads": [
+  {
+   "_note": "Code vor 3 Tagen bestätigt, nicht benutzt: SEND coupon_reminder",
+   "id": "00000000-0000-4000-8000-000000000100",
+   "email": "sophie@example.com",
+   "source": "webshop_kupon",
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-09T08:00:00Z",
+   "consent_at": "2026-11-09T08:00:00Z"
+  },
+  {
+   "_note": "nie bestätigt: skip no_consent",
+   "id": "00000000-0000-4000-8000-000000000101",
+   "email": "tim@example.com",
+   "source": "webshop_kupon",
+   "consent_marketing": false,
+   "consent_requested_at": "2026-11-09T08:00:00Z",
+   "consent_at": null
+  },
+  {
+   "_note": "gestern bestätigt: noch nicht fällig",
+   "id": "00000000-0000-4000-8000-000000000102",
+   "email": "uta@example.com",
+   "source": "webshop_kupon",
+   "consent_marketing": true,
+   "consent_requested_at": "2026-11-11T08:00:00Z",
+   "consent_at": "2026-11-11T08:00:00Z"
+  }
+ ],
+ "reviewedOrderIds": [
+  "00000000-0000-4000-8000-000000000005"
+ ],
+ "suppressions": [
+  {
+   "email": "hans@example.com",
+   "reason": "unsubscribed",
+   "created_at": "2026-09-01T10:00:00Z"
+  },
+  {
+   "email": "ines@example.com",
+   "reason": "complained",
+   "created_at": "2026-09-01T10:00:00Z"
+  }
+ ],
+ "sends": [
+  {
+   "flow": "spare_key",
+   "ref": "o-00000000-0000-4000-8000-000000000099",
+   "email": "lars@example.com",
+   "sent_at": "2026-11-05T09:00:00Z"
+  },
+  {
+   "flow": "review_request",
+   "ref": "o-00000000-0000-4000-8000-000000000014",
+   "email": "mila@example.com",
+   "sent_at": "2026-11-11T12:00:00Z"
+  }
+ ]
+}

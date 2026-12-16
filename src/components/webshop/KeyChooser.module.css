@@ -1,0 +1,24 @@
+.steps { display: flex; flex-direction: column; gap: 1.75rem; margin: .5rem 0 1.25rem; }
+.step { border: 0; margin: 0; padding: 0; min-width: 0; }
+.legend { padding: 0; margin: 0 0 .75rem; font-size: 1.1rem; line-height: 1.35; color: var(--shop-muted); }
+.legend b { color: #1a1a1a; font-weight: 800; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: .3rem; text-align: center;
+  padding: 1rem .6rem .85rem; background: #fff; border-radius: 10px; cursor: pointer;
+  /* A shadow, not a border: choosing a card must not move its content by a pixel. */
+  box-shadow: inset 0 0 0 1px #94a3b8; transition: box-shadow .15s, background-color .15s;
+}
+.card:hover { box-shadow: inset 0 0 0 1px #1a1a1a; }
+.card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.card:focus-within:has(input:focus-visible) { outline: 3px solid var(--shop-accent); outline-offset: 2px; }
+.on, .on:hover { box-shadow: inset 0 0 0 2px #1a1a1a; background: var(--shop-accent-bg); }
+.icon { display: flex; height: 44px; align-items: center; color: #1a1a1a; }
+.icon img { object-fit: contain; mix-blend-mode: multiply; }
+.label { font-weight: 700; font-size: .95rem; line-height: 1.25; text-wrap: balance; }
+.fee { font-size: .85rem; color: var(--shop-muted); font-variant-numeric: tabular-nums; }
+.on .fee { color: #1a1a1a; }
+.info { margin: .6rem 0 0; font-size: .88rem; line-height: 1.5; color: var(--shop-ink-2); }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+.saved { color: var(--shop-buy); font-weight: 700; font-size: .88rem; }

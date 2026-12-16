@@ -1,4 +1,5 @@
 import { slug as marketSlug } from '@/config/market';
+import { t } from '@/i18n';
 import { specLabel, specValue } from '@/lib/specs';
 import React from 'react';
 import Link from 'next/link';
@@ -46,6 +47,8 @@ interface ProductCardProps {
   specs?: [string, string][];
   /** Only known when the office tracks stock for this product. */
   inStock?: boolean | null;
+  /** Pieces in stock; null when not tracked. */
+  stock?: number | null;
   /** Catalogue category slug, for the service add-on line. */
   categorySlug?: string | null;
 }
@@ -61,6 +64,7 @@ export default function ProductCard({
   subtitle,
   specs = [],
   inStock = null,
+  stock,
   categorySlug = null,
 }: ProductCardProps) {
   const href = `/${marketSlug('product')}/${urlSlug ?? slug ?? slugify(title)}`;
@@ -99,7 +103,7 @@ export default function ProductCard({
         {/* Only when the office actually tracks stock for this product. */}
         {inStock === false && (
           <div style={{ color: '#9d201c', fontSize: '0.85rem', fontWeight: 700, marginBottom: '0.6rem' }}>
-            Tijdelijk uitverkocht
+            {t('card.soldOut')}
           </div>
         )}
 
@@ -128,10 +132,10 @@ export default function ProductCard({
 
       {/* Price and buy block */}
       <div className="shop-list-card-price">
-        <CardBuyBlock slug={slug} title={title} price={price} oldPrice={hasReference ? reference : null} category={categorySlug} />
+        <CardBuyBlock slug={slug} title={title} price={price} oldPrice={hasReference ? reference : null} category={categorySlug} stock={inStock === false ? undefined : stock} />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', width: '100%' }}>
-          {slug && <AddToCartButton slug={slug} disabled={inStock === false} />}
+          {slug && <AddToCartButton slug={slug} name={title} price={price} disabled={inStock === false || price == null} />}
           <Link
             href={href}
             className="shop-list-card-secondary-cta"
@@ -148,7 +152,7 @@ export default function ProductCard({
               textDecoration: 'none',
             }}
           >
-            Bekijken
+            {t('home.view')}
           </Link>
         </div>
       </div>

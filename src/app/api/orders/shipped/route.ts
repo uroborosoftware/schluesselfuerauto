@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { timingSafeEqual } from 'crypto';
 import { sendMail, orderShipped } from '@/lib/email';
-import { reviewToken } from '@/lib/reviewToken';
+import { reviewToken, orderUrl } from '@/lib/reviewToken';
 import { SITE_CONFIG } from '@/config/site.config';
 
 /**
@@ -30,7 +30,8 @@ export async function POST(request: Request) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.storage_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ error: 'Not configured' }, { status: 503 });
 
-  const { data: order } = await createClient(url, key)
+  const db = createClient(url, key);
+  const { data: order } = await db
     .from('orders')
     .select('order_number, name, email, postcode, status, carrier, tracking_code')
     .eq('id', id)
@@ -40,6 +41,9 @@ export async function POST(request: Request) {
   }
 
   const token = reviewToken(id);
-  const sent = await sendMail(orderShipped({ ...order, reviewUrl: token ? `${SITE_CONFIG.domain}/review/${id}/${token}` : null }));
+  const statusUrl = orderUrl(id, SITE_CONFIG.domain);
+  // Asked separately: without supabase/0085 there are no invoices, so no link to one, and the mail still goes.
+  const { error: noInvoices } = await db.from('orders').select('invoice_id').eq('id', id).maybeSingle();
+  const sent = await sendMail(orderShipped({ ...order, reviewUrl: token ? `${SITE_CONFIG.domain}/review/${id}/${token}` : null, statusUrl, invoiceUrl: statusUrl && !noInvoices ? `${statusUrl}/factuur/pdf` : null }));
   return NextResponse.json({ sent }, { status: sent ? 200 : 502 });
 }

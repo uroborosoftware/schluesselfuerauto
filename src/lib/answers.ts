@@ -115,13 +115,19 @@ function productAnswerDe(p: ShopProduct, batteryTitle?: string | null): ProductA
   if (services.includes('cut_only')) {
     faq.push({
       q: 'Können Sie den Schlüssel fräsen?',
-      a: `Ja. Wählen Sie bei der Bestellung „Fräsen nach Schlüsselcode" (${formatPrice(SERVICE_SURCHARGE.cut_only)}). Sie nennen uns Ihren Schlüsselcode, wir fräsen den Bart und senden ihn Ihnen zu.`,
+      a: `Ja. Wählen Sie bei der Bestellung „Fräsen nach Schlüsselcode" (${formatPrice(SERVICE_SURCHARGE.cut_only)}). Sie nennen uns Ihren Schlüsselcode (Schlüsselkarte oder Vertragshändler) und die FIN Ihres Fahrzeugs; wir fräsen den Bart nach diesem Code. Aus dem Kennzeichen oder der FIN allein können wir den Code nicht ableiten.`,
     });
   }
   if (services.includes('send_in')) {
     faq.push({
       q: 'Können Sie die Elektronik aus meinem alten Schlüssel übertragen?',
       a: `Ja. Wählen Sie „Elektronik übertragen" (${formatPrice(SERVICE_SURCHARGE.send_in)}). Sie senden uns Ihren alten Schlüssel, wir setzen Platine und Transponder um und schicken ihn zurück.`,
+    });
+  }
+  if (services.includes('repair')) {
+    faq.push({
+      q: 'Können Sie meinen defekten Schlüssel reparieren?',
+      a: `Ja. Wählen Sie „Reparieren und übertragen" (${formatPrice(SERVICE_SURCHARGE.repair)}). Sie senden uns Ihren alten Schlüssel, wir setzen Platine und Transponder in das neue Gehäuse um und reparieren lose oder defekte Tasten. Reagiert der Schlüssel gar nicht oder liegt ein Wasserschaden vor? Dann senden Sie uns bitte zuerst ein Foto per WhatsApp.`,
     });
   }
   if (batteryTitle) faq.push({ q: 'Welche Batterie ist eingebaut?', a: `${batteryTitle}. Sie können sie zu diesem Schlüssel mitbestellen.` });
@@ -209,13 +215,19 @@ export function productAnswer(p: ShopProduct, batteryTitle?: string | null): Pro
   if (services.includes('cut_only')) {
     faq.push({
       q: 'Kunnen jullie de sleutel frezen?',
-      a: `Ja. Kies bij het bestellen "Frezen op sleutelcode" (${formatPrice(SERVICE_SURCHARGE.cut_only)}). U geeft uw kenteken op, wij frezen de baard op de code van uw auto.`,
+      a: `Ja. Kies bij het bestellen "Frezen op sleutelcode" (${formatPrice(SERVICE_SURCHARGE.cut_only)}). U geeft uw sleutelcode op (security card of dealer) en uw kenteken; wij frezen de baard op die code. Uit een kenteken alleen is de code niet te halen.`,
     });
   }
   if (services.includes('send_in')) {
     faq.push({
       q: 'Kunnen jullie de elektronica van mijn oude sleutel overzetten?',
       a: `Ja. Kies "Elektronica overzetten" (${formatPrice(SERVICE_SURCHARGE.send_in)}). U stuurt uw oude sleutel op, wij zetten printplaat en transponder over en sturen hem terug.`,
+    });
+  }
+  if (services.includes('repair')) {
+    faq.push({
+      q: 'Kunnen jullie mijn kapotte sleutel repareren?',
+      a: `Ja. Kies "Repareren en overzetten" (${formatPrice(SERVICE_SURCHARGE.repair)}). U stuurt uw oude sleutel op, wij zetten printplaat en transponder over in de nieuwe behuizing en repareren losse of kapotte knoppen. Reageert de sleutel helemaal niet of is er waterschade? Stuur ons dan eerst een foto via WhatsApp.`,
     });
   }
   if (services.includes('mobile_tech')) {

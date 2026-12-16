@@ -1,5 +1,5 @@
 import { t } from '@/i18n';
-import { MARKET, slug } from '@/config/market';
+import { MARKET, categoryPath, slug } from '@/config/market';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -11,6 +11,7 @@ import { getShopProducts } from '@/lib/shopCatalog';
 import { isConsumerProduct } from '@/lib/focus';
 import { withBase } from '@/lib/base';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
+import VideoShelf, { videoForAdvice } from '@/components/webshop/ExplainerVideo';
 import s from '../Advies.module.css';
 
 export function generateStaticParams() {
@@ -48,9 +49,12 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
   if (!a) notFound();
 
   // A few products from the first linked category, so the reader can go on to buy.
-  const cat = a.links[0]?.href.split('/').pop();
-  const products = (await getShopProducts()).filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
+  // Matched on the path, because the German href carries the German category slug and not the id.
+  const all = await getShopProducts();
+  const cat = all.find((p) => p.category && categoryPath(p.category) === a.links[0]?.href)?.category;
+  const products = all.filter((p) => p.category === cat && p.image && isConsumerProduct(p)).slice(0, 4);
 
+  const video = videoForAdvice(a.slug);
   const base = SITE_CONFIG.domain;
   const url = `${base}/${slug('advies')}/${a.slug}`;
   const jsonLd = [
@@ -95,6 +99,8 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
       </section>
 
       <div className={`${s.wrap} ${s.narrow}`}>
+        {/* The matching explainer first: most readers would rather watch the answer than read it. */}
+        {video && <VideoShelf first={video} style={{ margin: '0 0 2rem' }} />}
         <article className={s.body}>
           {a.sections.map((sec) => (
             <section key={sec.h2}>
@@ -125,7 +131,7 @@ export default async function AdviesArticle({ params }: { params: Promise<{ slug
                 urlSlug={p.urlSlug}
                 title={p.titleNl}
                 category={facetLabel('category', cat)}
-                categorySlug={p.category}
+                categorySlug={p.category} stock={p.stockQuantity}
                 price={formatPrice(p.price)}
                 amount={p.price}
                 img={p.image ?? withBase('/images/product-placeholder.svg')}

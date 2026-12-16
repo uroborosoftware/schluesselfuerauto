@@ -2,9 +2,10 @@ import { MARKET_ID } from '@/config/market';
 import { t } from '@/i18n';
 import catalogJson from './catalog.json';
 import { bladeValue, specValue } from './specs';
+import { OWN_PRODUCTS } from './ownProducts';
 import { keyTypeFacet, electronicsFacet, keyForm } from './keyType';
 // Price and shipping helpers live apart so client components can use them without bundling the catalogue.
-export { SHIPPING_COST, FREE_SHIPPING_FROM, shippingFor, formatPrice } from './money';
+export { SHIPPING_COST, FREE_SHIPPING_FROM, SHIPPING_COST_BE, FREE_SHIPPING_FROM_BE, shippingFor, formatPrice } from './money';
 
 /**
  * Typed access to the catalogue built by scripts/build-catalog.mjs.
@@ -114,7 +115,7 @@ const rawCatalog = catalogJson as unknown as {
    carry as fields: what kind of key, and whether the electronics come with it. */
 const catalog = {
   ...rawCatalog,
-  products: rawCatalog.products.map((raw) => {
+  products: [...rawCatalog.products, ...OWN_PRODUCTS].map((raw) => {
     // A-Key's "KeylessGo" filed flip and fixed-blade remotes as smart keys; the photo says otherwise.
     const form = keyForm(raw);
     const p = raw.category === 'smart-keys' && form && form !== 'smart'

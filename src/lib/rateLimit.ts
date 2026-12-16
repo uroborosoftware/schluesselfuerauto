@@ -10,6 +10,8 @@
  *   KV_REST_API_URL / UPSTASH_REDIS_REST_URL
  *   KV_REST_API_TOKEN / UPSTASH_REDIS_REST_TOKEN
  */
+import { t } from '@/i18n';
+
 
 // Vercel's Upstash integration may add a prefix (storage_), like Supabase's.
 const REST_URL =
@@ -28,10 +30,13 @@ export interface RateLimitResult {
 }
 
 /**
- * Reads the caller IP from the proxy headers Vercel sets. Falls back to a
- * constant so a missing header cannot be used to bypass the limiter entirely.
+ * The caller's IP. Cloudflare's own header first: it appends to an
+ * X-Forwarded-For the visitor sent, so the first entry there can be made up.
+ * Falls back to a constant so a missing header cannot bypass the limiter.
  */
 export function getClientIp(request: Request): string {
+  const cf = request.headers.get('cf-connecting-ip')?.trim();
+  if (cf) return cf;
   const fwd = request.headers.get('x-forwarded-for');
   if (fwd) return fwd.split(',')[0]!.trim();
   return request.headers.get('x-real-ip') || 'unknown';
@@ -91,7 +96,7 @@ export async function rateLimit(
 /** Standard 429 response with a Retry-After hint. */
 export function tooManyRequests(windowSeconds: number): Response {
   return new Response(
-    JSON.stringify({ error: 'Te veel verzoeken. Probeer het later opnieuw.' }),
+    JSON.stringify({ error: t('api.tooMany') }),
     {
       status: 429,
       headers: {

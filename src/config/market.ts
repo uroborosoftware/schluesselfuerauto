@@ -56,6 +56,8 @@ export interface Market {
   vatRate: number;
   shippingCost: number;
   freeShippingFrom: number;
+  /** Countries the checkout accepts; the first one is the default. */
+  shipCountries: ('NL' | 'BE' | 'DE')[];
   /** Rendered price. German writes the symbol last: "12,34 €". */
   formatPrice: (value: number | null) => string;
 
@@ -157,6 +159,13 @@ const DE_SLUGS: Record<string, string> = {
   'veelgestelde-vragen': 'haeufige-fragen',
   'verzending-en-retour': 'versand-und-rueckgabe',
   herroepen: 'vertrag-widerrufen',
+  bestelling: 'bestellung',
+  'bestelling-volgen': 'sendungsverfolgung',
+  reparatie: 'schluessel-reparatur',
+  afmelden: 'abmelden',
+  toestemming: 'anmeldung-bestaetigen',
+  // Below an order: /bestellung/<id>/<token>/fortsetzen (its own rewrite in next.config.ts).
+  hervatten: 'fortsetzen',
   'zakelijk-bestellen': 'geschaeftskunden',
   offerte: 'anfrage',
   // German statutory pages. Not translations of the Dutch ones — different law.
@@ -203,6 +212,7 @@ const nl: Market = {
   vatRate: 0.21,
   shippingCost: 4.99,
   freeShippingFrom: 25.0,
+  shipCountries: ['NL', 'BE'],
   formatPrice: (value) => (value == null ? 'op aanvraag' : `€${value.toFixed(2).replace('.', ',')}`),
 
   phone: '06 11 75 12 31',
@@ -267,10 +277,11 @@ const de: Market = {
    */
   shippingCost: 6.99,
   freeShippingFrom: 49.0,
+  shipCountries: ['DE'],
   // German convention: decimal comma, space, symbol last.
   formatPrice: (value) => (value == null ? 'auf Anfrage' : `${value.toFixed(2).replace('.', ',')} €`),
 
-  phone: '06 11 75 12 31',
+  phone: '+31 6 11 75 12 31',
   phoneTel: '+31611751231',
   whatsapp: '31611751231',
   email: 'info@schluesselfuerauto.de',

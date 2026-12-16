@@ -97,7 +97,7 @@ export default async function OffersPage() {
                 specs={product.specs}
                 inStock={product.stockQuantity === null ? null : product.inStock}
                 category={product.category ?? (de ? 'Ersatzteil' : 'Onderdeel')}
-                categorySlug={product.category}
+                categorySlug={product.category} stock={product.stockQuantity}
                 price={product.price}
                 // The price this article stands at outside the action — a real
                 // figure from the margin rule, not a decorated one.

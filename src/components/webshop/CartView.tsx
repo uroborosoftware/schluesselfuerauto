@@ -3,14 +3,18 @@
 import { slug, MARKET } from '@/config/market';
 import { t } from '@/i18n';
 import PriceNote from './PriceNote';
-import React, { useSyncExternalStore, useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './CartView.module.css';
+import DeliveryPromise from './DeliveryPromise';
+import { SERVICE_NEEDS } from '@/lib/services';
 import {
-  readCart, pruneCart, setQuantity, removeLine, priceCart,
-  CART_EVENT, SERVICE_LABEL, type ServiceOption,
+  pruneCart, clampCart, setQuantity, removeLine, priceCart,
+  SERVICE_LABEL, SECOND_KEY_PERCENT, servicesFor, type ServiceOption,
 } from '@/lib/cart';
-import { formatPrice, FREE_SHIPPING_FROM } from '@/lib/money';
+import { useCart } from '@/lib/useCart';
+import type { CartProduct } from '@/lib/shopCatalog';
+import { formatPrice, FREE_SHIPPING_FROM, SHIP_COUNTRIES } from '@/lib/money';
 import { track, tagSession } from '@/lib/track';
 
 /**
@@ -20,42 +24,22 @@ import { track, tagSession } from '@/lib/track';
  * imported here, so the 2 MB catalogue never reaches the browser bundle.
  */
 
-type Slim = { slug: string; titleNl: string; price: number | null; image: string | null; category: string | null };
-
-let cache: ReturnType<typeof readCart> = [];
-let loaded = false;
-
-function subscribe(cb: () => void) {
-  const h = () => { cache = readCart(); loaded = true; cb(); };
-  window.addEventListener(CART_EVENT, h);
-  return () => window.removeEventListener(CART_EVENT, h);
-}
-function snapshot() {
-  if (!loaded) { cache = readCart(); loaded = true; }
-  return cache;
-}
-/*
- * localStorage does not exist during SSR, so the basket is read through an
- * external store rather than an effect + setState.
- *
- * The server snapshot has to be the *same* array every call. Returning a
- * fresh `[]` makes React compare two different references, decide the store
- * changed, and render again — "The result of getServerSnapshot should be
- * cached to avoid an infinite loop", which on a phone shows up as a page that
- * never settles and buttons that do not respond.
- */
-const EMPTY: ReturnType<typeof readCart> = [];
-const serverSnapshot = () => EMPTY;
-
-export default function CartView({ products }: { products: Slim[] }) {
-  const lines = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+export default function CartView({ products, onCheckout, onContinue }: {
+  products: CartProduct[];
+  /** In the side panel: the next step and the way back are on the same page. */
+  onCheckout?: () => void;
+  onContinue?: () => void;
+}) {
+  const lines = useCart();
 
   // Lines for products that are gone would count in the badge but never show here.
-  useEffect(() => pruneCart((slug) => products.some((x) => x.slug === slug)), [products]);
+  useEffect(() => pruneCart((id) => products.some((x) => x.slug === id && x.price != null)), [products]);
+  // Never more in the basket than there is: the order API would refuse it at the very last step.
+  useEffect(() => clampCart((id) => products.find((x) => x.slug === id)?.stock), [products, lines]);
 
   const lookup = useCallback(
-    (slug: string) => {
-      const p = products.find((x) => x.slug === slug);
+    (id: string) => {
+      const p = products.find((x) => x.slug === id);
       return p
         ? { titleNl: p.titleNl, price: p.price, image: p.image, category: p.category }
         : undefined;
@@ -80,6 +64,19 @@ export default function CartView({ products }: { products: Slim[] }) {
     );
   }
 
+  const stockInfo = (id: string) => products.find((x) => x.slug === id);
+  const soldOut = (id: string) => { const p = stockInfo(id); return !!p && (!p.inStock || p.stock === 0); };
+  /** How many of this line may be chosen: the stock, minus what other lines of the same product hold. */
+  const maxFor = (id: string, service: string, quantity: number) => {
+    const stock = stockInfo(id)?.stock;
+    if (stock == null) return Math.max(quantity, 10);
+    const others = totals.lines.filter((x) => x.slug === id && x.service !== service).reduce((n, x) => n + x.quantity, 0);
+    return Math.max(quantity, Math.min(10, stock - others));
+  };
+  const blocked = totals.lines.some((l) => soldOut(l.slug));
+
+  // Where free shipping differs per country, say which one this is about.
+  const inCountry = SHIP_COUNTRIES.length > 1 ? ` in ${MARKET.areaServed.name}` : '';
   const toGo = Math.max(0, FREE_SHIPPING_FROM - totals.subtotalInc);
   const progress = Math.min(100, Math.round((totals.subtotalInc / FREE_SHIPPING_FROM) * 100));
 
@@ -100,10 +97,19 @@ export default function CartView({ products }: { products: Slim[] }) {
                 {l.serviceSurcharge > 0 && ` — ${formatPrice(l.serviceSurcharge)}`}
               </div>
 
+              {l.discount > 0 && <div className={styles.saved}>{SECOND_KEY_PERCENT}{t('cart.secondKey')}: − {formatPrice(l.discount)}</div>}
+
               {l.requiresProgramming && l.service === 'product_only' && (
                 <div className={styles.warn}>
-                  {t('cart.needsProgramming')}{' '}
-                  <Link href={`/${slug('product')}/${l.slug}`}>{t('cart.letUsDoIt')}</Link>
+                  {t('cart.notLearned')}
+                  {/* Only where this market sells a service for it: in Germany nobody comes to programme a loose transponder. */}
+                  {servicesFor(stockInfo(l.slug)?.category).length > 1 && <> <Link href={`/${slug('product')}/${l.slug}`}>{t('cart.letUsDoIt')}</Link></>}
+                </div>
+              )}
+
+              {soldOut(l.slug) && (
+                <div className={styles.warn} role="alert">
+                  {t('cart.soldOut')}
                 </div>
               )}
 
@@ -114,9 +120,12 @@ export default function CartView({ products }: { products: Slim[] }) {
                     value={l.quantity}
                     onChange={(e) => setQuantity(l.slug, l.service as ServiceOption, Number(e.target.value))}
                   >
-                    {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+                    {Array.from({ length: maxFor(l.slug, l.service, l.quantity) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </label>
+                {stockInfo(l.slug)?.stock != null && !soldOut(l.slug) && maxFor(l.slug, l.service, l.quantity) < 10 && l.quantity >= maxFor(l.slug, l.service, l.quantity) && (
+                  <span>{t('shop.onlyInStock')}: {stockInfo(l.slug)!.stock}</span>
+                )}
                 <button type="button" className={styles.remove} onClick={() => removeLine(l.slug, l.service as ServiceOption)}>
                   {t('cart.remove')}
                 </button>
@@ -135,21 +144,30 @@ export default function CartView({ products }: { products: Slim[] }) {
           <div className={styles.bar} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t('cart.freeShipProgress')}>
             <span style={{ width: `${progress}%` }} />
           </div>
-          <p>{toGo > 0 ? <>{t('cart.toGoPre')} <strong>{formatPrice(toGo)}</strong> {t('cart.toGoPost')}</> : <strong>{t('cart.freeShipReached')}</strong>}</p>
+          <p>{toGo > 0 ? <>{t('cart.toGoPre')} <strong>{formatPrice(toGo)}</strong> {t('cart.toGoPost')}{inCountry}</> : <strong>{t('cart.freeShipReached')}{inCountry}</strong>}</p>
         </div>
 
         <dl className={styles.totals}>
           <div><dt>{t('cart.subtotal')}</dt><dd>{formatPrice(totals.subtotalInc)}</dd></div>
           <div><dt>{t('cart.shipping')}</dt><dd>{totals.shipping === 0 ? t('cart.free') : formatPrice(totals.shipping)}</dd></div>
           <div className={styles.grand}><dt>{t('cart.total')}</dt><dd>{formatPrice(totals.totalInc)}</dd></div>
+          {totals.discountInc > 0 && <div className={styles.saved}><dt>{t('cart.saved')}</dt><dd>{formatPrice(totals.discountInc)}</dd></div>}
           {/* The rate is read from the market, not written out: a German order
               is still charged the Dutch rate below the EU threshold. */}
           <div className={styles.vat}><dt>{t('cart.vatOf')} ({Math.round(MARKET.vatRate * 100)}%)</dt><dd>{formatPrice(totals.totalVat)}</dd></div>
         </dl>
         <PriceNote />
+        {/* The delivery date, where the customer decides whether to go on. The same calculation as on the product page. */}
+        <p className={styles.delivery}><DeliveryPromise inStock={!blocked} oldKey={totals.lines.some((l) => SERVICE_NEEDS[l.service].oldKey)} /></p>
 
-        <Link href={`/${slug('afrekenen')}`} className={styles.primary}>{t('cart.checkout')}</Link>
-        <Link href={`/${slug('catalogus')}`} className={styles.secondary}>{t('cart.continue')}</Link>
+        {blocked
+          ? <p role="alert">{t('cart.blocked')}</p>
+          : onCheckout
+            ? <button type="button" className={styles.primary} onClick={onCheckout}>{t('cart.checkout')}</button>
+            : <Link href={`/${slug('afrekenen')}`} className={styles.primary}>{t('cart.checkout')}</Link>}
+        {onContinue
+          ? <button type="button" className={styles.secondary} onClick={onContinue}>{t('cart.continue')}</button>
+          : <Link href={`/${slug('catalogus')}`} className={styles.secondary}>{t('cart.continue')}</Link>}
       </aside>
     </div>
   );

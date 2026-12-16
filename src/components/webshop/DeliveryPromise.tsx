@@ -43,7 +43,8 @@ const fmt = (d: Date) => LONG.format(d);
  * yesterday's promise. Until it mounts it renders the original sentence, so
  * there is no layout shift and nothing blank.
  */
-export default function DeliveryPromise({ inStock }: { inStock: boolean }) {
+/** `oldKey`: the customer posts the old key first, so no date can be counted from today. */
+export default function DeliveryPromise({ inStock, oldKey = false }: { inStock: boolean; oldKey?: boolean }) {
   const [range, setRange] = useState<string | null>(null);
 
   useEffect(() => {
@@ -59,6 +60,7 @@ export default function DeliveryPromise({ inStock }: { inStock: boolean }) {
   }, [inStock]);
 
   if (!inStock) return <>{t('shop.soldOut')}</>;
+  if (oldKey) return <>{t('del.inStock')} · {t('del.oldKey')}</>;
   if (!range) return <>{t('del.inStock')} · {t('home.delivery')}</>;
   return <>{t('del.inStock')} · {t('del.between')} {range}</>;
 }

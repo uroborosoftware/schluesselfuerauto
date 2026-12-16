@@ -48,3 +48,6 @@
   .logos img { width: 28px; height: 15px; }
   .wa { width: 28px; height: 28px; }
 }
+
+.second { display: inline-block; margin: 0; padding: .18rem .5rem; border-radius: 4px; background: var(--shop-buy); color: #fff; font-weight: 800; font-size: .8rem; }
+.secondSum { margin: .2rem 0 .5rem; font-size: .82rem; color: #475569; }

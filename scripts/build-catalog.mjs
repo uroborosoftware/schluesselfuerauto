@@ -141,6 +141,9 @@ function loadPhotoOverrides() {
 }
 const photoOverrides = loadPhotoOverrides();
 
+/** Never opened by the stock data alone: src/data/keep-hidden.json. */
+const KEEP_HIDDEN = JSON.parse(readFileSync(path.join(process.cwd(), 'src/data/keep-hidden.json'), 'utf8')).products;
+
 const OUT = path.join(process.cwd(), 'src/lib/catalog.json');
 const BRANDS_OUT = path.join(process.cwd(), 'src/lib/brands.json');
 const NAV_OUT = path.join(process.cwd(), 'src/lib/navCounts.json');
@@ -463,7 +466,11 @@ const MANUFACTURERS = [
   ['A-Key', /\ba[\s-]?key\b/i],
 ];
 
-const manufacturerOf = (text) => MANUFACTURERS.find(([, re]) => re.test(text))?.[0] ?? null;
+// Blank pages list the same profile at every maker ("Silca HU83TE, Errebi …"): there the name is a
+// cross-reference, not who made this key. These count only when the title names them.
+const BLANK_MAKERS = new Set(['Silca', 'Keyline', 'JMA', 'Börkey']);
+const manufacturerOf = (text, title) =>
+  MANUFACTURERS.find(([name, re]) => re.test(BLANK_MAKERS.has(name) ? title : text))?.[0] ?? null;
 
 /* ── audience ────────────────────────────────────────────────────────── */
 
@@ -622,7 +629,7 @@ for (const [slug, filed] of Object.entries(classification.filed)) {
         ? 'trade'
         : 'public',
     makes,
-    manufacturer: manufacturerOf(text),
+    manufacturer: manufacturerOf(text, product.title),
     condition: 'aftermarket',
     buttons: buttonsOf(product),
     frequency: tidyFrequency(product.frequency),
@@ -642,7 +649,7 @@ for (const [slug, filed] of Object.entries(classification.filed)) {
     excerpt: (product.description ?? []).join(' ').slice(0, 400),
 
     titleNl: ((t) => (/^[A-Z][a-z]+\s*\([^)]*\)$/.test(t) && namedTitle(slug.toLowerCase(), t, [...new Set(allFitment.map((f) => f.make).filter(Boolean))])) || t)(
-      dutchify(dutchTitle(product, filed, titleFitment, manufacturerOf(text)))),
+      dutchify(dutchTitle(product, filed, titleFitment, manufacturerOf(text, product.title)))),
     descriptionNl: dropGerman(dutchify(descriptionHtml(product, filed, { fitment: allFitment, xrefs: xrefs.filter((x) => !IS_SUPPLIER(x.brand)), tools }))),
     directAnswer: sentenceSafe(dutchify(directAnswer(product, filed, allFitment)) ?? '') || null,
     metaDescriptionNl: sentenceSafe(dutchify(metaDescription(product, filed, titleFitment, cost)) ?? '') || null,
@@ -664,7 +671,7 @@ for (const [slug, filed] of Object.entries(classification.filed)) {
     /** Set by the classifier when a filing deserves a human glance. */
     needsCheck: filed.needsCheck ?? null,
     /** Ready to ship at A-Key now. "Lieferzeit 2-3 Werktage" or "Ausverkauft" would break our 2-3 day promise. */
-    inStock: product.availability !== 'OutOfStock' && /^(Sofort verfügbar|Auf Lager|Knapper Lagerbestand)/i.test(product.stockLabel ?? '') && !expired(slug),
+    inStock: !KEEP_HIDDEN[slug.toLowerCase()] && product.availability !== 'OutOfStock' && /^(Sofort verfügbar|Auf Lager|Knapper Lagerbestand)/i.test(product.stockLabel ?? '') && !expired(slug),
   });
 }
 
@@ -747,6 +754,13 @@ for (const p of products) {
     for (const c of codes) p[k] = p[k].replace(new RegExp(`(?<![A-Za-z0-9])${esc(c)}(?![A-Za-z0-9])`, 'gi'), ' ');
     p[k] = p[k].replace(/\s+[-–]\s*(?=[-–]|$)/g, '').replace(/^\s*[-–]\s*/, '').replace(/ {2,}/g, ' ').replace(/ ([,.)])/g, '$1').trim();
   }
+}
+
+// A-Key sells these under another code now: the order names that code and the blade. Our own numbers stay.
+const AKEY_LINKS = JSON.parse(readFileSync(path.join(process.cwd(), 'src/data/akey-links.json'), 'utf8')).products;
+for (const p of products) {
+  const link = AKEY_LINKS[p.slug];
+  if (link) p.supplierCode = `${link.code} (sleutelbaard ${link.blade})`;
 }
 
 /*
@@ -867,6 +881,60 @@ for (const p of products) {
   if (!p.image) p.cleanPhoto = false;
 }
 
+/* ── cleaned copies of hidden photos ────────────────────────────────────
+ * src/data/cleaned-photos.json: supplier photos we hide for their watermark,
+ * with a cleaned file each. Applied last, and only ever added after what a
+ * product already shows: the main photo stays the main photo. An entry that no
+ * longer fits (no photo left, old photo visible again, file gone) is skipped.
+ */
+const CLEANED_PHOTOS = path.join(process.cwd(), 'src/data/cleaned-photos.json');
+const cleaned = existsSync(CLEANED_PHOTOS) ? JSON.parse(readFileSync(CLEANED_PHOTOS, 'utf8')).photos : [];
+const bySupplierSlug = new Map(products.map((p) => [p.supplierSlug, p]));
+let cleanedAdded = 0;
+let cleanedMain = 0;
+for (const { product, old, new: file, asMain } of cleaned) {
+  const p = bySupplierSlug.get(product);
+  const url = published(`/images/products/${file}`);
+  // asMain: approved one by one (Berkan, 15 Dec 2026) for products that show no photo; only those may get a main photo here.
+  const why = !p ? 'unknown product'
+    : !p.image && !asMain ? 'product shows no photo, this would become the main one'
+    : old && p.images.includes(published(`/images/products/${old}`)) ? 'the old photo is visible'
+    : !existsSync(path.join(IMAGE_DIR, file)) ? 'file missing'
+    : BLOCKED.has(url) ? 'blocked'
+    : p.images.includes(url) ? 'listed twice'
+    : null;
+  if (why) { console.warn(`cleaned photo skipped: ${product} ${file} (${why})`); continue; }
+  if (!p.image) { p.image = url; p.cleanPhoto = true; cleanedMain++; }
+  p.images.push(url);
+  cleanedAdded++;
+}
+
+/* ── sharper copies of visible photos ───────────────────────────────────
+ * src/data/sharper-photos.json: the same product in a larger picture (800 or 1500 px), put in the place
+ * of the smaller one; entries run in order, so an 800 px file can be replaced again. An entry whose old photo is no longer shown is skipped.
+ */
+const SHARPER_PHOTOS = path.join(process.cwd(), 'src/data/sharper-photos.json');
+const sharper = existsSync(SHARPER_PHOTOS) ? JSON.parse(readFileSync(SHARPER_PHOTOS, 'utf8')).photos : [];
+let sharperSwapped = 0;
+for (const { product, old, new: file } of sharper) {
+  const p = bySupplierSlug.get(product);
+  const url = published(`/images/products/${file}`);
+  const at = p ? p.images.indexOf(published(`/images/products/${old}`)) : -1;
+  const why = !p ? 'unknown product'
+    : at < 0 ? 'the old photo is not shown'
+    : !existsSync(path.join(IMAGE_DIR, file)) ? 'file missing'
+    : BLOCKED.has(url) ? 'blocked'
+    : p.images.includes(url) ? 'listed twice'
+    : null;
+  if (why) { console.warn(`sharper photo skipped: ${product} ${file} (${why})`); continue; }
+  p.images[at] = url;
+  p.image = p.images[0];
+  sharperSwapped++;
+}
+
+// A renamed slug would silently let a closed product open.
+for (const slug of Object.keys(KEEP_HIDDEN)) if (!bySupplierSlug.has(slug)) console.warn(`keep-hidden.json: unknown product ${slug}`);
+
 // Two articles, one name: the article code tells them apart.
 {
   const seen = new Map();
@@ -924,6 +992,8 @@ for (const [category, count] of Object.entries(byCategory).sort((a, b) => b[1] -
 
 console.log(`\n  public ${publicProducts.length} · trade ${products.length - publicProducts.length} (gated)`);
 console.log(`  with a photo      ${products.filter((p) => p.image).length}`);
+console.log(`  cleaned photos    ${cleanedAdded} of ${cleaned.length} (${cleanedMain} as a new main photo)`);
+console.log(`  sharper photos    ${sharperSwapped} of ${sharper.length}`);
 console.log(`  with a price      ${products.filter((p) => p.costPrice != null).length}`);
 console.log(`  with a make       ${products.filter((p) => p.makes.length).length}`);
 console.log(`  with models       ${products.filter((p) => p.fitment.length).length}`);

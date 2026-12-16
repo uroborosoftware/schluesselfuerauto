@@ -1,0 +1,31 @@
+.box, .band { font-family: var(--font-main); color: var(--shop-ink); background: var(--shop-accent-bg); }
+.box { border: 1.5px dashed var(--shop-accent); border-radius: 12px; padding: 1.1rem 1.25rem; }
+.band { margin-top: 4rem; padding: 2rem 1.5rem; border-top: 1px solid var(--shop-line); }
+/* The footer brings its own distance to the page; with the band above it they have to touch. */
+.band + footer { margin-top: 0; }
+.band .inner { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem 2.5rem; align-items: center; }
+
+.title { margin: 0 0 .25rem; font-size: 1.2rem; font-weight: 900; line-height: 1.2; }
+.band .title { font-size: 1.5rem; }
+.terms { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--shop-ink-2); }
+
+.box .form, .box .done { margin-top: .8rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.label { flex-basis: 100%; font-size: .85rem; font-weight: 700; }
+.field { flex: 1 1 200px; min-width: 0; min-height: 48px; box-sizing: border-box; padding: .6rem .8rem; font: inherit; font-size: 1rem; background: #fff; border: 1.5px solid #94a3b8; border-radius: var(--shop-radius); }
+.button { flex: 1 1 auto; min-height: 48px; padding: .6rem 1.1rem; font: inherit; font-weight: 800; color: #fff; background: var(--shop-buy); border: 0; border-radius: var(--shop-radius); cursor: pointer; }
+.button:hover:not(:disabled) { background: var(--shop-buy-dark); }
+.button:disabled { opacity: .6; cursor: default; }
+.consent { margin: .55rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--shop-ink-2); }
+.consent a { color: inherit; }
+.error { margin: .55rem 0 0; font-size: .88rem; font-weight: 700; color: #a01f16; }
+.honeypot { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.done span { display: block; font-size: .85rem; font-weight: 700; }
+.done p { margin: .4rem 0 0; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.again { min-height: 44px; padding: 0; font: inherit; font-size: .88rem; color: inherit; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+
+@media (max-width: 900px) {
+  .band { margin-top: 3rem; padding: 1.5rem 1rem; }
+  .band .inner { grid-template-columns: minmax(0, 1fr); }
+}

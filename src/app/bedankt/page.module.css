@@ -8,3 +8,5 @@
 .total { font-weight: 800; }
 .cta { display: inline-block; background: var(--shop-accent); color: #fff; font-weight: 700; padding: 0.85rem 1.5rem; border-radius: var(--shop-radius); text-decoration: none; margin-bottom: 1.5rem; box-shadow: var(--shop-lip); }
 .more { display: block; color: var(--shop-accent); font-weight: 700; }
+.stepsTitle { font-size: 1.2rem; font-weight: 800; margin: 0 0 0.75rem; }
+.steps { padding-left: 1.25rem; margin: 0 0 1.5rem; text-align: left; color: var(--shop-muted); line-height: 1.7; }

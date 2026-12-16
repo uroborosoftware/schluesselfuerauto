@@ -11,7 +11,11 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { isB2B } from '@/lib/b2b';
 import ProductRelatedSearches from '@/components/webshop/ProductRelatedSearches';
-import ProductBundleSection from '@/components/webshop/ProductBundleSection';
+import { KEY_POUCH } from '@/lib/ownProducts';
+import BuyPanel from '@/components/webshop/BuyPanel';
+import BatteryLink from '@/components/webshop/BatteryLink';
+import CouponSignup from '@/components/webshop/CouponSignup';
+import { couponReady } from '@/lib/couponCode';
 import ProductBuyBox from '@/components/webshop/ProductBuyBox';
 import VehicleFitmentWidget from '@/components/webshop/VehicleFitmentWidget';
 import ProductAccordions from '@/components/webshop/ProductAccordions';
@@ -27,8 +31,11 @@ import { SITE_CONFIG } from '@/config/site.config';
 import { getShopProductBySlug } from '@/lib/shopCatalog';
 import { productAnswer } from '@/lib/answers';
 import { isConsumerProduct } from '@/lib/focus';
+import { makerPartNumber } from '@/lib/partNumbers';
 import ProductAnswers from '@/components/webshop/ProductAnswers';
-import { facetLabel, formatPrice, FREE_SHIPPING_FROM, SHIPPING_COST } from '@/lib/catalog';
+import { VideoSection, videoForCategory } from '@/components/webshop/ExplainerVideo';
+import { facetLabel, formatPrice, shippingFor } from '@/lib/catalog';
+import { SHIP_COUNTRIES } from '@/lib/money';
 
 /** Categories that require programming after installation. */
 const NEEDS_PROGRAMMING_CATEGORIES = new Set([
@@ -100,15 +107,13 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
    * answers, so the block never rendered for an A-Key product.
    */
   const batteryProduct = entry.battery ? await getShopProductBySlug(entry.battery, true) : null;
-  const batteryData =
-    batteryProduct && batteryProduct.price != null
-      ? {
-          slug: batteryProduct.slug,
-          title: batteryProduct.titleNl,
-          price: batteryProduct.price,
-          image: batteryProduct.image ?? withBase('/images/product-placeholder.svg'),
-        }
+  const asExtra = (p: typeof batteryProduct) =>
+    p && p.price != null
+      ? { slug: p.slug, title: p.titleNl, price: p.price, image: p.image ?? withBase('/images/product-placeholder.svg'), category: p.category ?? '' }
       : null;
+  const batteryData = asExtra(batteryProduct);
+  // Only a key that answers by itself can be abused from a distance; null until the pouch is in stock.
+  const pouch = entry.category === 'smart-keys' ? asExtra(await getShopProductBySlug(KEY_POUCH)) : null;
 
   const answer = productAnswer(entry, batteryProduct?.titleNl);
 
@@ -152,8 +157,8 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     brand: entry.manufacturer
       ? { '@type': 'Brand', name: entry.manufacturer }
       : undefined,
-    // The supplier's article number, which is what a customer searches for.
-    mpn: entry.articleCode ?? undefined,
+    // The maker's own number only, the same as in the Google feed: our article code is the sku, not an mpn.
+    mpn: makerPartNumber(entry) ?? undefined,
     /*
      * What the part fits, as structured data rather than prose. No
      * vehicleModelDate: A-Key publishes no year ranges, and "0/9999" is not a
@@ -172,32 +177,27 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           availability: entry.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
           itemCondition: 'https://schema.org/NewCondition',
           seller: { '@id': `${SITE_CONFIG.domain}/#store` },
-          // Same facts as /verzending-en-retour.
-          shippingDetails: {
+          // Same facts as the shipping page.
+          shippingDetails: SHIP_COUNTRIES.map((country) => ({
             '@type': 'OfferShippingDetails',
             shippingRate: {
               '@type': 'MonetaryAmount',
-              value: sellPrice >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST,
+              value: shippingFor(sellPrice, country),
               currency: 'EUR',
             },
-            /*
-             * Where we actually ship, per market. This said 'NL' on every
-             * build: a German shop telling Google it delivers to the
-             * Netherlands is a Merchant Center mismatch against the price and
-             * currency on the same page.
-             */
-            shippingDestination: { '@type': 'DefinedRegion', addressCountry: MARKET.areaServed.identifier },
+            // Where we actually ship, per market: another country here is a Merchant Center mismatch.
+            shippingDestination: { '@type': 'DefinedRegion', addressCountry: country },
             deliveryTime: {
               '@type': 'ShippingDeliveryTime',
               // Same as Merchant Center: A-Key hands over in 1–2 working days, the carrier needs 2–3 (3–5 in total).
               handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
               transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 3, unitCode: 'DAY' },
             },
-          },
+          })),
           hasMerchantReturnPolicy: {
             '@type': 'MerchantReturnPolicy',
-            // The country the buyer is in, not where the parcel returns to.
-            applicableCountry: MARKET.areaServed.identifier,
+            // The countries the buyer can be in, not where the parcel returns to.
+            applicableCountry: SHIP_COUNTRIES,
             returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
             merchantReturnDays: 14,
             returnMethod: 'https://schema.org/ReturnByMail',
@@ -307,7 +307,6 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
 
           <div className="shop-product-buy">
             <ProductBuyBox
-              slug={entry.slug}
               title={entry.titleNl}
               subtitle={answer.summary.split(/(?<=\.) /)[0]}
               brand={entry.manufacturer ?? undefined}
@@ -323,22 +322,16 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
               needsProgramming={needsProgramming}
               category={entry.category ?? ''}
               inStock={entry.inStock}
+              stock={entry.stockQuantity}
               rating={avgRating}
               reviewCount={reviews.length}
             />
           </div>
 
           <div className="shop-product-extra">
-            <div>
-              <ProductBundleSection
-                mainProductSlug={entry.slug}
-                mainProductTitle={entry.titleNl}
-                mainProductPrice={sellPrice ?? 0}
-                mainProductImage={entry.image ?? withBase('/images/product-placeholder.svg')}
-                batteryData={batteryData}
-                offerBatteryLink={NEEDS_PROGRAMMING_CATEGORIES.has(entry.category ?? '')}
-              />
-            </div>
+            {couponReady() && <CouponSignup />}
+            {/* A known battery is a choice in the buy panel; otherwise the category is one tap away. */}
+            {!batteryData && NEEDS_PROGRAMMING_CATEGORIES.has(entry.category ?? '') && <BatteryLink />}
             {/* What a customer can pay with, and who brings it. */}
             <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '1.1rem 1.25rem' }}>
               <PaymentMethods />
@@ -356,6 +349,9 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
           </div>
         </div>
       </div>
+
+      {/* Above the reviews and the written questions, straight after the fitment check. */}
+      {videoForCategory(entry.category) && <VideoSection first={videoForCategory(entry.category)} background="transparent" />}
 
       <div style={{ padding: '0 1rem' }}>
         <ProductTrustBar />
@@ -380,8 +376,22 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
       <BackToTop />
 
       {/* Follows the page down once the real button is out of view. */}
+      {entry.inStock && sellPrice != null && (
+        <BuyPanel
+          slug={entry.slug}
+          title={entry.titleNl}
+          image={entry.image ?? withBase('/images/product-placeholder.svg')}
+          price={sellPrice}
+          category={entry.category ?? ''}
+          brand={entry.manufacturer ?? undefined}
+          stock={entry.stockQuantity}
+          battery={batteryData}
+          pouch={pouch}
+          paymentStrip={<PaymentMethods compact />}
+          coupon={couponReady()}
+        />
+      )}
       <StickyBuyBar
-        slug={entry.slug}
         title={entry.titleNl}
         image={entry.image ?? withBase('/images/product-placeholder.svg')}
         price={sellPrice}

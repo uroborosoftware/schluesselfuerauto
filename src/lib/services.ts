@@ -20,7 +20,7 @@ import { t } from '@/i18n';
  * A bare key is rarely what someone needs. Three things stand between the
  * article on the shelf and a key that opens a car, and each is work we do:
  *
- *   frezen      the blade is cut to the customer's key code or kenteken
+ *   frezen      the blade is cut to the customer's sleutelcode (never from a kenteken)
  *   overzetten  the electronics move out of their old key into the new one
  *   programmeren the transponder is taught to the car — on the car itself
  *
@@ -29,7 +29,11 @@ import { t } from '@/i18n';
  * for both. The technician does everything on location, so that one stays on
  * its own.
  */
-export type ServiceOption = 'product_only' | 'cut_only' | 'send_in' | 'cut_and_send' | 'mobile_tech';
+export type ServiceOption = 'product_only' | 'cut_only' | 'send_in' | 'cut_and_send' | 'repair' | 'repair_and_cut' | 'mobile_tech';
+
+/** Change a price here and every page, the basket and the order API follow. */
+const CUT_PRICE = 19.95;
+const REPAIR_PRICE = 49.95;
 
 /**
  * Charged once per basket line, not per unit: one call-out or one parcel
@@ -41,9 +45,11 @@ export type ServiceOption = 'product_only' | 'cut_only' | 'send_in' | 'cut_and_s
  */
 export const SERVICE_SURCHARGE: Record<ServiceOption, number> = {
   product_only: 0,
-  cut_only: 19.95,  // we cut the blade to a key code or kenteken and post it
+  cut_only: CUT_PRICE,  // we cut the blade to the sleutelcode and post it
   send_in: 29.95,   // the customer posts the old key, we move its electronics into the new one
   cut_and_send: 49.9, // both: two separate jobs, so both prices
+  repair: REPAIR_PRICE, // housings: the transfer is included, so never sold together with send_in
+  repair_and_cut: Math.round((REPAIR_PRICE + CUT_PRICE) * 100) / 100,
   mobile_tech: 169, // technician comes out, cuts and programmes on location
 };
 
@@ -53,6 +59,8 @@ export const SERVICE_LABEL: Record<ServiceOption, string> = {
   send_in: t('svc.send_in'),
   cut_and_send: t('svc.cut_and_send'),
   mobile_tech: t('svc.mobile_tech'),
+  repair: t('svc.repair'),
+  repair_and_cut: t('svc.repair_and_cut'),
 };
 
 /** One line on the buy box, under the label. */
@@ -62,15 +70,28 @@ export const SERVICE_DESCRIPTION: Record<ServiceOption, string> = {
   send_in: t('svc.send_in.d'),
   cut_and_send: t('svc.cut_and_send.d'),
   mobile_tech: t('svc.mobile_tech.d'),
+  repair: t('svc.repair.d'),
+  repair_and_cut: t('svc.repair_and_cut.d'),
 };
 
+/** Where a customer can choose either one: what the extra money buys. */
+export const REPAIR_VS_TRANSFER = t('svc.repairVsTransfer');
+
 /** What we have to ask for before this service can be carried out. */
-export const SERVICE_NEEDS: Record<ServiceOption, { kenteken: boolean; oldKey: boolean }> = {
-  product_only: { kenteken: false, oldKey: false },
-  cut_only: { kenteken: true, oldKey: false },
-  send_in: { kenteken: true, oldKey: true },
-  cut_and_send: { kenteken: true, oldKey: true },
-  mobile_tech: { kenteken: true, oldKey: false },
+/*
+ * cut: we cut a blade for this service, so the customer must give the
+ * sleutelcode. A kenteken is not a code and cannot become one (owner's rule,
+ * confirmed 2026-11-10 and 2026-11-25); it only tells us the key profile.
+ * The technician decodes the lock at the car, so mobile_tech needs no code.
+ */
+export const SERVICE_NEEDS: Record<ServiceOption, { kenteken: boolean; oldKey: boolean; cut: boolean }> = {
+  product_only: { kenteken: false, oldKey: false, cut: false },
+  cut_only: { kenteken: true, oldKey: false, cut: true },
+  send_in: { kenteken: true, oldKey: true, cut: false },
+  cut_and_send: { kenteken: true, oldKey: true, cut: true },
+  repair: { kenteken: true, oldKey: true, cut: false },
+  repair_and_cut: { kenteken: true, oldKey: true, cut: true },
+  mobile_tech: { kenteken: true, oldKey: false, cut: false },
 };
 
 export const SERVICE_OPTIONS: ServiceOption[] = [
@@ -78,6 +99,8 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
   'cut_only',
   'send_in',
   'cut_and_send',
+  'repair',
+  'repair_and_cut',
   'mobile_tech',
 ];
 
@@ -92,7 +115,7 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
 const SERVICES_BY_CATEGORY: Record<string, ServiceOption[]> = {
   afstandsbedieningen: ['product_only', 'cut_only', 'send_in', 'mobile_tech'],
   'smart-keys': ['product_only', 'send_in', 'mobile_tech'],
-  behuizingen: ['product_only', 'cut_only', 'send_in'],
+  behuizingen: ['product_only', 'cut_only', 'send_in', 'repair', 'repair_and_cut'],
   printplaten: ['product_only', 'send_in', 'mobile_tech'],
   transponders: ['product_only', 'mobile_tech'],
   'universal-remotes': ['product_only', 'mobile_tech'],
@@ -112,6 +135,30 @@ const SERVICES_BY_CATEGORY: Record<string, ServiceOption[]> = {
 /** Cutting and transfer are per key; a technician call-out is one visit. */
 export const serviceTotal = (s: ServiceOption, quantity: number) =>
   s === 'mobile_tech' ? SERVICE_SURCHARGE[s] : SERVICE_SURCHARGE[s] * quantity;
+
+/** Keys people carry: the ones a second copy makes sense for. */
+const SECOND_KEY = new Set(['afstandsbedieningen', 'smart-keys', 'transpondersleutels']);
+export const sellsSecondKey = (category: string | null | undefined) => SECOND_KEY.has(category ?? '');
+
+/**
+ * 10% off every second key on a line (the same article with the same service).
+ * Both travel in one parcel, so the postage of the second order pays for it.
+ * Checked on 16 December 2026 against the purchase prices: at 10% no key is
+ * sold at a loss, at 15% the first one is.
+ */
+export const SECOND_KEY_PERCENT = 10;
+
+/** What comes off a line, incl. btw. Used by the basket and by the order API, so both charge the same. */
+export const secondKeyDiscount = (category: string | null | undefined, unitPrice: number, quantity: number) =>
+  sellsSecondKey(category) ? (Math.round(unitPrice * SECOND_KEY_PERCENT) / 100) * Math.floor(quantity / 2) : 0;
+
+/**
+ * Whether "2 sleutels" may be shown and sold for this article. An article that is
+ * itself a set of keys is not "1 sleutel", and with one left there is no second.
+ * `stock` null means not tracked.
+ */
+export const offersSecondKey = (category: string | null | undefined, title: string, stock: number | null) =>
+  sellsSecondKey(category) && !/\bset\b|\d\s*(?:stück|stck|stuks)|\d+\s*\+\s*\d+\s+gratis|\der[\s-]+pack/i.test(title) && (stock == null || stock >= 2);
 
 export function servicesFor(category: string | null | undefined): ServiceOption[] {
   const all = SERVICES_BY_CATEGORY[category ?? ''] ?? ['product_only'];

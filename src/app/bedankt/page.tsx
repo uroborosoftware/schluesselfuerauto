@@ -6,6 +6,8 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { finalizeOrder } from '@/lib/orderFinalize';
+import { SERVICE_NEEDS, type ServiceOption } from '@/lib/services';
+import { getShopProductBySlug } from '@/lib/shopCatalog';
 import { SITE_CONFIG, WHATSAPP_URL } from '@/config/site.config';
 import { formatPrice } from '@/lib/catalog';
 import PaidEffects from './PaidEffects';
@@ -19,13 +21,23 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-type Line = { slug?: string; sku?: string; title: string; quantity: number; unitPrice?: number; lineTotal: number };
+type Line = { slug?: string; sku?: string; service?: ServiceOption; title: string; quantity: number; unitPrice?: number; discount?: number; coupon?: number; lineTotal: number };
+
+/** What happens next when every line of the order used one service that needs explaining; null: the general text is enough. */
+function nextSteps(items: Line[]): string[] | null {
+  const services = new Set(items.map((l) => l.service));
+  const service = services.size === 1 ? [...services][0] : undefined;
+  if (service && SERVICE_NEEDS[service]?.oldKey) return [t('ty.next.address'), t('ty.next.send'), t('ty.next.return')];
+  if (service === 'cut_only') return [t('ty.next.confirm'), t('ty.next.cut'), t('ty.next.ship')];
+  return null;
+}
 
 /**
  * Mollie redirects here for every outcome. The status shown is read back from
  * Mollie itself, for display only — the order row is moved by the webhook.
- * The order number is random, so it does not let anyone page through orders;
- * nothing personal is shown.
+ * The order number is all this page asks for, and people share it (WhatsApp, a
+ * parcel label). So nothing personal is shown and there is no signed link to the
+ * order page with the address and the invoice: that link is in the e-mail.
  */
 async function lookup(orderNumber: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.storage_SUPABASE_URL;
@@ -75,7 +87,7 @@ async function lookup(orderNumber: string) {
        */
       if (status === 'paid') {
         try {
-          await finalizeOrder(supabase, { orderId: data.id, paymentId: data.mollie_payment_id, next: 'paid' });
+          await finalizeOrder(supabase, { orderId: data.id, paymentId: data.mollie_payment_id, next: 'paid', imageOf: async (slug) => (await getShopProductBySlug(slug, true))?.image ?? null });
         } catch (err) {
           console.error('Thank-you page could not finalise order', data.order_number, err);
         }
@@ -94,6 +106,7 @@ export default async function ThankYouPage({
   const number = (Array.isArray(sp.order) ? sp.order[0] : sp.order) ?? '';
   const order = await lookup(number);
   const paid = order && ['paid', 'processing', 'shipped', 'delivered'].includes(order.status);
+  const steps = paid ? nextSteps(order.items) : null;
   const failed = order && ['canceled', 'cancelled', 'expired', 'failed'].includes(order.status);
 
   return (
@@ -103,20 +116,28 @@ export default async function ThankYouPage({
         <>
           <h1 className={styles.title}>{t('ty.paidTitle')}</h1>
           <p className={styles.number}>{order.order_number}</p>
-          <p className={styles.text}>{t('ty.paidText')}</p>
+          {steps ? (
+            <>
+              <h2 className={styles.stepsTitle}>{t('ty.next')}</h2>
+              <ol className={styles.steps}>{steps.map((step) => <li key={step}>{step}</li>)}</ol>
+            </>
+          ) : <p className={styles.text}>{t('ty.paidText')}</p>}
           <ul className={styles.lines}>
             {order.items.map((l, i) => (
-              <li key={i}><span>{l.quantity}× {l.title}</span><span>{formatPrice(l.lineTotal)}</span></li>
+              <li key={i}><span>{l.quantity}× {l.title}{l.coupon ? ` (${t('ord.coupon')} −${formatPrice(l.coupon)})` : ''}</span><span>{formatPrice(l.lineTotal)}</span></li>
             ))}
             <li className={styles.total}><span>{t('ty.totalInc')}</span><span>{formatPrice(Number(order.total_inc))}</span></li>
           </ul>
+          <p className={styles.text}>
+            {t('ty.linkInMail')} <Link href={`/${slug('bestelling-volgen')}`}>{t('ty.trackLink')}</Link> {t('ty.trackWith')}
+          </p>
           <PaidEffects
             orderNumber={order.order_number}
             value={Number(order.total_inc)}
             items={order.items.map((l) => ({
               item_id: l.slug ?? l.sku ?? l.title,
               item_name: l.title,
-              price: l.unitPrice ?? l.lineTotal / l.quantity,
+              price: l.unitPrice != null ? l.unitPrice - ((l.discount ?? 0) + (l.coupon ?? 0)) / l.quantity : l.lineTotal / l.quantity,
               quantity: l.quantity,
             }))}
           />

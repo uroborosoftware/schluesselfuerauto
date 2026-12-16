@@ -105,6 +105,8 @@ const nextConfig: NextConfig = {
       afterFiles: [
         // German category slug → category id; before the generic /kategorie rule below.
         ...germanCategoryPairs().map(({ de, nl }) => ({ source: `/kategorie/${de}`, destination: `/categorie/${nl}` })),
+        // A German segment below another one; the generic rule only translates the first.
+        { source: `/${slug('bestelling')}/:order/:token/${slug('hervatten')}`, destination: '/bestelling/:order/:token/hervatten' },
         ...germanSlugPairs().flatMap(({ de, nl }) => [
           { source: `/${de}`, destination: `/${nl}` },
           { source: `/${de}/:path*`, destination: `/${nl}/:path*` },

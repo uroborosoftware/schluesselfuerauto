@@ -1,4 +1,6 @@
-import { categoryPath } from '@/config/market';
+import { categoryPath, slug } from '@/config/market';
+import { formatPrice } from '@/lib/money';
+import { SECOND_KEY_PERCENT, SERVICE_SURCHARGE } from '@/lib/services';
 /*
  * Ratgeber-Artikel für den deutschen Shop.
  *
@@ -22,7 +24,9 @@ import { categoryPath } from '@/config/market';
  * Overview rewards, and because competitors blur them to close a sale:
  *   - Fräsen allein ergibt keinen fahrbereiten Schlüssel. Ohne Anlernen an die
  *     Wegfahrsperre öffnet er höchstens die Tür.
- *   - Der Fahrzeugschein ist kein Schlüsselcode.
+ *   - Der Fahrzeugschein ist kein Schlüsselcode, und aus Kennzeichen oder FIN
+ *     können wir keinen ableiten: Er kommt von der Schlüsselkarte, vom
+ *     Vertragshändler oder aus dem Schloss. Ohne Code fräsen wir nicht.
  *
  * "Monteur vor Ort" is never offered: the technicians drive out of Bussum and
  * that service is not on sale in Germany (market.unavailableServices).
@@ -38,7 +42,7 @@ export const ADVIES_DE: AdviceArticle[] = [
       'Was kostet es, einen Autoschlüssel nachmachen zu lassen? Preise nach Schlüsseltyp, was beim Händler anders ist und welche Unterlagen Sie brauchen.',
     intro:
       'Was ein Autoschlüssel kostet, hängt an drei Dingen: welcher Schlüsseltyp verbaut ist, ob noch ein funktionierender Zweitschlüssel vorhanden ist, und ob der Schlüssel nur gefräst oder auch an die Wegfahrsperre angelernt werden muss. Die Spanne reicht deshalb von unter 20 € bis über 300 €.',
-    updated: '2026-11-14',
+    updated: '2026-12-16',
     sections: [
       {
         h2: 'Kosten nach Schlüsseltyp',
@@ -61,6 +65,24 @@ export const ADVIES_DE: AdviceArticle[] = [
         ],
       },
       {
+        h2: 'Was die Bearbeitung bei uns kostet',
+        blocks: [
+          {
+            type: 'p',
+            text: 'Fräsen, Übertragen und Reparieren sind getrennte Arbeiten. Sie wählen sie beim Artikel aus; die Preise gelten je Schlüssel und inklusive MwSt.',
+          },
+          {
+            type: 'list',
+            items: [
+              `Fräsen nach Schlüsselcode: ${formatPrice(SERVICE_SURCHARGE.cut_only)}. Wir fräsen den Bart nach Ihrem Schlüsselcode und senden ihn zu.`,
+              `Elektronik übertragen: ${formatPrice(SERVICE_SURCHARGE.send_in)}. Sie senden Ihren alten Schlüssel ein, wir setzen die Elektronik in den neuen um.`,
+              `Fräsen und Elektronik übertragen: ${formatPrice(SERVICE_SURCHARGE.cut_and_send)}.`,
+              `Reparatur mit neuem Gehäuse: ${formatPrice(SERVICE_SURCHARGE.repair)} zuzüglich Gehäuse, Übertragen der Elektronik inbegriffen.`,
+            ],
+          },
+        ],
+      },
+      {
         h2: 'Warum zwei Schlüssel zusammen günstiger sind',
         blocks: [
           {
@@ -69,7 +91,7 @@ export const ADVIES_DE: AdviceArticle[] = [
           },
           {
             type: 'tip',
-            text: 'Fahren Sie ein Fahrzeug mit nur einem Schlüssel, ist der Zweitschlüssel die günstigste Versicherung, die Sie kaufen können.',
+            text: 'Fahren Sie ein Fahrzeug mit nur einem Schlüssel, ist der Zweitschlüssel die günstigste Versicherung, die Sie kaufen können. Bestellen Sie bei uns denselben Autoschlüssel zweimal mit demselben Service, erhalten Sie ' + SECOND_KEY_PERCENT + ' % Rabatt auf den Artikelpreis des zweiten.',
           },
         ],
       },
@@ -82,12 +104,12 @@ export const ADVIES_DE: AdviceArticle[] = [
               'Personalausweis oder Reisepass.',
               'Zulassungsbescheinigung Teil I (Fahrzeugschein), auf Ihren Namen.',
               'Den vorhandenen Schlüssel, falls noch einer da ist.',
-              'Bei Bestellung nach Schlüsselcode: den Code selbst oder die FIN.',
+              'Zum Fräsen: den Schlüsselcode selbst. Er steht auf der Schlüsselkarte (Security Card), die meist bei den Fahrzeugpapieren liegt.',
             ],
           },
           {
             type: 'p',
-            text: 'Wichtig und oft missverstanden: Der Fahrzeugschein ist kein Schlüsselcode. Er weist aus, dass das Fahrzeug Ihnen gehört — die Schlüsselnummer steht nicht darin. Den Code liefert der Hersteller gegen diesen Eigentumsnachweis, oder er wird aus dem Schloss ausgelesen.',
+            text: 'Wichtig und oft missverstanden: Der Fahrzeugschein ist kein Schlüsselcode. Er weist aus, dass das Fahrzeug Ihnen gehört — die Schlüsselnummer steht nicht darin. Auch aus dem Kennzeichen oder der FIN können wir ihn nicht ableiten. Haben Sie die Schlüsselkarte nicht mehr, sucht der Vertragshändler Ihrer Marke den Code gegen diesen Eigentumsnachweis heraus, oder er wird aus dem Schloss ausgelesen. Ohne Code können wir nicht fräsen.',
           },
         ],
       },
@@ -112,11 +134,11 @@ export const ADVIES_DE: AdviceArticle[] = [
       },
       {
         q: 'Kann ich den Schlüssel ohne vorhandenen Schlüssel nachmachen lassen?',
-        a: 'Ja, aber es ist aufwendiger und teurer. Der Schlüsselcode wird über den Hersteller oder aus dem Schloss beschafft und der Schlüssel anschließend angelernt.',
+        a: 'Ja, aber es ist aufwendiger und teurer. Der Schlüsselcode kommt von der Schlüsselkarte, vom Vertragshändler oder aus dem Schloss; der Schlüssel wird anschließend angelernt.',
       },
       {
         q: 'Reicht der Fahrzeugschein für die Bestellung?',
-        a: 'Als Eigentumsnachweis ja, als Schlüsselcode nein. Die Schlüsselnummer steht nicht im Fahrzeugschein.',
+        a: 'Als Eigentumsnachweis ja, als Schlüsselcode nein. Die Schlüsselnummer steht nicht im Fahrzeugschein und lässt sich auch aus Kennzeichen oder FIN nicht ableiten.',
       },
     ],
     links: [
@@ -134,7 +156,7 @@ export const ADVIES_DE: AdviceArticle[] = [
       'Fräsen, anlernen, codieren — was unterscheidet die Schritte, was können Sie selbst machen und wann muss das Fahrzeug dabei sein?',
     intro:
       'Ein neuer Autoschlüssel besteht aus zwei getrennten Arbeiten: dem mechanischen Fräsen des Schlüsselbarts und dem elektronischen Anlernen an die Wegfahrsperre. Beides wird oft in einem Satz genannt, ist aber nicht dasselbe — und genau daran scheitern die meisten Bestellungen.',
-    updated: '2026-11-14',
+    updated: '2026-12-16',
     sections: [
       {
         h2: 'Fräsen ist nicht gleich anlernen',
@@ -177,7 +199,7 @@ export const ADVIES_DE: AdviceArticle[] = [
         blocks: [
           {
             type: 'p',
-            text: 'Zum Fräsen nicht — dafür genügt der Schlüsselcode oder der vorhandene Schlüssel als Muster. Zum Anlernen schon: die Wegfahrsperre sitzt im Fahrzeug und wird dort beschrieben. Deshalb lässt sich ein Schlüssel vorbereiten und versenden, der letzte Schritt findet aber am Auto statt.',
+            text: 'Zum Fräsen nicht — dafür genügt der Schlüsselcode oder der vorhandene Schlüssel als Muster. Zum Anlernen schon: die Wegfahrsperre sitzt im Fahrzeug und wird dort beschrieben. Bei einer Bestellung im Shop fräsen wir nach Ihrem Schlüsselcode. So lässt sich ein Schlüssel vorbereiten und versenden, der letzte Schritt findet aber am Auto statt.',
           },
         ],
       },
@@ -203,7 +225,7 @@ export const ADVIES_DE: AdviceArticle[] = [
       'Autoschlüssel weg? Was Sie sofort tun, was ein Ersatzschlüssel kostet und warum der verlorene Schlüssel aus dem Fahrzeug gelöscht werden sollte.',
     intro:
       'Ein verlorener Autoschlüssel ist ärgerlich, aber fast immer lösbar — und meistens ohne das Fahrzeug zum Vertragshändler zu bringen. Entscheidend ist eine einzige Frage: Haben Sie noch einen funktionierenden Zweitschlüssel?',
-    updated: '2026-11-14',
+    updated: '2026-12-16',
     sections: [
       {
         h2: 'Noch ein Schlüssel vorhanden',
@@ -223,7 +245,7 @@ export const ADVIES_DE: AdviceArticle[] = [
               { title: 'Gezielt suchen', text: 'Jackentaschen, Taschen, das Fahrzeug selbst, Arbeitsplatz und der Ort der letzten Fahrt. Ein Keyless-Schlüssel liegt oft noch im Auto.' },
               { title: 'Bei Diebstahl: Anzeige erstatten', text: 'Wurde der Schlüssel zusammen mit Papieren oder Ihrer Adresse entwendet, erstatten Sie Anzeige bei der Polizei und informieren Sie Ihre Versicherung.' },
               { title: 'Alten Schlüssel löschen lassen', text: 'Lassen Sie den verlorenen Schlüssel aus der Wegfahrsperre austragen. Danach öffnet und startet er das Fahrzeug nicht mehr.' },
-              { title: 'Neuen Schlüssel anfertigen lassen', text: 'Der Schlüsselcode wird über den Hersteller oder aus dem Schloss beschafft, der Schlüssel gefräst und am Fahrzeug angelernt.' },
+              { title: 'Neuen Schlüssel anfertigen lassen', text: 'Den Schlüsselcode finden Sie auf der Schlüsselkarte (Security Card), der Vertragshändler sucht ihn für Sie als Halter heraus, oder er wird aus dem Schloss ausgelesen. Danach wird der Schlüssel gefräst und am Fahrzeug angelernt.' },
               { title: 'Gleich einen Zweitschlüssel mitbestellen', text: 'Zwei Schlüssel in einem Durchgang kosten erheblich weniger als ein zweiter Durchgang später.' },
             ],
           },
@@ -237,7 +259,7 @@ export const ADVIES_DE: AdviceArticle[] = [
             items: [
               'Personalausweis oder Reisepass.',
               'Zulassungsbescheinigung Teil I (Fahrzeugschein), auf Ihren Namen.',
-              'FIN (Fahrzeug-Identifizierungsnummer), falls der Schlüsselcode beschafft werden muss.',
+              'FIN (Fahrzeug-Identifizierungsnummer), falls der Vertragshändler den Schlüsselcode heraussuchen muss.',
             ],
           },
           {
@@ -252,7 +274,7 @@ export const ADVIES_DE: AdviceArticle[] = [
       },
     ],
     faq: [
-      { q: 'Kann ein neuer Schlüssel ohne den alten gemacht werden?', a: 'Ja. Der Schlüsselcode wird über den Hersteller oder aus dem Schloss ermittelt und der neue Schlüssel am Fahrzeug angelernt.' },
+      { q: 'Kann ein neuer Schlüssel ohne den alten gemacht werden?', a: 'Ja. Der Schlüsselcode kommt von der Schlüsselkarte, vom Vertragshändler (er darf ihn für den Halter heraussuchen) oder aus dem Schloss; danach wird der neue Schlüssel am Fahrzeug angelernt. Aus dem Kennzeichen allein lässt sich der Code nicht ableiten.' },
       { q: 'Funktioniert der verlorene Schlüssel danach noch?', a: 'Beim Anlernen können alle alten Schlüssel aus der Wegfahrsperre gelöscht werden. Dann öffnet und startet der verlorene Schlüssel das Fahrzeug nicht mehr.' },
       { q: 'Zahlt die Versicherung einen verlorenen Autoschlüssel?', a: 'Je nach Tarif und nur unter bestimmten Bedingungen, meist bei Diebstahl. Fragen Sie vor der Beauftragung bei Ihrer Versicherung nach.' },
       { q: 'Muss das Auto zum Vertragshändler?', a: 'Meistens nicht. Ein Betrieb mit Diagnosegerät kann den Schlüssel anfertigen und anlernen.' },
@@ -471,7 +493,7 @@ export const ADVIES_DE: AdviceArticle[] = [
       'Tasten durchgescheuert oder Gehäuse gebrochen? Wenn die Elektronik in Ordnung ist, genügt ein neues Gehäuse — ohne Programmierung.',
     intro:
       'Wenn die Elektronik funktioniert und nur die Hülle kaputt ist, muss kein kompletter Schlüssel her. Sie setzen Ihre eigene Platine in ein neues Gehäuse um — der Schlüssel bleibt dabei elektronisch derselbe und muss nicht neu angelernt werden.',
-    updated: '2026-11-14',
+    updated: '2026-12-16',
     sections: [
       {
         h2: 'Wann ein Gehäuse reicht',
@@ -498,6 +520,10 @@ export const ADVIES_DE: AdviceArticle[] = [
             type: 'p',
             text: 'Das Gehäuse muss zur Bauform passen: Tastenanzahl, Bartprofil und Platinenform. Vergleichen Sie Ihren Schlüssel mit den Fotos im Artikel. Der Bart wird ungefräst geliefert und auf Ihr Schloss gefräst.',
           },
+          {
+            type: 'tip',
+            text: `Sie möchten das Gehäuse nicht selbst wechseln? Bestellen Sie Gehäuse und Reparatur zusammen (${formatPrice(SERVICE_SURCHARGE.repair)} zuzüglich Gehäuse) und senden Sie uns Ihren Schlüssel in die Niederlande ein. Wir setzen die Elektronik um und reparieren lose oder defekte Tasten.`,
+          },
         ],
       },
     ],
@@ -508,6 +534,7 @@ export const ADVIES_DE: AdviceArticle[] = [
     links: [
       { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
       { href: categoryPath('sleutelbaarden'), label: 'Schlüsselbärte' },
+      { href: `/${slug('reparatie')}`, label: 'Schlüssel reparieren lassen' },
     ],
   },
 
@@ -665,7 +692,7 @@ export const ADVIES_DE: AdviceArticle[] = [
       'Wenn der Bart wackelt oder nicht mehr ausklappt: welche Teile verschleißen und wann sich eine Reparatur lohnt.',
     intro:
       'Ein Klappschlüssel hat bewegliche Teile, und die verschleißen. Meist sind es Feder, Rastbolzen oder das Gehäuse selbst — die Elektronik bleibt dabei in aller Regel unversehrt.',
-    updated: '2026-11-14',
+    updated: '2026-12-16',
     sections: [
       {
         h2: 'Was typischerweise kaputtgeht',
@@ -688,6 +715,10 @@ export const ADVIES_DE: AdviceArticle[] = [
             type: 'p',
             text: 'Solange das Fahrzeug auf den Schlüssel reagiert, ist die Elektronik in Ordnung und ein neues Gehäuse genügt. Ihre eigene Platine und der Transponder wandern um, angelernt werden muss nichts. Der mitgelieferte Bart wird ungefräst geliefert und auf Ihr Schloss gefräst.',
           },
+          {
+            type: 'tip',
+            text: `Wir übernehmen das auch per Post: Sie bestellen Gehäuse und Reparatur (${formatPrice(SERVICE_SURCHARGE.repair)} zuzüglich Gehäuse) und senden uns Ihren Schlüssel in die Niederlande ein.`,
+          },
         ],
       },
     ],
@@ -698,6 +729,7 @@ export const ADVIES_DE: AdviceArticle[] = [
     links: [
       { href: categoryPath('behuizingen'), label: 'Schlüsselgehäuse' },
       { href: categoryPath('sleutelbaarden'), label: 'Schlüsselbärte' },
+      { href: `/${slug('reparatie')}`, label: 'Schlüssel reparieren lassen' },
     ],
   },
 ];

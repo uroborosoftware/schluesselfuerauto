@@ -9,7 +9,7 @@ import { fields } from './fields';
 
 const initialState: WithdrawalState = { status: 'initial' };
 
-export default function WithdrawalForm() {
+export default function WithdrawalForm({ orderNumber = '' }: { orderNumber?: string }) {
   const [state, action, pending] = useActionState(submitWithdrawal, initialState, `/${slug('herroepen')}`);
   const emailLink = <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>;
 
@@ -44,7 +44,7 @@ export default function WithdrawalForm() {
           name,
           maxLength,
           required,
-          defaultValue: state.status === 'initial' ? '' : state.values[name],
+          defaultValue: state.status === 'initial' ? (name === 'orderNumber' ? orderNumber : '') : state.values[name],
           style: { display: 'block', width: '100%' },
         };
         return (

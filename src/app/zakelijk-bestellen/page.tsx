@@ -34,7 +34,7 @@ export default function BusinessPage() {
         <ol className={s.steps}>
           <li><b>Firmendaten senden</b>Firmenname, USt-IdNr., Ansprechperson und ungefähre Bestellmenge an {SITE_CONFIG.email}.</li>
           <li><b>Wir melden uns</b>Ihre feste Ansprechperson ruft Sie an oder schreibt Ihnen so schnell wie möglich.</li>
-          <li><b>Bestellen</b>Über den Shop, oder senden Sie Ihre Liste per E-Mail oder WhatsApp und erhalten Sie ein Angebot.</li>
+          <li><b>Bestellen</b>Über den Shop: Wählen Sie an der Kasse „Ich bestelle als Unternehmen“ und geben Sie Ihren Firmennamen und, falls vorhanden, Ihre USt-IdNr. und eine eigene Referenz an. Oder senden Sie Ihre Liste per E-Mail oder WhatsApp und erhalten Sie ein Angebot.</li>
         </ol>
         <p className={s.tip}><strong>Fachhandel: </strong>Programmiergeräte, Fräsen, Schlüsselmaschinen und Werkstattbedarf finden Sie unter <Link href={`/${slug('categorie')}/accessoires`}>Fachhandel</Link>.</p>
         <p>
@@ -57,7 +57,7 @@ export default function BusinessPage() {
       <ol className={s.steps}>
         <li><b>Stuur uw bedrijfsgegevens</b>Bedrijfsnaam, KvK-nummer, contactpersoon en wat u ongeveer bestelt, naar {SITE_CONFIG.email}.</li>
         <li><b>Wij nemen contact op</b>Uw vaste contactpersoon belt of mailt u zo snel mogelijk.</li>
-        <li><b>Bestellen</b>Via de webshop, of stuur uw lijst per e-mail of WhatsApp en ontvang een offerte.</li>
+        <li><b>Bestellen</b>Via de webshop: vink bij het afrekenen “Ik bestel als bedrijf” aan en vul uw bedrijfsnaam en KvK-nummer in. Of stuur uw lijst per e-mail of WhatsApp en ontvang een offerte.</li>
       </ol>
       <p className={s.tip}><strong>Vakhandel: </strong>programmeerapparatuur, frezen, sleutelmachines en werkplaatsbenodigdheden vindt u onder <Link href={categoryPath('accessoires')}>Vakhandel</Link>.</p>
       <p>

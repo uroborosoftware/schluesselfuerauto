@@ -43,7 +43,14 @@ npx wrangler secret put B2B_SECRET
 npx wrangler secret put ORDER_WEBHOOK_SECRET
 npx wrangler secret put REVIEW_SECRET
 npx wrangler secret put SLACK_ORDERS_WEBHOOK_URL
+# Hoş geldin kodu, günlük silme işi, pazarlama e-postaları ve sohbet asistanı (hangisi ne açar: HANDOFF-DE.md):
+npx wrangler secret put MARKETING_LINK_SECRET
+npx wrangler secret put CRON_SECRET
+npx wrangler secret put RESEND_WEBHOOK_SECRET
+npx wrangler secret put ANTHROPIC_API_KEY
 ```
+
+Hoş geldin kodu formu önceden derlenen sayfalarda durur. Bu yüzden `MARKETING_LINK_SECRET`, `REVIEW_SECRET`, `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` ve Redis değerleri Workers Builds'in build değişkenlerinde de (gizli olarak) bulunmalı.
 
 Mevcut değerleri Vercel → Project → Settings → Environment Variables bölümünden doğrulayın. `ORDER_WEBHOOK_SECRET` değerini korumak Supabase bildirimlerini, `B2B_SECRET` değerini korumak mevcut B2B oturumlarını çalışır tutar. `MOLLIE_API_KEY` canlıda `live_…` olmalı. Upstash değişken adlarını kullanıyorsanız token için `npx wrangler secret put UPSTASH_REDIS_REST_TOKEN` çalıştırın ve aşağıdaki URL değişkeni olarak `UPSTASH_REDIS_REST_URL` kullanın.
 

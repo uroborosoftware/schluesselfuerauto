@@ -83,7 +83,7 @@ export default async function ModelPage({ params }: Props) {
     ...(needsLearning ? [{ q: `Muss ein neuer Schlüssel für ${name} angelernt werden?`, a: 'Ein neuer Funkschlüssel, Smart Key oder Transponderschlüssel ja: Er wird gefräst und mit einem Diagnosegerät am Fahrzeug angelernt. Tauschen Sie nur das Gehäuse und übernehmen Ihre eigene Elektronik, ist kein Anlernen nötig.' }] : []),
     { q: `Welcher Schlüssel passt zu meinem ${name}?`, a: 'Achten Sie auf die Anzahl der Tasten, die Form (Klappschlüssel oder feststehender Schlüssel) und den Schlüsselbart. Unsicher? Senden Sie uns ein Foto Ihres Schlüssels per WhatsApp, dann suchen wir den passenden Artikel heraus.' },
     { q: `Was kostet ein Schlüssel für ${name}?`, a: `Wir haben ${page.products.length} Artikel für ${name}, ab ${formatPrice(from)} inkl. MwSt. – vom einzelnen Gehäuse bis zum kompletten Funkschlüssel.` },
-    { q: 'Können Sie den Schlüssel auch fräsen und die Elektronik übertragen?', a: `Ja. Fräsen nach Ihrem Schlüsselcode kostet ${formatPrice(SERVICE_SURCHARGE.cut_only)}, das Übertragen der Elektronik aus Ihrem alten Schlüssel ${formatPrice(SERVICE_SURCHARGE.send_in)}.` },
+    { q: 'Können Sie den Schlüssel auch fräsen und die Elektronik übertragen?', a: `Ja. Fräsen nach Ihrem Schlüsselcode kostet ${formatPrice(SERVICE_SURCHARGE.cut_only)}, das Übertragen der Elektronik aus Ihrem alten Schlüssel ${formatPrice(SERVICE_SURCHARGE.send_in)}. Den Code finden Sie auf der Schlüsselkarte oder beim Vertragshändler; aus dem Kennzeichen können wir ihn nicht ableiten.` },
     { q: 'Wie schnell ist er da?', a: `In 3–5 Werktagen bei Ihnen, mit Sendungsverfolgung. Versandkostenfrei ab ${formatPrice(FREE_SHIPPING_FROM)}, 14 Tage Widerrufsrecht.` },
   ] : [
     { q: `Welke sleutels en onderdelen zijn er voor de ${name}?`, a: answer },
@@ -170,7 +170,7 @@ export default async function ModelPage({ params }: Props) {
                   urlSlug={p.urlSlug}
                   title={p.titleNl}
                   category={facetLabel('category', cat)}
-                  categorySlug={p.category}
+                  categorySlug={p.category} stock={p.stockQuantity}
                   price={formatPrice(p.price)}
                   amount={p.price}
                   img={p.image ?? withBase('/images/product-placeholder.svg')}

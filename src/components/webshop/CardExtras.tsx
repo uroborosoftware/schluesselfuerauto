@@ -1,9 +1,9 @@
 import { t } from '@/i18n';
 import PriceNote from './PriceNote';
 import { ratingSummaries } from '@/lib/reviews';
-import { FREE_SHIPPING_FROM, formatPrice } from '@/lib/money';
+import { FREE_SHIPPING_FROM, SHIP_COUNTRIES, formatPrice } from '@/lib/money';
 import { PAYMENT_METHODS } from '@/lib/payments';
-import { SERVICE_LABEL, SERVICE_SURCHARGE, servicesFor, type ServiceOption } from '@/lib/services';
+import { SECOND_KEY_PERCENT, SERVICE_LABEL, SERVICE_SURCHARGE, offersSecondKey, secondKeyDiscount, servicesFor, type ServiceOption } from '@/lib/services';
 import { LOGOS } from '@/components/webshop/PaymentMethods';
 import { WHATSAPP_URL } from '@/config/site.config';
 import { withBase } from '@/lib/base';
@@ -32,12 +32,15 @@ export async function CardBuyBlock({
   price,
   oldPrice = null,
   category,
+  stock,
 }: {
   slug?: string;
   title: string;
   price: number | null;
   oldPrice?: number | null;
   category?: string | null;
+  /** null: not tracked. Left out: unknown, so the second-key label stays away. */
+  stock?: number | null;
 }) {
   const rating = slug ? (await ratingSummaries()).get(slug) : undefined;
   const onSale = price != null && oldPrice != null && oldPrice > price;
@@ -62,6 +65,14 @@ export async function CardBuyBlock({
       </div>
       <PriceNote title={title} price={price} />
 
+      {price != null && stock !== undefined && offersSecondKey(category, title, stock) && (
+        <div>
+          <div className={s.second}>−{SECOND_KEY_PERCENT}{t('pr.second.off')}</div>
+          {/* A percentage alone is half a price claim: say what two cost and what that saves. */}
+          <div className={s.secondSum}>{t('pr.second.two')}: <b>{formatPrice(price * 2 - secondKeyDiscount(category, price, 2))}</b> · {t('pr.saved')} {formatPrice(secondKeyDiscount(category, price, 2))}</div>
+        </div>
+      )}
+
       {addon && (
         <div className={s.addon}>
           <span className={s.plus}>+</span>
@@ -73,7 +84,7 @@ export async function CardBuyBlock({
       <div className={s.offer}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
         <span>
-          <b>{t('shop.freeShipping')}</b> {free ? <>{t('shop.freeShippingOnThis')}</> : <>{t('shop.freeShippingFrom').replace(/^Gratis (verzending|Versand) /i, '')} {formatPrice(FREE_SHIPPING_FROM)}</>}
+          <b>{t('shop.freeShipping')}{SHIP_COUNTRIES.length > 1 && ' NL'}</b> {free ? <>{t('shop.freeShippingOnThis')}</> : <>{t('shop.freeShippingFrom').replace(/^Gratis (verzending|Versand) /i, '')} {formatPrice(FREE_SHIPPING_FROM)}</>}
         </span>
       </div>
 

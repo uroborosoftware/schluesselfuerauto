@@ -16,7 +16,7 @@ type Products = Awaited<ReturnType<typeof getShopProducts>>;
 
 /* Every promise here is one the shop already makes elsewhere: 2-3 days, Mollie's methods, BW 6:230o. */
 const TRUST = [
-  { icon: 'truck', title: t('home.delivery'), text: `${t('shop.freeShippingFrom')} ${formatPrice(FREE_SHIPPING_FROM)}` },
+  { icon: 'truck', title: t('home.delivery'), text: `${t('home.freeShipHome')} ${formatPrice(FREE_SHIPPING_FROM)}` },
   { icon: 'chat', title: t('home.whatsapp'), text: t('home.whatsapp.t') },
   { icon: 'lock', title: t('shop.securePayment'), text: PAYMENT_METHODS.slice(0, 3).map((m) => m.label).join(', ') },
   { icon: 'return', title: t('home.cooling'), text: t('home.cooling.t') },
@@ -117,7 +117,7 @@ export function HomeFavorites({ products }: { products: Products }) {
           </div>
           <div className={s.favGrid}>
             {products.slice(0, 6).map((p) => (
-              <ProductCard key={p.slug} slug={p.slug} urlSlug={p.urlSlug} title={p.titleNl} category={MARKET.id === 'de' && p.category ? categoryLabel(p.category) : p.category ?? ''} price={formatPrice(p.price)} amount={p.price} categorySlug={p.category} img={p.image ?? withBase('/images/product-placeholder.svg')} inStock={p.inStock} />
+              <ProductCard key={p.slug} slug={p.slug} urlSlug={p.urlSlug} title={p.titleNl} category={MARKET.id === 'de' && p.category ? categoryLabel(p.category) : p.category ?? ''} price={formatPrice(p.price)} amount={p.price} categorySlug={p.category} stock={p.stockQuantity} img={p.image ?? withBase('/images/product-placeholder.svg')} inStock={p.inStock} />
             ))}
           </div>
         </div>

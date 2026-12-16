@@ -5,9 +5,11 @@ import Script from 'next/script';
 import { ContactClicks } from '@/components/webshop/TrackView';
 import ConsentBanner from '@/components/ConsentBanner/ConsentBanner';
 import WhatsAppButton from '@/components/WhatsAppButton/WhatsAppButton';
-import ChatButton from '@/components/ChatButton/ChatButton';
+import ChatSlot from '@/components/ChatAgent/ChatSlot';
 import AdVisitBeacon from '@/components/Tracking/AdVisitBeacon';
 import WebshopNavigation from '@/components/webshop/WebshopNavigation';
+import CouponSignup from '@/components/webshop/CouponSignup';
+import { couponReady } from '@/lib/couponCode';
 import WebshopFooter from '@/components/webshop/WebshopFooter';
 import { SITE_CONFIG, SHOP_INDEXABLE, isBtwConfigured } from '@/config/site.config';
 import { MARKET } from '@/config/market';
@@ -148,9 +150,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>}
         <WebshopNavigation />
         <main className="webshop-main">{children}</main>
+        {couponReady() && <CouponSignup band />}
         <WebshopFooter />
         <WhatsAppButton />
-        <ChatButton />
+        <ChatSlot />
         <AdVisitBeacon />
         <ConsentBanner />
         <ContactClicks />

@@ -250,7 +250,7 @@ export const ADVIES_NL: AdviceArticle[] = [
         { type: 'steps', items: [
           { title: 'Zoek gericht', text: 'Jaszakken, tassen, de auto zelf (als die open is), werk en de plek waar u het laatst reed. Een smart key ligt vaak nog in de auto.' },
           { title: 'Gestolen? Doe aangifte', text: 'Bij diefstal samen met papieren of adres: doe aangifte en laat de verloren sleutel uit de auto wissen, zodat hij de auto niet meer opent of start.' },
-          { title: 'Laat een nieuwe sleutel maken', text: 'De monteur leest de sleutelcode uit het slot of via het kenteken, freest een nieuwe sleutel en leert hem aan de auto. Dit kan meestal ter plekke, de auto hoeft niet weg.' },
+          { title: 'Laat een nieuwe sleutel maken', text: 'De monteur bepaalt de sleutelcode door het slot te decoderen, of u vraagt de code met uw kenteken op bij de dealer. Daarna freest hij een nieuwe sleutel en leert hem aan de auto. Dit kan meestal ter plekke, de auto hoeft niet weg.' },
           { title: 'Laat meteen een reservesleutel maken', text: 'Een tweede sleutel tegelijk maken kost veel minder dan later opnieuw beginnen.' },
         ] },
       ] },
@@ -260,7 +260,7 @@ export const ADVIES_NL: AdviceArticle[] = [
       ] },
     ],
     faq: [
-      { q: 'Kan een nieuwe sleutel worden gemaakt zonder de oude?', a: 'Ja. De sleutelcode wordt uit het slot of via het kenteken bepaald en de nieuwe sleutel wordt aan de auto geleerd.' },
+      { q: 'Kan een nieuwe sleutel worden gemaakt zonder de oude?', a: 'Ja. De sleutelcode komt van de security card, van de dealer (die mag hem voor de eigenaar opzoeken) of door het slot te decoderen; daarna wordt de nieuwe sleutel aan de auto geleerd. Uit het kenteken alleen is de code niet af te leiden.' },
       { q: 'Werkt de verloren sleutel daarna nog?', a: 'Bij het inleren kunnen alle oude sleutels uit de auto worden gewist. Dan opent en start de verloren sleutel de auto niet meer.' },
       { q: 'Moet de auto naar de dealer?', a: 'Meestal niet. Een mobiele monteur met diagnoseapparatuur kan de sleutel ter plekke maken en inleren.' },
     ],
